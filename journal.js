@@ -83,7 +83,7 @@ function draw(){
   viewing=[drawn]
   show(0)
 }
-$('#draw').onclick=draw
+if ($('#draw')) $('#draw').onclick=draw
 $('#redraw').onclick=draw
 
 document.querySelectorAll('[data-album]').forEach(button=>{
@@ -137,7 +137,7 @@ tabs.forEach(t=>t.onclick=()=>{
   expanded=filter!=='all'
   render()
 })
-more.onclick=()=>{
+if (more) more.onclick=()=>{
   expanded=!expanded
   render()
   if(expanded)grid.children[firstPage].focus()
@@ -163,4 +163,4 @@ $('dialog figure img').ontouchend=e=>{
   if(viewing.length>1 && start!==null && Math.abs(d)>60)show(index+(d<0?1:-1))
   start=null
 }
-render()
+if (grid) render()

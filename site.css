@@ -3,7 +3,7 @@ html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:var(--text-body);margin:0}
 .wrap{width:min(84%,1440px);margin-inline:auto}
 h1,h2,h3,p,figure{margin:0}
-h2,h3{font:var(--text-title)}
+h2,h3,.page-title{font:var(--text-title)}
 a,button{color:inherit;text-decoration:none}
 button{cursor:pointer;padding:0;background:none;border:0;font:inherit}
 a:hover,button:hover{color:var(--wood-brown)}
@@ -33,7 +33,7 @@ h1{font:500 clamp(76px,8vw,152px)/1.04 var(--font-display);letter-spacing:-.033e
 .watch:hover,.outline:hover{color:var(--paper-white);background:var(--warm-black)}
 #nhat-ky{padding-block:clamp(44px,4.5vw,80px) 64px}
 .bar{margin-bottom:28px}
-h2{font-size:clamp(38px,3.65vw,52px);line-height:1.12;letter-spacing:-.025em}
+h2,.page-title{font-size:clamp(38px,3.65vw,52px);line-height:1.12;letter-spacing:-.025em}
 .trail{width:clamp(78px,9vw,140px);height:auto;margin-left:18px;color:var(--wood-brown)}
 .tabs{gap:32px;font-size:.9375rem}
 .tabs button{position:relative;padding:8px 0}
@@ -192,7 +192,7 @@ footer .wordmark{font:var(--text-title);text-decoration:none;letter-spacing:-.03
   footer{gap:18px}
   footer .wordmark{width:100%}
   .story-link{margin-top:22px}
-  .community h2,.chapters h2{font-size:clamp(30px,8.35vw,38px)}
+  .community .page-title,.chapters .page-title{font-size:clamp(30px,8.35vw,38px)}
 }
 @media(max-width:380px){
   .tabs{gap:4px 12px;font-size:.8rem}
@@ -236,7 +236,7 @@ footer .wordmark{font:var(--text-title);text-decoration:none;letter-spacing:-.03
 .community{background:#faf0de url(hoi-quan.webp) 76% bottom/cover no-repeat}
 .community>.wrap{display:block;padding-block:clamp(52px,6vw,104px) clamp(96px,9vw,170px)}
 .community>.wrap>div{width:45%}
-.community h2{margin-bottom:16px}
+.community .page-title{margin-bottom:16px}
 @media(min-width:761px) and (max-width:1050px){
   .imprint{width:39vw}
   .hero>img{object-position:51% bottom}
@@ -320,7 +320,7 @@ footer .wordmark{font:var(--text-title);text-decoration:none;letter-spacing:-.03
   .community{background-size:auto 100%;background-position:44% center}
   .community>.wrap>div{width:41%}
   .community>.wrap{padding:40px 0}
-  .community h2{font-size:33px}
+  .community .page-title{font-size:33px}
   .community .networks{margin-top:16px}
 }
 @media(max-width:760px){
@@ -344,3 +344,15 @@ footer .wordmark{font:var(--text-title);text-decoration:none;letter-spacing:-.03
   .community{background-size:105% auto;background-position:left bottom}
   .community>.wrap>div{width:38%}
 }
+
+body{min-height:100svh;display:flex;flex-direction:column}
+main{flex:1}
+.page-title{margin:0}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.35vw;padding-block:clamp(32px,4vw,72px)}
+.paths a{display:block;overflow:hidden}
+.paths img{width:100%;aspect-ratio:1.95;object-fit:cover;display:block}
+.paths span{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font:500 clamp(28px,2.6vw,46px)/1.15 var(--font-display)}
+.paths span::after{content:'→';font:24px var(--font-body);color:var(--wood-brown)}
+.paths a:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:760px){.paths{grid-template-columns:1fr;gap:30px}}

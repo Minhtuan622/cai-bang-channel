@@ -3,16 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cái Bang Channel · Chuyện giang hồ</title>
-<meta name="description" content="Theo chân Cái Bang qua những nẻo đường, ghé quán nước và mở tay nải xem hôm nay có chuyện gì.">
+<title>Tổng đàn · Cái Bang Channel</title>
+<meta name="description" content="Ghé Tổng đàn Cái Bang Channel, mở tay nải rút một tấm ảnh hoặc chọn một hồi chuyện để đọc.">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="icon" href="cai-bang-channel-logo.png">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
-<link rel="preload" href="photos/street.jpg" as="image">
-<link rel="preload" href="photos/window.jpg" as="image">
-<link rel="preload" href="photos/clouds.jpg" as="image">
+<script src="redirects.js"></script>
 <script src="menu.js" defer></script>
 <script src="journal.js" defer></script>
 </head>
@@ -22,14 +20,14 @@
 <symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
 </svg>
 <header class="wrap">
-<a href="#top" class="logo" aria-label="Cái Bang Channel"><img src="cai-bang-channel-logo.png" alt="" width="108" height="72"></a>
+<a href="./" class="logo" aria-label="Cái Bang Channel"><img src="cai-bang-channel-logo.png" alt="" width="108" height="72"></a>
 <nav id="menu" aria-label="Menu chính">
-<a href="#top" aria-current="location" title="Trang chủ">Tổng đàn</a>
-<a href="#chuyen">Chuyện giang hồ</a>
-<a href="#ve-kenh">Về Cái Bang</a>
-<a href="#nhat-ky">Nhật ký ảnh</a>
+<a href="./" aria-current="page">Tổng đàn</a>
+<a href="chuyen-giang-ho.html">Chuyện giang hồ</a>
+<a href="ve-cai-bang.html">Về Cái Bang</a>
+<a href="nhat-ky-anh.html">Nhật ký ảnh</a>
 <a href="so-tay.html">Sổ tay</a>
-<a href="#lien-he" title="Kết nối với Cái Bang">Hội quán</a>
+<a href="hoi-quan.html">Hội quán</a>
 </nav>
 <div class="social">
 <a href="https://www.youtube.com/@caibangvlog" aria-label="YouTube Cái Bang Channel"><svg><use href="#youtube"/></svg></a>
@@ -54,79 +52,10 @@
 </div></div>
 </div>
 </section>
-<section class="wrap chapters" id="chuyen">
-<div class="bar"><h2>Chuyện giang hồ<svg class="trail" viewBox="0 0 128 42" fill="none" aria-hidden="true">
-<path fill="none" stroke="var(--wood-brown)" stroke-width="1.25" stroke-dasharray="4 4" d="M2 29Q21 36 43 31C75 23 65 8 55 14S67 42 94 19"/>
-<path d="M89 11Q97 9 101 14Q104 8 114 8Q105 10 101 18Q96 12 89 11M106 24Q112 22 116 26Q119 21 126 21Q120 23 116 29Q113 25 106 24"/>
-</svg></h2>
-<a class="quiet" href="https://www.youtube.com/@caibangvlog/videos">Xem video của kênh <span aria-hidden="true">↗</span></a></div>
-<div class="books">
-<article>
-<button data-album="travel" aria-haspopup="dialog" aria-label="Xem chuyện ảnh Du lịch">
-<img alt="Hàng cây đổ bóng xuống con đường vắng" src="photos/street.jpg">
-<span>Hồi thứ nhất</span></button>
-<h3>Du lịch</h3>
-<p>Đường lớn thì dễ đi. Đường nhỏ thì nghe đồn có con suối, lại có quán nước dưới gốc cây. Chư vị tính đi đường nào?</p>
-<button class="read" data-album="travel" aria-haspopup="dialog">Xem chuyện ảnh <span aria-hidden="true">→</span></button>
-</article>
-<article>
-<button data-album="daily" aria-haspopup="dialog" aria-label="Xem chuyện ảnh Đời thường">
-<img alt="Nắng in hình ô cửa trên tường" src="photos/window.jpg">
-<span>Hồi thứ hai</span></button>
-<h3>Đời thường</h3>
-<p>Trong sân có một cao thủ ẩn mình sau mấy sợi dây. Tiếc là giấu được cả người, lại quên giấu đôi tai.</p>
-<button class="read" data-album="daily" aria-haspopup="dialog">Xem chuyện ảnh <span aria-hidden="true">→</span></button>
-</article>
-<article>
-<button data-album="thoughts" aria-haspopup="dialog" aria-label="Xem chuyện ảnh Tâm sự">
-<img alt="Ánh hồng dưới mây chiều" src="photos/clouds.jpg">
-<span>Hồi thứ ba</span></button>
-<h3>Tâm sự</h3>
-<p>Có chuyện đi qua mấy ngọn núi vẫn chưa nghĩ thông. Ngồi xuống uống chén trà, kể cho một người bạn nghe, tự dưng thấy nhẹ.</p>
-<button class="read" data-album="thoughts" aria-haspopup="dialog">Xem chuyện ảnh <span aria-hidden="true">→</span></button>
-</article>
-</div>
-</section>
-<section id="ve-kenh">
-<div class="wrap story">
-<img src="quan-nuoc.webp" width="1254" height="1254" loading="lazy" alt="Nón lá và tay nải bên chén trà, chiếc máy ảnh và cuốn sổ ở quán nước ven đường">
-<div>
-<p class="eyebrow"><span class="seal" aria-hidden="true">Tụ<br>nghĩa</span> Vài lời của bổn bang</p>
-<h2>Vì sao lại là Cái Bang?</h2>
-<p>Hành tẩu giang hồ, người ta mang bảo kiếm. Còn anh em Cái Bang có cây gậy trúc, cái tay nải vá chằng vá đụp. Lục kỹ trong ấy may ra còn đủ tiền mời bạn chén trà.</p>
-<p>Chuyện làm kênh cũng vậy. Đợi đủ máy, đủ mic, đủ tiền đi xa thì có khi ngồi ở nhà cả năm. Thôi, trong túi có cái điện thoại, xách đi đã.</p>
-<p>Đi tới đâu, gặp chuyện gì hay thì mang về kể. Có miếng ngon thì chia. Ai vừa ngã một cú, anh em chìa tay kéo dậy. Ấy là cái nghĩa của Cái Bang.</p>
-<a class="story-link" href="so-tay.html">Mở Sổ tay Cái Bang <span aria-hidden="true">→</span></a>
-</div></div>
-</section>
-<section class="wrap principles">
-<div><p class="eyebrow">Sau ống kính</p><h2>Trong tay nải có gì?</h2></div>
-<div><h3>Có tiếng suối mang về</h3>
-<p>Có những đoạn chỉ cần đặt máy xuống bờ đá rồi ngồi yên. Tiếng nước đập vào ghềnh nghe đã tai thế, ghép nhạc vào làm gì?</p>
-<h3>Có mấy tấm ảnh chụp loanh quanh nhà</h3>
-<p>Bụi tre bên mái tôn có tới hai tấm. Định bỏ bớt một, nhìn lại mới thấy cùng một góc mà lúc trời nhá nhem, cả bức tường đã đổi màu.</p>
-<a class="quiet" href="so-tay.html#ong-kinh">Xem cách Cái Bang chụp ảnh, quay phim <span aria-hidden="true">→</span></a></div>
-</section>
-<section id="nhat-ky" class="wrap">
-<div class="bar"><h2>Nhật ký ảnh <small>28 tấm</small></h2>
-<div class="tabs" role="group" aria-label="Lọc ảnh">
-<button aria-pressed="true" data-filter="all">Tất cả</button>
-<button aria-pressed="false" data-filter="day">Đời thường</button>
-<button aria-pressed="false" data-filter="sky">Bầu trời</button>
-<button aria-pressed="false" data-filter="nature">Cây cỏ &amp; nước</button>
-</div></div>
-<div class="grid"></div>
-<button id="more" class="outline">Xem tất cả 28 ảnh</button>
-</section>
-<section class="community" id="lien-he">
-<div class="wrap">
-<div><p class="eyebrow">Hội quán Cái Bang</p>
-<h2>Bốn bể là anh em.</h2>
-<p>Khách đường xa hay người cùng ngõ, đã ghé thì kéo ghế ngồi. Trà nóng có sẵn. Hôm nay bạn mang chuyện gì đến góp vui?</p>
-<a class="watch contribute" href="gop-chuyen.html">Góp chuyện giang hồ <span aria-hidden="true">→</span></a>
-<div class="networks"><a href="https://www.facebook.com/caibangchanel"><svg aria-hidden="true"><use href="#facebook"/></svg>Facebook</a>
-<a href="https://www.youtube.com/@caibangvlog"><svg aria-hidden="true"><use href="#youtube"/></svg>Xem YouTube</a></div>
-</div></div>
+<section class="wrap paths" aria-label="Khám phá Cái Bang">
+  <a href="chuyen-giang-ho.html"><img src="photos/fog.jpg" alt="Con đường rợp cây trong sương"><span>Chuyện giang hồ</span></a>
+  <a href="nhat-ky-anh.html"><img src="photos/clouds.jpg" alt="Ánh hồng dưới mây chiều"><span>Nhật ký ảnh</span></a>
+  <a href="hoi-quan.html"><img src="photos/window.jpg" alt="Nắng hắt qua ô cửa"><span>Hội quán</span></a>
 </section>
 </main>
 <footer class="wrap"><a class="wordmark" href="#top">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="gop-chuyen.html">Góp chuyện</a><a href="#top">Về đầu trang ↑</a></footer>

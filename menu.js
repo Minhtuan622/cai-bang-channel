@@ -16,11 +16,3 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('focusin', e=>{
   if (!e.target.closest('header')) setMenu(false)
 })
-function markSection(){
-  menu.querySelectorAll('a').forEach(a=>{
-    if (a.pathname.replace(/\.html$/,'')===location.pathname.replace(/\.html$/,'') && (a.hash === (location.hash||'#top') || !a.hash)) a.setAttribute('aria-current','location')
-    else a.removeAttribute('aria-current')
-  })
-}
-window.addEventListener('hashchange',markSection)
-markSection()
