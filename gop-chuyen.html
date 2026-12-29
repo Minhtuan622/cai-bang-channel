@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Góp chuyện giang hồ · Cái Bang Channel</title>
+<meta name="description" content="Chọn một tấm ảnh, viết vài dòng và làm một tấm bưu thiếp của riêng bạn.">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="cai-bang-channel-logo.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="gop-chuyen.css">
+<script src="menu.js" defer></script>
+<script src="drive.js" defer></script>
+<script src="gop-chuyen.js" defer></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
+</svg>
+<header class="wrap">
+<a href="./#top" class="logo" aria-label="Cái Bang Channel"><img src="cai-bang-channel-logo.png" alt="" width="108" height="72"></a>
+<nav id="menu" aria-label="Menu chính">
+<a href="./#top" title="Trang chủ">Tổng đàn</a>
+<a href="./#chuyen">Chuyện giang hồ</a>
+<a href="./#ve-kenh">Về Cái Bang</a>
+<a href="./#nhat-ky">Nhật ký ảnh</a>
+<a href="so-tay.html">Sổ tay</a>
+<a href="./#lien-he" title="Kết nối với Cái Bang">Hội quán</a>
+</nav>
+<div class="social">
+<a href="https://www.youtube.com/@caibangvlog" aria-label="YouTube Cái Bang Channel"><svg><use href="#youtube"/></svg></a>
+<a href="https://www.facebook.com/caibangchanel" aria-label="Facebook Cái Bang Channel"><svg><use href="#facebook"/></svg></a>
+<button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+</div>
+</header>
+<main>
+  <div class="mast"><div class="wrap"><a class="quiet" href="index.html#lien-he">← Về hội quán</a>
+    <h1>Góp chuyện giang hồ</h1>
+    <p>Một tấm ảnh, vài dòng kể lại. Chuyện đường xa hay chuyện ngay đầu ngõ đều được.</p>
+  </div></div>
+  <div class="wrap studio">
+    <section class="compose" aria-label="Soạn bưu thiếp">
+      <h2>Chọn ảnh của bạn</h2>
+      <div class="sources">
+        <button id="drive" class="watch" aria-haspopup="dialog" hidden>Chọn từ Google Drive</button>
+        <a id="hosted" class="watch" target="_blank" rel="noopener noreferrer" href="https://cai-bang-channel.c-i-bang-h-i-4784.chatgpt.site/gop-chuyen.html#drive">Dùng Drive trên Sites ↗</a>
+        <button id="local" class="outline">Chọn từ máy</button>
+        <input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <p class="note" id="source-note">JPG, PNG hoặc WebP, tối đa 8 MB. Google Drive mở ở tab Sites riêng. Hãy viết lời kể trên tab bạn chọn ảnh.</p>
+      <p class="status" id="file-status" role="status"></p>
+      <button id="remove" class="quiet" hidden>Bỏ ảnh</button>
+      <label for="story">Chuyện sau tấm ảnh</label>
+      <textarea id="story" rows="5" maxlength="450" placeholder="Hôm ấy, mình…"></textarea>
+      <small id="counter">0 / 450</small>
+      <label for="author">Ký tên <small>(tùy bạn)</small></label>
+      <input type="text" id="author" placeholder="Tên hoặc biệt danh" maxlength="32" autocomplete="off">
+      <p class="note">Bạn tự chọn nơi gửi. Ảnh và lời kể chỉ nằm trong tab này tới khi bạn tải về hoặc chia sẻ. Trang không tự đăng bài hay đổi quyền xem tệp Drive.</p>
+    </section>
+    <section class="preview" aria-label="Bưu thiếp của bạn">
+      <p class="eyebrow">Xem trước bưu thiếp</p>
+      <canvas id="card" width="1080" height="1150" role="img" aria-label="Bản xem trước ảnh và lời kể"></canvas>
+      <div class="sources">
+        <button id="save" class="watch" disabled>Tải bưu thiếp</button>
+        <button id="share" class="outline" hidden disabled>Chia sẻ</button>
+      </div>
+      <p class="status" id="export-status" role="status">Chọn ảnh và viết vài dòng để tạo bưu thiếp.</p>
+      <p class="note">Để gửi cho Cái Bang, tải bưu thiếp rồi đính kèm trong tin nhắn. Bạn sẽ xem lại trước khi gửi.</p>
+      <a class="quiet" href="https://m.me/caibangchanel" target="_blank" rel="noopener noreferrer">Nhắn cho Cái Bang ↗</a>
+    </section>
+  </div>
+</main>
+<footer class="wrap"><a class="wordmark" href="index.html">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="index.html#nhat-ky">Nhật ký ảnh</a></footer>
+<dialog id="picker" aria-labelledby="drive-title">
+  <button class="close" type="button" aria-label="Đóng Google Drive">×</button>
+  <h2 id="drive-title">Ảnh trên Google Drive</h2>
+  <p class="note">Dùng tài khoản của bạn và đồng ý cho Sites đọc Drive. Khi bạn tìm, trang chỉ lấy danh sách ảnh. Chọn một tệp để tải riêng ảnh đó vào bưu thiếp.</p>
+  <form id="search">
+    <input type="search" aria-label="Tìm tên ảnh" placeholder="Tên ảnh (có thể bỏ trống)" id="keyword" maxlength="100">
+    <button class="watch" type="submit">Tìm ảnh</button>
+  </form>
+  <p id="drive-status" role="status"></p>
+  <a id="connect" hidden class="quiet" target="_top" href="/signin-with-chatgpt?return_to=%2Fgop-chuyen.html%23drive">Đăng nhập ChatGPT để kết nối ↗</a>
+  <ul id="results"></ul>
+  <button id="next-page" class="quiet" hidden>Xem thêm ảnh →</button>
+</dialog>
+</body></html>

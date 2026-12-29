@@ -1,0 +1,37 @@
+.mast{padding:42px 0 56px;background:#f8efe0 url(doi.webp) 64% bottom/cover no-repeat}
+.mast h1{font-size:clamp(46px,5.4vw,90px);margin:20px 0 14px;max-width:60%}
+.mast p{max-width:min(47%,46ch)}
+.studio{display:grid;grid-template-columns:1fr .94fr;gap:7%;padding-block:48px 64px;align-items:start}
+.studio section{min-width:0}
+h2,label{font:500 32px/1.18 var(--font-display);display:block}
+label{margin:24px 0 12px}
+small,.note,.status,#drive-status{font:var(--text-small)}
+.note,small{color:var(--wood-brown)}
+.note,.status{margin:12px 0}
+.status:empty{display:none}
+.sources,#search{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.outline{margin:0}
+.watch,.outline{padding:9px 18px;min-height:46px}
+button:disabled{opacity:.53;cursor:not-allowed}
+input,textarea{font:var(--text-body);background:#fffdf8;color:var(--warm-black);width:100%;padding:10px 14px;border:1px solid var(--wood-brown);border-radius:4px;display:block}
+textarea{resize:vertical}
+#counter{display:block;text-align:right}
+.preview{padding:24px;background:#ebe3d6}
+canvas{display:block;width:100%;height:auto;box-shadow:1px 2px 6px #1f1b181b}
+footer{border-top:1px solid var(--line)}
+dialog{padding:32px;width:min(94%,580px);max-height:88dvh}
+dialog h2{margin-right:30px}
+#keyword{flex:1;min-width:145px}
+#results{list-style:none;padding:0;max-height:40dvh;overflow:auto}
+#results button{padding:10px 4px;width:100%;border-top:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+#drive-status,#connect{margin-top:12px}
+#results button:focus-visible{outline-offset:-3px}
+@media(max-width:860px){
+  .studio{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:32px}
+  .mast{padding:24px 0 50vw;background-size:150% auto;background-position:right bottom}
+  .mast h1,.mast p{max-width:100%}
+  .preview,dialog{padding:20px}
+  .watch,.outline{padding-inline:12px;font-size:14px}
+}
+#picker[aria-busy=true] #search,#picker[aria-busy=true] #results,#picker[aria-busy=true] #next-page{opacity:.55;pointer-events:none}
+@media(max-width:760px){.mast h1{font-size:clamp(36px,9vw,56px)}}
