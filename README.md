@@ -60,3 +60,9 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - `channel.css` dùng một phần biến CSS của Open Props 1.7.16 và các biểu tượng SVG từ Lucide Static 0.468.0. Các biểu tượng dùng màu chữ hiện tại cho cả hai giao diện.
 - Chỉ Tổng quản đường tải `vendor/fuse.basic.min.js` (Fuse.js 7.1.0). Tìm kiếm ưu tiên tiêu đề có chứa từ khóa, sau đó mới liệt kê kết quả gần đúng. Nếu thiếu thư viện, tìm theo chuỗi không dấu vẫn hoạt động.
 - Các giấy phép nằm trong `vendor/`. Không cần cài npm hay kết nối CDN để chạy trang.
+
+## Tranh Tổng đàn
+
+- `weather.js` lưu riêng cảnh sáng và tối. Khi chọn tự động ở giao diện tối, cảnh dùng sương trước 5 giờ, đom đóm từ 18 đến trước 21 giờ và trăng sao ở các giờ còn lại theo đồng hồ thiết bị. Hiệu ứng dừng khi tranh ở ngoài màn hình, tab bị ẩn hoặc thiết bị yêu cầu giảm chuyển động.
+- `le-hoi.js` dùng giờ Việt Nam. Bảng ngày dương tương ứng bốn dịp âm lịch từ 2025 đến 2099 được tính ngoại tuyến bằng `getSolarDate` của `@dqcai/vn-lunar` 1.0.1 (mùng 1 tháng Giêng, 10/3, 5/5 và 15/8). Mỗi dòng gồm bốn cặp tháng và ngày dạng MMDD.
+- Trang trí Tết từ 5 ngày trước mùng 1 đến hết mùng 7, Trung thu từ 13 đến 15 tháng 8 âm lịch, Tết Dương lịch từ 31/12 đến hết 1/1. Các lễ khác hiện đúng ngày. Nút đèn lồng cho phép xem thử hoặc tắt. Để chia sẻ bản xem thử, dùng `?le=tet`, `?le=moon`, `?le=hung`, `?le=ngo`, `?le=year`, `?le=april`, `?le=may` hoặc `?le=sep`.

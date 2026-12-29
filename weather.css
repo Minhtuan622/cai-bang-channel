@@ -34,3 +34,32 @@
 }
 /* Leave the weather selector accessible after the first change. */
 body > #writ[data-medal="weather"]{inset-block:max(12px,env(safe-area-inset-top)) auto}
+
+.scene-tools{display:flex;align-items:center;gap:8px;position:absolute;bottom:16px;right:3.5%;z-index:1}
+.scene-tools label{position:relative;inset:auto}
+.scene-tools svg{width:20px;height:20px;fill:none}
+.fest-art{position:absolute;left:45%;top:0;width:clamp(82px,9vw,164px);transform:translateX(-50%)}
+.fest-art svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 3px #28150945)}
+.night .fest-art .lit{filter:drop-shadow(0 0 12px #ff982c9c)}
+.fest-art .pendant{transform-origin:80px 0}
+@media(prefers-reduced-motion:no-preference){
+ .weather:not([data-effect=off]) .pendant{animation:lantern-breeze 5.5s ease-in-out infinite alternate}
+ .weather[data-effect=wind] .pendant{animation-duration:2.6s}
+ @keyframes lantern-breeze{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+}
+@media(max-width:760px){
+ .scene-tools{right:12px;bottom:10px;gap:6px}
+ .scene-tools .fest-picker{padding:0;width:40px;justify-content:center}
+ .fest-picker span,.fest-picker::after{display:none}
+ .fest-art{left:10%;width:15%;max-width:100px}
+}
+@media(max-width:365px){
+ .scene-tools{right:7px;gap:4px}
+ .scene-tools label{padding:0 8px;font-size:12px;gap:5px}
+ .scene-tools label:not(.fest-picker) svg{display:none}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .hero .lead{padding-block:12px 58px}
+ .hero .relic-book,.scene-tools{bottom:9px}
+ .scene-tools label{padding-inline:10px;font-size:13px}
+}

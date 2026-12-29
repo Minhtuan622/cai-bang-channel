@@ -50,7 +50,7 @@
     if(next!==mode)epoch=t
     mode=next
     select.options[0].text='Tự động · '+modes[auto]
-    stage.querySelector('span').textContent=modes[mode]
+    select.parentElement.querySelector('span').textContent=modes[mode]
     stage.dataset.effect=mode==='light' && night?'fireflies':mode
     resume()
   }
