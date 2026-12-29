@@ -82,10 +82,11 @@
     },'image/jpeg',0.94),180)
   }
 
-  async function pick(blob,signal){
+  async function pick(blob){
     const loadId=++reading
     const note=$('file-status')
-    if(!DrivePicker.types.includes(blob.type)||blob.size>DrivePicker.limit){
+    const supported=blob.type ? ['image/jpeg','image/png','image/webp'].includes(blob.type) : /\.(jpe?g|png|webp)$/i.test(blob.name)
+    if(!supported||blob.size>8*1024*1024){
       note.textContent='Chọn ảnh JPG, PNG hoặc WebP tối đa 8 MB.'
       return false
     }
@@ -94,14 +95,16 @@
     try{
       image.src=source
       await image.decode()
-      if(signal?.aborted||loadId!==reading)return false
+      if(loadId!==reading)return false
       if(!image.naturalWidth||image.naturalWidth*image.naturalHeight>48000000)throw Error()
       picture=image
+      $('local').textContent='Đổi ảnh'
       $('remove').hidden=false
       note.textContent='Đã chọn ảnh. Bạn có thể đổi ảnh trước khi gửi.'
       render()
       return true
     }catch{
+      if(loadId!==reading)return false
       note.textContent='Không đọc được ảnh. Thử tệp khác có độ phân giải dưới 48 megapixel.'
       return false
     }finally{URL.revokeObjectURL(source)}
@@ -116,6 +119,7 @@
     ++reading
     picture=null
     $('file-status').textContent=''
+    $('local').textContent='Chọn ảnh'
     $('remove').hidden=true
     render()
   }
@@ -139,5 +143,4 @@
   }
   render()
   document.fonts.ready.then(render)
-  DrivePicker.init(pick)
 })()

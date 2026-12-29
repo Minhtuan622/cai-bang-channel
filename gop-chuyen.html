@@ -12,7 +12,6 @@
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="gop-chuyen.css">
 <script src="menu.js" defer></script>
-<script src="drive.js" defer></script>
 <script src="gop-chuyen.js" defer></script>
 </head>
 <body id="top">
@@ -45,12 +44,17 @@
     <section class="compose" aria-label="Soạn bưu thiếp">
       <h2>Chọn ảnh của bạn</h2>
       <div class="sources">
-        <button id="drive" class="watch" aria-haspopup="dialog" hidden>Chọn từ Google Drive</button>
-        <a id="hosted" class="watch" target="_blank" rel="noopener noreferrer" href="https://cai-bang-channel.c-i-bang-h-i-4784.chatgpt.site/gop-chuyen.html#drive">Dùng Drive trên Sites ↗</a>
-        <button id="local" class="outline">Chọn từ máy</button>
-        <input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp">
+        <button id="local" class="watch" aria-describedby="source-note">Chọn ảnh</button>
+        <input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
       </div>
-      <p class="note" id="source-note">JPG, PNG hoặc WebP, tối đa 8 MB. Google Drive mở ở tab Sites riêng. Hãy viết lời kể trên tab bạn chọn ảnh.</p>
+      <p class="note" id="source-note">JPG, PNG hoặc WebP, tối đa 8 MB.</p>
+      <details id="drive">
+        <summary>Ảnh ở Google Drive thì chọn thế nào?</summary>
+        <p><strong>Android</strong> · Bấm Chọn ảnh, mở mục Tệp rồi tìm Drive trong menu bên trái.</p>
+        <p><strong>iPhone hoặc iPad</strong> · Bấm Chọn ảnh, chọn tệp rồi vào Duyệt. Nếu chưa thấy Drive, mở ứng dụng Tệp, vào Duyệt → … → Sửa và bật Google Drive.</p>
+        <p><strong>Máy tính</strong> · Chọn ảnh trong thư mục Google Drive đã đồng bộ trên máy.</p>
+        <p>Nếu thiết bị không hiện Drive, bạn có thể <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">mở Google Drive ↗</a>, tải ảnh về rồi chọn từ máy.</p>
+      </details>
       <p class="status" id="file-status" role="status"></p>
       <button id="remove" class="quiet" hidden>Bỏ ảnh</button>
       <label for="story">Chuyện sau tấm ảnh</label>
@@ -58,7 +62,7 @@
       <small id="counter">0 / 450</small>
       <label for="author">Ký tên <small>(tùy bạn)</small></label>
       <input type="text" id="author" placeholder="Tên hoặc biệt danh" maxlength="32" autocomplete="off">
-      <p class="note">Bạn tự chọn nơi gửi. Ảnh và lời kể chỉ nằm trong tab này tới khi bạn tải về hoặc chia sẻ. Trang không tự đăng bài hay đổi quyền xem tệp Drive.</p>
+      <p class="note">Bưu thiếp được làm ngay trên máy bạn. Trang chỉ đọc ảnh bạn chọn và không tự gửi gì cho Cái Bang.</p>
     </section>
     <section class="preview" aria-label="Bưu thiếp của bạn">
       <p class="eyebrow">Xem trước bưu thiếp</p>
@@ -74,17 +78,4 @@
   </div>
 </main>
 <footer class="wrap"><a class="wordmark" href="index.html">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="index.html#nhat-ky">Nhật ký ảnh</a></footer>
-<dialog id="picker" aria-labelledby="drive-title">
-  <button class="close" type="button" aria-label="Đóng Google Drive">×</button>
-  <h2 id="drive-title">Ảnh trên Google Drive</h2>
-  <p class="note">Dùng tài khoản của bạn và đồng ý cho Sites đọc Drive. Khi bạn tìm, trang chỉ lấy danh sách ảnh. Chọn một tệp để tải riêng ảnh đó vào bưu thiếp.</p>
-  <form id="search">
-    <input type="search" aria-label="Tìm tên ảnh" placeholder="Tên ảnh (có thể bỏ trống)" id="keyword" maxlength="100">
-    <button class="watch" type="submit">Tìm ảnh</button>
-  </form>
-  <p id="drive-status" role="status"></p>
-  <a id="connect" hidden class="quiet" target="_top" href="/signin-with-chatgpt?return_to=%2Fgop-chuyen.html%23drive">Đăng nhập ChatGPT để kết nối ↗</a>
-  <ul id="results"></ul>
-  <button id="next-page" class="quiet" hidden>Xem thêm ảnh →</button>
-</dialog>
 </body></html>
