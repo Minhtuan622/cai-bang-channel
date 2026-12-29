@@ -14,6 +14,8 @@
 <script src="menu.js" defer></script>
 <link rel="stylesheet" href="channel.css">
 <script src="channel.js" defer></script>
+<link rel="stylesheet" href="hoi-vui.css">
+<script defer src="hoi-vui.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -56,6 +58,47 @@
 <a href="https://www.youtube.com/@caibangvlog"><svg aria-hidden="true"><use href="#youtube"/></svg>Xem YouTube</a></div>
 </div></div>
 </section>
+<div class="wrap pastimes">
+<section id="xin-que">
+<h2>Xin quẻ đầu ngày</h2>
+<div class="oracle">
+<svg viewBox="0 0 200 220" aria-hidden="true">
+<defs><linearGradient id="wood"><stop stop-color="#503021"/><stop offset=".36" stop-color="#bf7a35"/><stop offset=".8" stop-color="#844620"/><stop offset="1" stop-color="#3d2217"/></linearGradient></defs>
+<ellipse cx="100" cy="202" rx="77" ry="9" fill="#8a64423b"/>
+<ellipse cx="100" cy="87" rx="56" ry="14" fill="#37231a"/>
+<g stroke="#643b22" stroke-width="2" fill="#e4b46a">
+<path id="stick" d="M93 134V10Q100 3 107 10V134Z M97 20h6m-6 5h6"/>
+<use href="#stick" transform="rotate(-29 100 140) translate(0 20)"/>
+<use href="#stick" transform="rotate(29 100 140) translate(0 13)"/>
+<use href="#stick" transform="rotate(16 100 140) translate(0 25)"/>
+<use href="#stick" transform="rotate(-14 100 140) translate(0 7)"/>
+<use href="#stick" transform="rotate(7 100 140) translate(0 32)"/>
+<use href="#stick" transform="rotate(-6 100 140) translate(0 23)"/>
+</g>
+<path fill="url(#wood)" stroke="#532e19" stroke-width="2" d="M44 87Q100 114 156 87L144 193Q100 216 56 193Z"/>
+<path d="M46 101Q100 126 154 101M55 180Q100 201 145 180" stroke="#38231b" stroke-width="6" fill="none"/>
+<path d="M100 117l30 32-30 32-30-32Z" fill="#f7dfaa"/>
+<text x="100" y="155" text-anchor="middle" font-family="serif" font-size="19" fill="#602f1b">Quẻ</text>
+</svg>
+<div aria-live="polite" id="fortune"><small>Hội quán Cái Bang</small><h3>Thử vận may?</h3><p>Lắc một cái thôi nhé. Lần trước có vị đại hiệp lắc đến gãy cả ống.</p></div>
+</div>
+<div class="play-actions"><button class="watch" id="shake">Lắc ống quẻ</button><button hidden id="copy-lot">Sao chép quẻ</button></div>
+<p class="aside-lot">Mỗi ngày một quẻ vui, đổi lúc nửa đêm theo giờ của bạn.</p>
+<p role="status" id="lot-status"></p>
+</section>
+<section id="danh-thiep">
+<h2>Danh thiếp giang hồ</h2>
+<canvas id="calling-card" width="1200" height="630" role="img" aria-label="Danh thiếp"></canvas>
+<div class="paper">
+<label>Danh xưng<input id="alias" maxlength="28" placeholder="Vô Danh"></label>
+<label>Môn phái<select id="sect"><option>Cái Bang</option><option>Võ Đang</option><option>Thiếu Lâm</option><option>Nga Mi</option><option>Hoa Sơn</option><option>Độc hành</option></select></label>
+<label>Danh hiệu<input id="rank" maxlength="36" placeholder="Lãng khách"></label>
+<label>Phong cảnh<select id="scene"><option value="auto">Theo giao diện</option><option value="day">Ban ngày</option><option value="night">Đêm trăng</option></select></label>
+</div>
+<div class="play-actions"><button class="watch" id="download-card">Tải danh thiếp ↓</button><button id="shuffle">Đặt tên ngẫu nhiên</button><button hidden id="send-card">Chia sẻ</button></div>
+<p role="status" id="card-status"></p>
+</section>
+</div>
 <div class="wrap leaf"><section><h2 id="cao-thi">Bảng cáo thị</h2><div id="news"></div></section>
 <div class="split"><section><h2 id="luu-but">Lưu bút giang hồ</h2><div id="notes"></div>
 <form id="guest" class="paper"><label>Bút danh<input name="by" maxlength="44" required></label><label>Để lại đôi lời<textarea name="words" maxlength="600" required></textarea></label>

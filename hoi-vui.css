@@ -1,0 +1,16 @@
+.pastimes{display:grid;grid-template-columns:1fr 1.12fr;gap:6%;padding-block:52px}
+.pastimes section{min-width:0;scroll-margin-top:22px}
+.pastimes .paper{grid-template-columns:1fr 1fr;margin:16px 0;padding:0;background:none;font-size:14px}
+.pastimes .paper :is(input,select){height:44px;font-size:16px}
+#calling-card{width:100%;display:block;margin-top:22px}
+.oracle{margin:22px 0;text-align:center;background:#b7894a15;padding:24px 6% 30px;border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-7px}
+.oracle svg{width:160px;height:auto;aspect-ratio:10/11;margin:0 auto 15px;display:block;transform-origin:50% 85%}
+.oracle small{color:var(--wood-brown);letter-spacing:.1em;font-weight:600}
+.oracle h3{font-size:36px;line-height:1.14;margin:12px 0}
+.oracle p{max-width:42ch;margin:auto;line-height:1.65}
+.play-actions{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+.play-actions button{font-size:14px;min-height:44px;font-weight:600}
+.play-actions [hidden]{display:none}
+.aside-lot,.pastimes [role=status]{font-size:14px;margin-top:12px;color:var(--wood-brown)}
+@media(max-width:880px){.pastimes{grid-template-columns:1fr;gap:42px;padding-block:32px}.oracle svg{width:120px}}
+@media(max-width:480px){.pastimes .paper{grid-template-columns:1fr;gap:10px}}
