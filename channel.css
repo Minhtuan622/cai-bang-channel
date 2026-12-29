@@ -47,18 +47,17 @@ html.night{--bg:#171a23;--text:#f8eddc;--wood-brown:#e7b87c;--line:#655748;--oli
 .night .hero,.night .lead:before,.night nav.open,.night .grid strong,.night .preview{background:var(--bg)}
 .hero>.night-art,.night .hero>.day-art{display:none}
 .night .hero>.night-art{display:block}
-.night .community:before,.night .mast:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0}
 .night .lead,.night .mast .wrap,.night .community .wrap{position:relative;z-index:1}
 .night .lead:before{display:none}
 .night .actions .watch,.night .community .watch{background:var(--sunset-amber);color:#201912}
-.night .community,.night .mast{position:relative;background-color:#333442;background-blend-mode:luminosity}
-.night .community:before,.night .mast:before{background:linear-gradient(90deg,#121620 0%,#121620dd 35%,transparent 92%),url(stars.svg),radial-gradient(circle at 76% 62%,#ffb543a1,transparent 25%),#10142577;mask-image:none}
+.night .community{background-image:url(hoi-quan-dem.webp);background-color:#081326}
+.night .mast{background-image:url(doi-dem.webp);background-color:#081326;background-position:right center}
 .night .compose input,.night .compose textarea{background:#29262a;color:var(--text)}
 .night .books article h3,.night .books .read,.night .quiet,.night .story-link{color:var(--text)}
 .night .books button:first-child span{background:#573d29;color:#fff6eb}
 .night .watch{color:#1f1b18}
 .night .watch:hover{color:white}
-@media(max-width:760px){.night .hero>.night-art{ mask-image:linear-gradient(transparent,#000 14%)}.night .community:before,.night .mast:before{background:linear-gradient(#121620 25%,#121620dc 52%,#15182544),url(stars.svg)}}
+@media(max-width:760px){.night .hero>.night-art{ mask-image:linear-gradient(transparent,#000 14%)}}
 
 /* Thanh điều hướng */
 header.wrap{z-index:10}
@@ -106,3 +105,46 @@ header.wrap{z-index:10}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #hoi-quan-links a:nth-last-child(2){border-top:1px solid #93785755;margin-top:5px;padding-top:12px}
 @media(max-width:760px){#menu.open>*{flex-shrink:0}.toggle{min-width:42px}}
+
+/* Tranh trên giấy và dưới trăng */
+.handbook-art{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;object-position:50% 76%}
+.night .symbol img{background:#f6f3ee;filter:none}
+.palette i{--wood-brown:#8a6442;--olive-green:#6b7753}
+.scroll-art{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;isolation:isolate;position:relative;padding:clamp(22px,3.5vw,60px);min-height:clamp(160px,17vw,275px);background:#f3e4cf;color:#241b16}
+.scroll-art img{position:absolute;z-index:-1;width:53%;height:100%;right:0;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 28%)}
+.scroll-art.route img{width:100%;object-position:right center;mask-image:none}
+.scroll-art.writing img{object-position:50% 78%}
+.scroll-art .bar{margin:0}
+.scroll-art .page-title{font-size:clamp(42px,4.6vw,80px)}
+.scroll-art.writing p{max-width:45ch;margin-top:10px}
+.scroll-art.diary{margin-bottom:24px}
+.night .scroll-art{background:#0b1626;color:var(--text)}
+.night .scroll-art img{mask-image:linear-gradient(90deg,transparent,#000 27%)}
+.night .scroll-art.route img{mask-image:none}
+.night .mast{min-height:31vw;display:grid;align-items:center}
+.night .mast .wrap{width:min(84vw,1440px)}
+@media(max-width:1110px) and (min-width:761px){
+ .night .community{background-position:right center;background-size:110% auto}
+ .night .community>.wrap>div{width:40%}
+}
+@media(max-width:860px){
+ .night .mast{background-position:right bottom;background-size:155% auto}
+}
+@media(max-width:760px){
+ .scroll-art{display:block;padding:24px 20px 0}
+ .scroll-art img,.scroll-art.route img,.night .scroll-art img,.night .scroll-art.route img{position:static;display:block;width:calc(100% + 40px);height:42vw;margin:12px -20px 0;mask-image:linear-gradient(transparent,#000 16%)}
+ .scroll-art .page-title{font-size:clamp(34px,8.9vw,48px)}
+ .scroll-art .eyebrow{margin-bottom:4px}
+ .night .community{background-position:right bottom;background-size:175% auto}
+ .handbook-art{aspect-ratio:1.5}
+}
+.night #atlas{background:#101f31;border-color:#8c785d}
+.night #atlas img{color-scheme:dark}
+#atlas img{color-scheme:light}
+.trail .trail-star,.night .trail .trail-birds{display:none}
+.night .trail .trail-star{display:inline;fill:#f6d493}
+@media(min-width:761px){
+ .scroll-art.route{aspect-ratio:3/1;min-height:0;padding:2vw 3vw}
+ .scroll-art.diary{aspect-ratio:4.2/1;padding-block:12px}
+ .scroll-art.diary img{width:49%;object-position:center 20%}
+}

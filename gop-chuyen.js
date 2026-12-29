@@ -6,8 +6,12 @@
   const status=$('export-status')
   let picture=null, output=null, timer, revision=0, reading=0
   const background=new Image()
-  background.onload=render
-  background.src='doi.webp'
+  background.onload=()=>{if(!picture)render()}
+  function setLandscape(night){
+    background.src=night?'doi-dem.webp':'doi.webp'
+  }
+  setLandscape(document.documentElement.classList.contains('night'))
+  document.addEventListener('bang-theme',e=>setLandscape(e.detail.night))
 
   function lines(value,width){
     const all=[]
