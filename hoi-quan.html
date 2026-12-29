@@ -23,14 +23,11 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
+<script src="redirects.js"></script>
 <script src="menu.js" defer></script>
 <script src="lu-khach.js" defer></script>
 <script src="le-hoi.js" defer></script>
-<script src="hanh-tau.js" defer></script>
 <link rel="stylesheet" href="channel.css">
-<script src="channel.js" defer></script>
-<link rel="stylesheet" href="hoi-vui.css">
-<script defer src="hoi-vui.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -43,19 +40,22 @@
 <a href="./">Tổng đàn</a>
 <div class="nav-group"><a href="chuyen-giang-ho.html">Chuyện giang hồ</a><button class="expand" aria-label="Mục con của Chuyện giang hồ" aria-expanded="false" aria-controls="chuyen-giang-ho-links"></button><div class="subnav" id="chuyen-giang-ho-links" hidden>
 <a href="chuyen-giang-ho.html#chuyen">Ba hồi chuyện ảnh</a>
-<a href="chuyen-giang-ho.html#thoai-ban">Thoại bản · Video</a>
-<a href="chuyen-giang-ho.html#ky-su">Giang hồ ký sự</a>
+<a href="thoai-ban.html">Thoại bản · Video</a>
+<a href="ky-su.html">Giang hồ ký sự</a>
 <a href="ve-que.html">Về quê ăn Tết</a>
 </div></div>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
 <a href="ban-do.html">Bản đồ hành tẩu</a>
 <div class="nav-group"><a href="hoi-quan.html" aria-current="page">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
+<a href="xin-que.html">Xin quẻ</a>
+<a href="danh-thiep.html">Danh thiếp</a>
 <a href="tuu-quan.html">Tửu quán</a>
 <a href="dich-tram.html">Dịch trạm</a>
-<a href="hoi-quan.html#dau-chan">Dấu chân lữ khách</a>
-<a href="hoi-quan.html#thanh-tuu">Thành tựu hành tẩu</a>
-<a href="hoi-quan.html#cao-thi">Bảng cáo thị</a>
-<a href="hoi-quan.html#luu-but">Khách điếm · Lưu bút</a>
+<a href="thanh-tuu.html">Thành tựu</a>
+<a href="dau-chan.html">Dấu chân</a>
+<a href="cao-thi.html">Cáo thị</a>
+<a href="luu-but.html">Khách điếm</a>
+<a href="bang-huu.html">Bằng hữu</a>
 <a href="gop-chuyen.html">Góp chuyện</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>
 <a href="so-tay.html">Sổ tay thương hiệu</a>
@@ -80,65 +80,20 @@
 <a href="https://www.youtube.com/@caibangvlog"><svg aria-hidden="true"><use href="#youtube"/></svg>Xem YouTube</a></div>
 </div></div>
 </section>
-<div class="wrap waypoints">
-<a href="tuu-quan.html"><span>Tửu quán ↗</span>Ngồi tránh mưa, nghe chuyện giang hồ.</a>
-<a href="dich-tram.html"><span>Dịch trạm ↗</span>Để lại một lá thư cho mình mai sau.</a>
+<div class="wrap waypoints hub">
+<a href="xin-que.html"><span>Xin quẻ →</span>Mỗi ngày một quẻ vui.</a>
+<a href="danh-thiep.html"><span>Danh thiếp →</span>Đặt danh xưng, mang tấm thiếp đi.</a>
+<a href="tuu-quan.html"><span>Tửu quán →</span>Ngồi tránh mưa, nghe chuyện giang hồ.</a>
+<a href="dich-tram.html"><span>Dịch trạm →</span>Để lại một lá thư cho mình mai sau.</a>
+<a href="thanh-tuu.html"><span>Thành tựu →</span>Những danh hiệu đã mở.</a>
+<a href="dau-chan.html"><span>Dấu chân →</span>Những nơi bạn đã ghé.</a>
+<a href="cao-thi.html"><span>Cáo thị →</span>Tin mới và lịch hẹn.</a>
+<a href="luu-but.html"><span>Khách điếm →</span>Đề đôi câu vào sổ lưu bút.</a>
+<a href="bang-huu.html"><span>Bằng hữu →</span>Chuyện anh em góp cho bang.</a>
+<a href="gop-chuyen.html"><span>Góp chuyện →</span>Ghép ảnh và lời thành bưu thiếp.</a>
+<a href="ve-cai-bang.html"><span>Về Cái Bang →</span>Kênh kể chuyện gì, liên hệ ra sao.</a>
+<a href="cai-dat.html"><span>Cài đặt →</span>Giao diện, lễ hội, âm cảnh.</a>
 </div>
-<div class="wrap pastimes">
-<section id="xin-que">
-<h2>Xin quẻ đầu ngày</h2>
-<div class="oracle">
-<svg viewBox="0 0 200 220" aria-hidden="true">
-<defs><linearGradient id="wood"><stop stop-color="#503021"/><stop offset=".36" stop-color="#bf7a35"/><stop offset=".8" stop-color="#844620"/><stop offset="1" stop-color="#3d2217"/></linearGradient></defs>
-<ellipse cx="100" cy="202" rx="77" ry="9" fill="#8a64423b"/>
-<ellipse cx="100" cy="87" rx="56" ry="14" fill="#37231a"/>
-<g stroke="#643b22" stroke-width="2" fill="#e4b46a">
-<path id="stick" d="M93 134V10Q100 3 107 10V134Z M97 20h6m-6 5h6"/>
-<use href="#stick" transform="rotate(-29 100 140) translate(0 20)"/>
-<use href="#stick" transform="rotate(29 100 140) translate(0 13)"/>
-<use href="#stick" transform="rotate(16 100 140) translate(0 25)"/>
-<use href="#stick" transform="rotate(-14 100 140) translate(0 7)"/>
-<use href="#stick" transform="rotate(7 100 140) translate(0 32)"/>
-<use href="#stick" transform="rotate(-6 100 140) translate(0 23)"/>
-</g>
-<path fill="url(#wood)" stroke="#532e19" stroke-width="2" d="M44 87Q100 114 156 87L144 193Q100 216 56 193Z"/>
-<path d="M46 101Q100 126 154 101M55 180Q100 201 145 180" stroke="#38231b" stroke-width="6" fill="none"/>
-<path d="M100 117l30 32-30 32-30-32Z" fill="#f7dfaa"/>
-<text x="100" y="155" text-anchor="middle" font-family="serif" font-size="19" fill="#602f1b">Quẻ</text>
-</svg>
-<div aria-live="polite" id="fortune"><small>Hội quán Cái Bang</small><h3>Thử vận may?</h3><p>Lắc một cái thôi nhé. Lần trước có vị đại hiệp lắc đến gãy cả ống.</p></div>
-</div>
-<div class="play-actions"><button class="watch" id="shake">Lắc ống quẻ</button><button hidden id="copy-lot">Sao chép quẻ</button></div>
-<p class="aside-lot">Mỗi ngày một quẻ vui, đổi lúc nửa đêm theo giờ của bạn.</p>
-<p role="status" id="lot-status"></p>
-</section>
-<section id="danh-thiep">
-<h2>Danh thiếp giang hồ</h2>
-<canvas id="calling-card" width="1200" height="630" role="img" aria-label="Danh thiếp"></canvas>
-<div class="paper">
-<label>Danh xưng<input id="alias" maxlength="28" placeholder="Vô Danh"></label>
-<label>Môn phái<select id="sect"><option>Cái Bang</option><option>Võ Đang</option><option>Thiếu Lâm</option><option>Nga Mi</option><option>Hoa Sơn</option><option>Độc hành</option></select></label>
-<label>Danh hiệu<input id="rank" maxlength="36" placeholder="Lãng khách"></label>
-<label>Phong cảnh<select id="scene"><option value="auto">Theo giao diện</option><option value="day">Ban ngày</option><option value="night">Đêm trăng</option></select></label>
-</div>
-<div class="play-actions"><button class="watch" id="download-card">Tải danh thiếp ↓</button><button id="shuffle">Đặt tên ngẫu nhiên</button><button hidden id="send-card">Chia sẻ</button></div>
-<p role="status" id="card-status"></p>
-</section>
-</div>
-<section class="wrap leaf" id="dau-chan">
-<div class="row"><h2>Dấu chân lữ khách</h2><div class="vn-clock"></div></div>
-<p id="foot-stats"></p><div id="foot-places"></div>
-<small id="foot-info">Chỉ lưu trên trình duyệt này. Mỗi ngày ghé thăm tính một lần, theo giờ Việt Nam.</small>
-</section>
-<section class="wrap leaf" id="thanh-tuu">
-<div class="row"><h2>Thành tựu hành tẩu</h2><strong id="medal-count"></strong></div>
-<p id="medal-info"></p><div id="medals"></div>
-</section>
-<div class="wrap leaf"><section><h2 id="cao-thi">Bảng cáo thị</h2><div id="news"></div><div id="schedule"><h3>Lịch lên sóng &amp; chuyến đi</h3></div></section>
-<div class="split"><section><h2 id="luu-but">Khách điếm</h2><p>Đề đôi câu vào sổ lưu bút. Bản nháp chỉ ở trên máy bạn. Muốn đăng lên sổ chung, hãy gửi qua Messenger để Cái Bang duyệt.</p><div id="notes"></div>
-<form id="guest" class="paper"><label>Bút danh<input name="by" maxlength="44" required></label><label>Để lại đôi lời<textarea name="words" maxlength="600" required></textarea></label>
-<div id="guest-preview"></div><div class="row"><button type="button" id="keep-note" class="watch">Lưu nháp</button><button type="button" id="forget-note" hidden>Xóa bản nháp</button></div><button>Sao chép lưu bút</button><p role="status"></p><a class="quiet" href="https://m.me/caibangchannel" target="_blank" rel="noopener">Mở Messenger để dán và gửi ↗</a></form></section>
-<section><h2>Chuyện của bằng hữu</h2><div id="friends"></div><p>Anh em trong bang sẽ đọc và hỏi ý bạn trước khi đăng. Nếu muốn giữ chuyện riêng, cứ dặn một câu trong tin nhắn.</p><a class="quiet" href="gop-chuyen.html">Gửi một tấm bưu thiếp →</a></section></div></div>
 </main>
 <footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>

@@ -85,7 +85,7 @@ function showLatestTale(parent,item){
  node('p',copy,item.text)
  const links=node('div',copy,'','row')
  node('a',links,'Xem trên YouTube','watch').href=item.video
- node('a',links,'Chuyện khác trong Thoại bản →','quiet').href='chuyen-giang-ho.html#thoai-ban'
+ node('a',links,'Chuyện khác trong Thoại bản →','quiet').href='thoai-ban.html'
  parent.hidden=false
 }
 // Trang chia sẻ riêng do tao_trang.py tạo; chỉ liên kết tới trang đã có.
@@ -221,9 +221,10 @@ async function initChannel(){
   if(first)first.click()
   else findId('pins').textContent='Chưa có dấu chân nào.'
  }
- if(findId('news')){
+ if(findId('news')||findId('notes')||findId('friends')){
   for(const [id,type,empty] of [['news','news','Chưa có tin mới.'],['notes','note','Chưa có lưu bút nào được đăng.'],['friends','friend','Chuyện đầu tiên đang chờ người kể.']]){
    const target=findId(id)
+   if(!target)continue
    if(type==='news'){
     const scheduled=x=>['Lịch lên sóng','Chuyến đi'].includes(x.category)&&x.date
     const today=new Date().toLocaleDateString('sv-SE')

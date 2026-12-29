@@ -1,6 +1,6 @@
 (()=>{
  const base=new URL('.',document.currentScript.src)
- const places={'':'Tổng đàn','tuu-quan.html':'Tửu quán','dich-tram.html':'Dịch trạm','chuyen-giang-ho.html':'Chuyện giang hồ','nhat-ky-anh.html':'Nhật ký ảnh','ban-do.html':'Bản đồ hành tẩu','hoi-quan.html':'Hội quán','ve-que.html':'Về quê ăn Tết','ve-cai-bang.html':'Về Cái Bang','so-tay.html':'Sổ tay thương hiệu','gop-chuyen.html':'Góp chuyện'}
+ const places={'':'Tổng đàn','tuu-quan.html':'Tửu quán','dich-tram.html':'Dịch trạm','chuyen-giang-ho.html':'Chuyện giang hồ','nhat-ky-anh.html':'Nhật ký ảnh','ban-do.html':'Bản đồ hành tẩu','hoi-quan.html':'Hội quán','ve-que.html':'Về quê ăn Tết','ve-cai-bang.html':'Về Cái Bang','so-tay.html':'Sổ tay thương hiệu','gop-chuyen.html':'Góp chuyện','thoai-ban.html':'Thoại bản','ky-su.html':'Giang hồ ký sự','xin-que.html':'Xin quẻ','danh-thiep.html':'Danh thiếp','thanh-tuu.html':'Thành tựu','cao-thi.html':'Cáo thị','luu-but.html':'Khách điếm','bang-huu.html':'Bằng hữu'}
  const path=location.pathname.slice(base.pathname.length).replace(/^index\.html$/,'')
  const place=path.startsWith('chuyen/') && !document.querySelector('.lost')?'chuyen-giang-ho.html':path
  const dayMs=86400000

@@ -39,7 +39,7 @@ body > #writ[data-medal="weather"]{inset-block:max(12px,env(safe-area-inset-top)
 .scene-tools label{position:relative;inset:auto}
 .scene-tools .fest-picker span{max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scene-tools svg{width:20px;height:20px;fill:none}
-.fest-art{position:absolute;left:45%;top:0;width:clamp(82px,9vw,164px);transform:translateX(-50%)}
+.fest-art{position:absolute;left:49%;top:0;width:clamp(72px,7vw,120px);transform:translateX(-50%)}
 .fest-art svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 3px #28150945)}
 .night .fest-art .lit{filter:drop-shadow(0 0 12px #ff982c9c)}
 .fest-art .pendant{transform-origin:80px 0}
@@ -52,7 +52,7 @@ body > #writ[data-medal="weather"]{inset-block:max(12px,env(safe-area-inset-top)
  .scene-tools{right:12px;bottom:10px;gap:6px}
  .scene-tools .fest-picker{padding:0;width:40px;justify-content:center}
  .fest-picker span,.fest-picker::after{display:none}
- .fest-art{left:10%;width:15%;max-width:100px}
+ .fest-art{left:auto;right:8px;transform:none;width:13%;max-width:72px}
 }
 @media(max-width:365px){
  .scene-tools{right:7px;gap:4px}

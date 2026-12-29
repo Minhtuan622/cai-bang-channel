@@ -9,7 +9,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 ## Chỉnh sửa
 
 - `index.html` là Tổng đàn, có nút Mở tay nải và lối vào các trang chính.
-- `chuyen-giang-ho.html` chứa ba hồi chuyện ảnh, Thoại bản (video YouTube) và Giang hồ ký sự.
+- `chuyen-giang-ho.html` chứa ba hồi chuyện ảnh và lối vào Thoại bản, Giang hồ ký sự, Về quê ăn Tết.
 - Video khai báo trong `content.json` với `type` là `video`. Video có ngày mới nhất tự hiện ở Tổng đàn. Ảnh bìa đặt tại `fast/video/<mã video>.webp`; nếu chưa có, trang lấy ảnh từ YouTube.
 - `fast/chia-se.jpg` là ảnh xem trước khi chia sẻ liên kết lên Facebook hay Messenger.
 - `ve-cai-bang.html` giới thiệu kênh và chuyện sau ống kính.
@@ -25,6 +25,10 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 `python3 tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `fast/video/<mã video>.jpg` để chia sẻ.
 
 `ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Tổng quản đường.
+
+## Mỗi tính năng một trang
+
+`hoi-quan.html` và `chuyen-giang-ho.html` là trang dẫn lối. Từng tính năng nằm ở trang riêng: `xin-que`, `danh-thiep`, `thanh-tuu`, `dau-chan`, `cao-thi`, `luu-but`, `bang-huu`, `thoai-ban`, `ky-su`. Khi thêm tính năng, tạo trang mới, thêm vào `sync_menu.py`, thẻ lối vào ở trang dẫn, `lu-khach.js` và `sitemap.xml`. `redirects.js` chuyển các liên kết dạng `#` cũ sang trang mới.
 
 ## Quản lý menu
 
