@@ -58,4 +58,8 @@ for path in root.glob('*.html'):
     assert count == 1, path
     page, count = re.subn(r'<footer class="wrap">.*?</footer>', footer, page, flags=re.S)
     assert count == 1, path
+    if path.name == '404.html':
+        # Served at any depth, so local addresses must start at the site root.
+        page = re.sub(r'\b(href|src|data-day|data-night)="(?!#|https?:|/|mailto:)(?:\./)?',
+                      lambda m: m[1] + '="/cai-bang-channel/', page)
     path.write_text(page)

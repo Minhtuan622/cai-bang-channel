@@ -194,3 +194,12 @@ header.wrap{z-index:10}
  .tale-row{grid-template-columns:minmax(0,1fr);gap:16px;padding:26px 0}
  .frame{max-width:340px}
 }
+
+/* Lạc đường */
+.lost{text-align:center;padding-block:clamp(24px,4vw,56px) 64px}
+.lost img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;margin-bottom:32px}
+.lost .page-title+p{margin:14px auto 24px;max-width:52ch}
+.lost .watch{background:var(--warm-black);color:var(--paper-white)}
+.night .lost .watch{background:var(--sunset-amber);color:var(--warm-black)}
+.lost .watch:hover{background:var(--sunset-amber);color:var(--warm-black)}
+@media(max-width:760px){.lost img{aspect-ratio:1.6;object-position:70% center}}
