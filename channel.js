@@ -58,6 +58,7 @@ async function initChannel(){
   if(item){
    document.title=item.title+' · Cái Bang Channel'
    showRecord(findId('post'),item,true)
+   window.bangAward?.('story')
   }else node('h1',findId('post'),'Chưa tìm thấy bài này','page-title')
  }
  if(findId('genres')){
@@ -73,7 +74,20 @@ async function initChannel(){
   findId('genres').firstChild.click()
  }
  if(findId('atlas')){
-  for(const [i,item] of rows('place').entries()){
+  const stops=rows('place')
+  const visited=new Set()
+  try{
+   const previous=JSON.parse(localStorage.getItem('bang-route'))
+   for(const x of stops)if(previous?.includes(x.id))visited.add(x.id)
+  }catch{}
+  const pins=findId('pins')
+  function progress(){
+   findId('trail-count').textContent='Đã ghé '+visited.size+' / '+stops.length+' điểm'
+   Array.from(pins.children).forEach((b,i)=>{
+    b.textContent=(visited.has(stops[i].id)?'✓ ':'')+(i+1)+' · '+stops[i].title
+   })
+  }
+  for(const [i,item] of stops.entries()){
    const pin=node('button',findId('atlas'),'','pin')
    pin.style.left=(item.lon-101)*100/15+'%'
    pin.style.top=(24-item.lat)*100/17+'%'
@@ -103,7 +117,20 @@ async function initChannel(){
      }
      strip.children[item.album.findIndex(x=>x.photo===item.photo)]?.click()
     }
-    if(event.isTrusted&&innerWidth<761)btn.scrollIntoView({block:'start'})
+    const related=rows('post').filter(x=>x.photo&&(x.photo===item.photo||item.album?.some(s=>s.photo===x.photo)))
+    for(const post of related){
+     node('a',findId('place'),'Đọc ký sự · '+post.title+' →','quiet').href='bai-viet.html?id='+encodeURIComponent(post.id)
+    }
+    const controls=node('div',findId('place'),'','row')
+    if(stops.length>1){
+     node('button',controls,'← Điểm trước').onclick=()=>pins.children[(i+stops.length-1)%stops.length].click()
+     node('button',controls,'Điểm tiếp →').onclick=()=>pins.children[(i+1)%stops.length].click()
+    }
+    visited.add(item.id)
+    try{localStorage.setItem('bang-route',JSON.stringify([...visited]))}catch{}
+    progress()
+    if(visited.size===stops.length)window.bangAward?.('map')
+    if(event.isTrusted&&innerWidth<761)pins.scrollIntoView({block:'start'})
    }
   }
   const first=findId('pins').firstChild
@@ -113,7 +140,21 @@ async function initChannel(){
  if(findId('news')){
   for(const [id,type,empty] of [['news','news','Chưa có tin mới.'],['notes','note','Chưa có lưu bút nào được đăng.'],['friends','friend','Chuyện đầu tiên đang chờ người kể.']]){
    const target=findId(id)
-   rows(type).forEach(x=>showRecord(target,x))
+   if(type==='news'){
+    const scheduled=x=>['Lịch lên sóng','Chuyến đi'].includes(x.category)&&x.date
+    const today=new Date().toLocaleDateString('sv-SE')
+    const upcoming=rows(type).filter(x=>scheduled(x)&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date))
+    const schedule=findId('schedule')
+    if(!upcoming.length)node('p',schedule,'Chưa chốt lịch. Khi có ngày hẹn, anh em sẽ báo ở đây.')
+    for(const item of upcoming)showRecord(schedule,item)
+    rows(type).filter(x=>!scheduled(x)).forEach(x=>showRecord(target,x))
+    const past=rows(type).filter(x=>scheduled(x)&&x.date<today)
+    if(past.length){
+     const archive=node('details',schedule)
+     node('summary',archive,'Lịch đã qua')
+     past.sort((a,b)=>b.date.localeCompare(a.date)).forEach(item=>showRecord(archive,item))
+    }
+   }else rows(type).forEach(x=>showRecord(target,x))
    if(!target.children.length)node('p',target,empty)
   }
  }
@@ -147,8 +188,40 @@ async function initChannel(){
 }
 if(findId('guest')){
  const form=findId('guest')
+ const by=form.elements.by,words=form.elements.words
+ const preview=findId('guest-preview'),forget=findId('forget-note')
+ const status=form.querySelector('p'),key='bang-guest-draft'
+ function display(note){
+  preview.textContent=note?note.words+'\n— '+note.by:''
+  forget.hidden=!note
+ }
+ try{
+  const note=JSON.parse(localStorage.getItem(key))
+  if(note){by.value=note.by;words.value=note.words;display(note)}
+ }catch{}
+ function valid(){
+  if(!form.reportValidity())return false
+  if(by.value.trim()&&words.value.trim())return true
+  status.textContent='Nhớ điền cả bút danh và lời nhắn nhé.'
+  return false
+ }
+ findId('keep-note').onclick=()=>{
+  if(!valid())return
+  const note={by:by.value.trim(),words:words.value.trim()}
+  try{localStorage.setItem(key,JSON.stringify(note))}
+  catch{status.textContent='Không lưu được. Hãy sao chép để giữ lại lời nhắn.';return}
+  display(note)
+  status.textContent='Đã lưu trên thiết bị này. Chưa gửi đi.'
+  window.bangAward?.('guest')
+ }
+ forget.onclick=()=>{
+  try{localStorage.removeItem(key)}catch{status.textContent='Không thể xóa bản nháp.';return}
+  display(null)
+  status.textContent='Đã xóa bản lưu. Bạn vẫn có thể sửa phần đang gõ.'
+ }
  form.onsubmit=async e=>{
   e.preventDefault()
+  if(!valid())return
   const text='Lưu bút giang hồ — '+form.elements.by.value.trim()+'\n'+form.elements.words.value.trim()
   try{
    await navigator.clipboard.writeText(text)

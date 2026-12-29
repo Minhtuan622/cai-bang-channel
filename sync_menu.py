@@ -15,8 +15,9 @@ groups = {
         'chuyen-giang-ho.html#ky-su': 'Giang hồ ký sự',
     },
     'hoi-quan.html': {
+        'hoi-quan.html#thanh-tuu': 'Thành tựu hành tẩu',
         'hoi-quan.html#cao-thi': 'Bảng cáo thị',
-        'hoi-quan.html#luu-but': 'Lưu bút giang hồ',
+        'hoi-quan.html#luu-but': 'Khách điếm · Lưu bút',
         'gop-chuyen.html': 'Góp chuyện',
         've-cai-bang.html': 'Về Cái Bang',
         'so-tay.html': 'Sổ tay thương hiệu',

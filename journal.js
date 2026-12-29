@@ -238,6 +238,7 @@ function show(i){
   $('#prev').hidden=$('#next').hidden=$('output').hidden=one
   index=(i+viewing.length)%viewing.length
   const entry=viewing[index]
+  if(document.getElementById('nhat-ky'))window.bangAward?.('photo')
   displayPhoto(entry)
   const info=$('#camera')
   info.textContent=[entry[5],entry[6]].filter(Boolean).join(' · ')

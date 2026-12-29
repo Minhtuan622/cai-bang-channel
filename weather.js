@@ -138,6 +138,7 @@
     resume()
   }).observe(stage)
   select.onchange=()=>{
+    window.bangAward?.('weather')
     try{localStorage.setItem('bang-weather',select.value)}catch{}
     refresh()
   }

@@ -46,7 +46,12 @@
   }
   field('title',type==='note'?'Bút danh':'Tiêu đề').required=true
   field('text','Nội dung','textarea').required=true
-  field('date','Ngày (nếu biết)','date')
+  if(type==='news'){
+   const kind=field('category','Loại cáo thị',null,{'':'Thông báo','Lịch lên sóng':'Lịch lên sóng','Chuyến đi':'Chuyến đi'})
+   const date=field('date','Ngày diễn ra','date')
+   kind.onchange=()=>date.required=!!kind.value
+   kind.onchange()
+  }else field('date','Ngày (nếu biết)','date')
   if(type==='place'){
    for(const [key,title,min,max] of [['lat','Vĩ độ',7,24],['lon','Kinh độ',101,116]]){
     const n=field(key,title,'number')

@@ -86,6 +86,7 @@
   }
   function read(i){
     found.add(i)
+    if(complete())window.bangAward?.('secret')
     try{localStorage.setItem(key,JSON.stringify([...found]))}catch{}
     page(relics[i].name,relics[i].text,complete()?'Đọc hồi kết →':'Xem manh mối tiếp theo →',guide)
   }

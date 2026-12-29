@@ -66,6 +66,7 @@
       await jar.animate([0,-13,12,-10,9,0].map(a=>({transform:'rotate('+a+'deg)'})),520).finished
     }
     sync(true)
+    window.bangAward?.('fortune')
     el('shake').disabled=false
     el('copy-lot').focus({preventScroll:true})
   }
@@ -156,6 +157,7 @@
         const file=new File([blob],filename,{type:'image/png'})
         if(navigator.canShare?.({files:[file]})){
           await navigator.share({files:[file],title:'Danh thiếp giang hồ'})
+          window.bangAward?.('card')
           return
         }
       }
@@ -163,6 +165,7 @@
       link.href=URL.createObjectURL(blob)
       link.download=filename
       link.click()
+      window.bangAward?.('card')
       setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     }catch(err){
       if(err.name!=='AbortError')status.textContent='Chưa xuất được ảnh. Hãy thử tải danh thiếp lại.'
