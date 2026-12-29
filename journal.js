@@ -293,13 +293,17 @@ full.onclick=async()=>{
  if(document.fullscreenElement)await document.exitFullscreen()
  else if(viewer.classList.contains('wide'))viewer.classList.remove('wide')
  else{
-  try{await viewer.requestFullscreen()}catch{viewer.classList.add('wide')}
+  viewer.classList.add('wide')
+  try{await document.documentElement.requestFullscreen()}catch{/* Keep viewport mode on mobile. */}
  }
  labelFull()
 }
-document.addEventListener('fullscreenchange',labelFull)
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement)viewer.classList.remove('wide')
+ labelFull()
+})
 viewer.onclose=()=>{
- if(document.fullscreenElement===viewer)document.exitFullscreen()
+ if(document.fullscreenElement&&viewer.classList.contains('wide'))document.exitFullscreen()
  viewer.classList.remove('wide')
  labelFull()
 }
