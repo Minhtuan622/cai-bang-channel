@@ -1,14 +1,5 @@
 (()=>{
-  const tasks=[
-    ['weather','Hô phong hoán vũ','Đổi thời tiết trên tranh Tổng đàn','./#tong-dan'],
-    ['secret','Tri kỷ áo vá','Tìm đủ ba tín vật trong Bí cảnh','./#tong-dan'],
-    ['photo','Kẻ săn ánh sáng','Mở một tấm trong Nhật ký ảnh','nhat-ky-anh.html#nhat-ky'],
-    ['story','Khách nghe chuyện','Mở một bài Giang hồ ký sự','chuyen-giang-ho.html#ky-su'],
-    ['map','Vạn dặm đường','Ghé từng điểm trên Bản đồ hành tẩu','ban-do.html#hanh-trinh'],
-    ['fortune','Thiên cơ tử','Lắc ống quẻ ở Hội quán','#xin-que'],
-    ['card','Danh chấn giang hồ','Tải hoặc chia sẻ danh thiếp','#danh-thiep'],
-    ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','#luu-but']
-  ]
+  const tasks=window.bangLetters.tasks
   const board=document.getElementById('medals')
   const prefix='cb-medal-'
   const earned=new Set()
@@ -44,25 +35,13 @@
       board.append(item)
     }
   }
-  let timer
   window.bangAward=key=>{
     const task=tasks.find(t=>t[0]===key)
     if(!task||earned.has(key))return
     earned.add(key)
-    try{localStorage.setItem(prefix+key,'1')}catch{persistent=false}
+    try{localStorage.setItem(prefix+key,String(Date.now()))}catch{persistent=false}
     show()
-    let toast=document.getElementById('award')
-    if(!toast){
-      toast=document.createElement('a')
-      toast.id='award'
-      toast.href='hoi-quan.html#thanh-tuu'
-      toast.setAttribute('aria-live','polite')
-      document.body.append(toast)
-    }
-    toast.textContent='✧ Mở danh hiệu · '+task[1]+' →'
-    toast.hidden=false
-    clearTimeout(timer)
-    timer=setTimeout(()=>toast.hidden=true,3400)
+    window.bangLetters.unlock(key)
   }
   function sync(){
     for(const [key] of tasks)if(saved(prefix+key))earned.add(key)

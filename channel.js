@@ -109,6 +109,7 @@ function showTale(parent,item){
 async function initChannel(){
  const data=await catalog
  const rows=type=>data.filter(x=>x.type===type)
+ if(!findId('edit'))window.bangLetters?.bulletins(rows('news'))
  const tales=rows('video').filter(x=>youtubeLink.test(x.video)).sort((a,b)=>(b.date||'').localeCompare(a.date||''))
  if(findId('chuyen-moi')&&tales.length)showLatestTale(findId('chuyen-moi'),tales[0])
  if(findId('shelves')){
