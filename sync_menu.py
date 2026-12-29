@@ -34,6 +34,8 @@ footer = """<footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel
 <a href="#top">Về đầu trang ↑</a></footer>"""
 
 for path in root.glob('*.html'):
+    if path.name.startswith('google'):
+        continue  # Search Console verification file, not a page.
     current = './' if path.name == 'index.html' else path.name
     items = []
     for url, label in links.items():
