@@ -472,3 +472,45 @@ header .social a.find svg{fill:none}
 .home-news h2{font-size:clamp(26px,2.4vw,34px);margin:4px 0 8px}
 .home-news article p:not(.eyebrow){white-space:pre-line;margin-bottom:10px}
 .home-news>a{grid-column:1/-1;justify-self:start}
+
+/* Chất giang hồ: nét mực, thẻ bài, tờ cáo thị, tranh bồi */
+:root{--giay:color-mix(in srgb,var(--sunset-amber) 9%,var(--bg));--go:var(--wood-brown)}
+.eyebrow::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.75em;background:var(--sunset-amber);rotate:45deg}
+h1.page-title::after{content:"";display:block;width:min(3.6em,70%);height:.2em;margin-top:.14em;background:var(--sunset-amber);clip-path:polygon(0 55%,14% 18%,52% 30%,86% 0,100% 40%,78% 74%,40% 66%,5% 100%)}
+
+/* Nút quét mực */
+.watch{position:relative;isolation:isolate;background:none;border-radius:0}
+.watch::before{content:"";position:absolute;inset:-3px -9px;z-index:-1;background:var(--sunset-amber);mask:url(net-muc.svg) center/100% 100% no-repeat}
+.watch:hover{background:none}.watch:hover::before{background:var(--warm-black)}
+.actions .watch{background:none}.actions .watch::before{background:var(--warm-black)}
+.actions .watch:hover{background:none}.actions .watch:hover::before{background:var(--sunset-amber)}
+.night .actions .watch,.night .community .watch{background:none;color:#201912}
+.night .watch:hover{color:#fff}.night .watch:hover::before{background:var(--warm-black)}
+
+/* Thẻ bài gỗ cho lối vào */
+.waypoints,.waypoints.hub,.waypoints.three{gap:30px 24px;padding-top:44px}
+.waypoints a,.waypoints.hub a+a,.waypoints.three a+a,.waypoints a+a{position:relative;padding:24px 20px 18px;text-align:center;background:var(--giay);border:1px solid var(--go);outline:1px solid color-mix(in srgb,var(--go) 45%,transparent);outline-offset:-6px;border-radius:2px}
+.waypoints a::before{content:"";position:absolute;left:50%;top:-15px;width:26px;height:19px;translate:-50% 0;border:solid var(--go);border-width:1.5px 1.5px 0;border-radius:14px 14px 0 0}
+.waypoints a::after{content:"";position:absolute;left:50%;top:4px;width:7px;height:7px;translate:-50% 0;border-radius:50%;background:var(--go)}
+.waypoints span{color:var(--text);margin-bottom:2px}
+.waypoints a:is(:hover,:focus-visible){border-color:var(--sunset-amber);background:color-mix(in srgb,var(--sunset-amber) 18%,var(--bg))}
+@media(max-width:760px){.waypoints,.waypoints.three{grid-template-columns:1fr}.waypoints.hub{grid-template-columns:1fr 1fr;gap:28px 12px}.waypoints.hub a{padding-inline:12px}}
+
+/* Tờ cáo thị treo giữa hai thanh trục */
+#news .record,#schedule .record,.home-news article{position:relative;margin:26px 6px;padding:30px clamp(18px,3vw,34px) 26px;background:var(--giay);border:0;border-inline:1px solid color-mix(in srgb,var(--go) 40%,transparent)}
+:is(#news,#schedule) .record::before,:is(#news,#schedule) .record::after,.home-news article::before,.home-news article::after{content:"";position:absolute;left:-10px;right:-10px;height:9px;border-radius:6px;background:linear-gradient(#b68a63,#6e4b2e)}
+:is(#news,#schedule) .record::before,.home-news article::before{top:-5px}
+:is(#news,#schedule) .record::after,.home-news article::after{bottom:-5px}
+.home-news{gap:0 40px;border-bottom:0}
+.home-news article{margin-block:8px}
+#schedule>h3{margin-top:28px}
+
+/* Tranh bồi và nét mực ngăn mục */
+.paths img,.books img,.tale-row img,#posts img{padding:6px;background:var(--giay);border:1px solid color-mix(in srgb,var(--go) 55%,transparent);box-shadow:0 6px 16px #3a271718}
+footer.wrap{position:relative;border-top:0}
+footer.wrap::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:var(--go);opacity:.55;mask:url(net-muc.svg) center/100% 100% no-repeat}
+#shelves button[aria-pressed=true]{background:var(--text);color:var(--bg);border-radius:2px;border-color:transparent}
+.eyebrow:empty{display:none}
+@media(max-width:760px){.waypoints.hub span{font-size:21px}.waypoints.hub a{padding-inline:8px}}
+.night .actions .watch::before{background:var(--sunset-amber)}
+.night .actions .watch:hover{color:#fff}.night .actions .watch:hover::before{background:var(--warm-black)}
