@@ -20,6 +20,12 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 - `gop-chuyen.html` và `gop-chuyen.js` cho khách ghép ảnh và lời kể thành bưu thiếp ngay trên thiết bị. Khách tự gửi ảnh qua ứng dụng chia sẻ hoặc Messenger. Trang không tự lưu bài gửi.
 - Khách có thể chọn ảnh từ máy hoặc từ Google Drive nếu ứng dụng Drive đã tích hợp với trình chọn tệp của thiết bị. Trang không kết nối trực tiếp với tài khoản Drive và không cần khóa API.
 
+## Trang chia sẻ và Về quê ăn Tết
+
+`python3 tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `fast/video/<mã video>.jpg` để chia sẻ.
+
+`ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Sổ biên tập.
+
 ## Quản lý menu
 
 Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
