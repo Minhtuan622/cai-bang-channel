@@ -45,8 +45,9 @@ html.night{--bg:#171a23;--text:#f8eddc;--wood-brown:#e7b87c;--line:#655748;--oli
 .night body{background:radial-gradient(ellipse at 78% 85%,#59391d55,transparent 55%),url(stars.svg) repeat fixed,var(--bg)}
 .night .logo,.night .symbol img{filter:drop-shadow(0 0 4px #f7e1bc66)}
 .night .hero,.night .lead:before,.night nav.open,.night .grid strong,.night .preview{background:var(--bg)}
-.night .hero>img{filter:grayscale(1) sepia(.35) brightness(.52);mix-blend-mode:luminosity;mask-image:linear-gradient(90deg,transparent 12%,#0004 43%,#000 80%)}
-.night .hero:after,.night .community:before,.night .mast:before{content:'';position:absolute;inset:0;pointer-events:none;background:url(stars.svg),radial-gradient(circle at 53% 17%,#fff6ce 0 1.9vw,#ffc76a40 2vw,transparent 8vw);mask-image:linear-gradient(#000 15%,transparent 70%);z-index:0}
+.hero>.night-art,.night .hero>.day-art{display:none}
+.night .hero>.night-art{display:block}
+.night .community:before,.night .mast:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0}
 .night .lead,.night .mast .wrap,.night .community .wrap{position:relative;z-index:1}
 .night .lead:before{display:none}
 .night .actions .watch,.night .community .watch{background:var(--sunset-amber);color:#201912}
@@ -57,7 +58,7 @@ html.night{--bg:#171a23;--text:#f8eddc;--wood-brown:#e7b87c;--line:#655748;--oli
 .night .books button:first-child span{background:#573d29;color:#fff6eb}
 .night .watch{color:#1f1b18}
 .night .watch:hover{color:white}
-@media(max-width:760px){.night .hero>img{mask-image:linear-gradient(transparent,#000 35%)}.night .community:before,.night .mast:before{background:linear-gradient(#121620 25%,#121620dc 52%,#15182544),url(stars.svg)}}
+@media(max-width:760px){.night .hero>.night-art{ mask-image:linear-gradient(transparent,#000 14%)}.night .community:before,.night .mast:before{background:linear-gradient(#121620 25%,#121620dc 52%,#15182544),url(stars.svg)}}
 
 /* Thanh điều hướng */
 header.wrap{z-index:10}
