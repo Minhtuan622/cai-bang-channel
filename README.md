@@ -26,6 +26,10 @@ Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_
 
 Khi thêm trang, sao chép bố cục từ một trang tương tự và giữ phần header. Với trang con, thêm liên kết vào nhóm tương ứng trong `groups` như cách làm cho trang Góp chuyện. Tệp `redirects.js` chuyển các liên kết có dấu # của trang cũ sang địa chỉ mới.
 
+## Tìm kiếm và trang lạc đường
+
+Khi thêm trang mới, thêm địa chỉ vào `sitemap.xml` và thẻ `canonical` vào trang đó. `404.html` hiện khi khách vào địa chỉ không có; mọi đường dẫn trong tệp này bắt đầu bằng `/cai-bang-channel/`.
+
 ## Xuất bản
 
 [Trang công khai](https://minhtuan622.github.io/cai-bang-channel/) trên GitHub Pages dùng nhánh `main` và thư mục `/ (root)`. Tệp `.nojekyll` cho phép phục vụ các tệp tĩnh trực tiếp. Chỉ cập nhật GitHub Pages.
