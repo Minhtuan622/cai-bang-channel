@@ -88,6 +88,8 @@ function showLatestTale(parent,item){
  node('a',links,'Chuyện khác trong Thoại bản →','quiet').href='chuyen-giang-ho.html#thoai-ban'
  parent.hidden=false
 }
+// Trang chia sẻ riêng do tao_trang.py tạo; chỉ liên kết tới trang đã có.
+const pages=fetch('chuyen/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])
 function showTale(parent,item){
  const row=node('article',parent,'','tale-row')
  const frame=node('a',row,'','frame')
@@ -99,6 +101,7 @@ function showTale(parent,item){
  node('p',copy,[item.category,item.rubik&&'Rubik',item.date?.slice(0,4)].filter(Boolean).join(' · '),'eyebrow')
  node('a',node('h3',copy),item.title).href=item.video
  node('p',copy,item.text)
+ pages.then(ids=>{if(ids.includes(item.id))node('a',copy,'Trang riêng để chia sẻ →','quiet').href='chuyen/'+item.id+'.html'})
  const link=node('a',row,'Xem ↗','quiet')
  link.href=item.video
  link.setAttribute('aria-label','Xem trên YouTube: '+item.title)
@@ -125,10 +128,17 @@ async function initChannel(){
   if(tales.length)findId('shelves').firstChild.click()
   else node('p',findId('tales'),'Bang chủ còn đang dọn tay nải. Chưa có chuyện nào ở đây.')
  }
+ for(const list of document.querySelectorAll('[data-que]')){
+  const found=data.filter(x=>['video','post'].includes(x.type)&&x.que===list.dataset.que).sort((a,b)=>(b.date||'').localeCompare(a.date||''))
+  if(found.length)list.replaceChildren()
+  found.forEach(x=>x.type==='video'&&youtubeLink.test(x.video)?showTale(list,x):showRecord(list,x))
+ }
  if(findId('post')){
   const id=new URLSearchParams(location.search).get('id')
   const item=data.find(x=>['post','friend'].includes(x.type)&&x.id===id)
-  if(item){
+  if(item&&(await pages).includes(item.id)){
+   location.replace('chuyen/'+item.id+'.html')
+  }else if(item){
    document.title=item.title+' · Cái Bang Channel'
    showRecord(findId('post'),item,true)
    window.bangAward?.('story')

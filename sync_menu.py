@@ -14,6 +14,7 @@ groups = {
         'chuyen-giang-ho.html#chuyen': 'Ba hồi chuyện ảnh',
         'chuyen-giang-ho.html#thoai-ban': 'Thoại bản · Video',
         'chuyen-giang-ho.html#ky-su': 'Giang hồ ký sự',
+        've-que.html': 'Về quê ăn Tết',
     },
     'hoi-quan.html': {
         'hoi-quan.html#thanh-tuu': 'Thành tựu hành tẩu',

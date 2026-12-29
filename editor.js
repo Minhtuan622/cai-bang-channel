@@ -54,6 +54,7 @@
   }else if(type==='video')field('date','Ngày đăng (video mới nhất hiện ở Tổng đàn)','date').required=true
   else field('date','Ngày (nếu biết)','date')
   if(type==='video')field('rubik','Chuyện Rubik?',null,{'':'Không','1':'Có, thêm vào Đại hội Rubik'})
+  if(['video','post'].includes(type))field('que','Về quê ăn Tết?',null,{'':'Không',duong:'Tết Dương lịch 2027',am:'Tết Đinh Mùi 2027',cu:'Chuyện quê cũ'})
   if(type==='place'){
    for(const [key,title,min,max] of [['lat','Vĩ độ',7,24],['lon','Kinh độ',101,116]]){
     const n=field(key,title,'number')
