@@ -1,7 +1,15 @@
 {
  const root=document.documentElement
- let night=matchMedia('(prefers-color-scheme: dark)').matches
- try{night=JSON.parse(localStorage.getItem('bang-night')??String(night))}catch{}
+ const dark=matchMedia('(prefers-color-scheme: dark)')
+ function defaultNight(){
+   const hour=new Date().getHours()
+   return dark.matches || hour>=18 || hour<5
+ }
+ let night=defaultNight(), manual=false
+ try{
+   const saved=JSON.parse(localStorage.getItem('bang-night'))
+   if(typeof saved==='boolean'){manual=true;night=saved}
+ }catch{}
  root.classList.toggle('night',night)
  // Start just the selected cover before the parser reaches the gallery.
  if(document.currentScript.dataset.hero){
@@ -41,10 +49,20 @@
    btn.addEventListener('pointerenter',warmTheme)
    btn.addEventListener('focus',warmTheme)
    btn.onclick=()=>{
+     manual=true
      night=!night
      update()
      try{localStorage.setItem('bang-night',String(night))}catch{}
    }
+   function syncClock(){
+     if(!manual&&!document.hidden&&night!==defaultNight()){
+       night=defaultNight()
+       update()
+     }
+   }
+   document.addEventListener('visibilitychange',syncClock)
+   dark.addEventListener('change',syncClock)
+   setInterval(syncClock,60000)
    update()
  })
 }
