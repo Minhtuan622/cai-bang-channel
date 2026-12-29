@@ -18,28 +18,23 @@ groups = {
         've-que.html': 'Về quê ăn Tết',
     },
     'hoi-quan.html': {
-        'xin-que.html': 'Xin quẻ',
-        'danh-thiep.html': 'Danh thiếp',
-        'tuu-quan.html': 'Tửu quán',
-        'dich-tram.html': 'Dịch trạm',
-        'thanh-tuu.html': 'Thành tựu',
-        'dau-chan.html': 'Dấu chân',
         'cao-thi.html': 'Cáo thị',
-        'luu-but.html': 'Khách điếm',
-        'bang-huu.html': 'Bằng hữu',
-        'gop-chuyen.html': 'Góp chuyện',
         've-cai-bang.html': 'Về Cái Bang',
         'so-tay.html': 'Sổ tay thương hiệu',
         'cai-dat.html': 'Cài đặt',
+        'goc-vui.html': 'Góc vui',
     }
 }
+# Các trang trong Góc vui không nằm trên menu nhưng vẫn thuộc Hội quán.
+vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'dau-chan.html', 'tuu-quan.html',
+       'dich-tram.html', 'luu-but.html', 'gop-chuyen.html', 'bang-huu.html'}
 root = Path(__file__).parent
 header = re.compile(r'<header class="wrap">.*?</header>', re.S)
 template = header.search((root / 'index.html').read_text()).group()
 footer = """<footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>
 <a href="so-tay.html">Sổ tay thương hiệu</a>
-<a href="gop-chuyen.html">Góp chuyện</a>
+<a href="goc-vui.html">Góc vui</a>
 <a href="#top">Về đầu trang ↑</a></footer>"""
 
 for path in root.glob('*.html'):
@@ -49,7 +44,7 @@ for path in root.glob('*.html'):
     items = []
     for url, label in links.items():
         children = groups.get(url, {})
-        active = current in children or (current == 'bai-viet.html' and url == 'chuyen-giang-ho.html')
+        active = current in children or (current == 'bai-viet.html' and url == 'chuyen-giang-ho.html') or (current in vui and url == 'hoi-quan.html')
         attr = ' aria-current="page"' if current == url else ' class="parent-active"' if active else ''
         item = f'<a href="{url}"{attr}>{label}</a>'
         if children:
