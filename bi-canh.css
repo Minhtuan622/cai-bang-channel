@@ -1,0 +1,33 @@
+.relics{position:absolute;inset:auto 0 0;pointer-events:none;z-index:3}
+.relics button{position:absolute;pointer-events:auto}
+.relic-book{bottom:16px;left:3.5%;color:#312419;background:#f6f3eeeb;border:1px solid #8a64427a;border-radius:24px;min-height:38px;padding:0 13px;font-size:14px;font-weight:600}
+.night .relic-book{background:#1f1b18e6;color:#f6f3ee;border-color:#f6f3ee66}
+.relic{width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
+.relic:before{content:"";width:13px;height:13px;background:#fff4c8;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%)}
+.relic:not(.taken){filter:drop-shadow(0 0 3px #ffac36)}
+.relic.taken:before{opacity:0}
+.relic:focus,.relic:hover,.relic-book:focus-visible{outline:2px solid #fff0ac;box-shadow:0 0 0 4px #744212;background-color:#45200066}
+.relic-book:focus-visible{background:var(--bg);color:var(--text)}
+.relic:is(:hover,:focus):before{opacity:1;transform:scale(1.6)}
+@media(prefers-reduced-motion:no-preference){
+  .relic:not(.taken,:focus,:hover):before{animation:glint 4s ease-in-out 3}
+  .relic:last-child:before{animation-delay:1s}
+  @keyframes glint{50%{opacity:.22;transform:scale(.65)}}
+}
+@media(max-width:760px){
+  .relic-book{bottom:10px;left:12px;min-height:40px;padding:0 10px}
+}
+#secret{width:min(92%,465px);margin:auto;max-height:90dvh;overscroll-behavior:contain}
+.scroll-paper{position:relative;padding:34px clamp(22px,5vw,38px) 28px;box-shadow:inset 0 0 0 7px var(--bg),inset 0 0 0 8px var(--line)}
+#secret small{color:var(--wood-brown);letter-spacing:.1em;text-transform:uppercase;font-size:11px;font-weight:700}
+#secret h2{font:500 clamp(34px,6vw,43px)/1.05 'Cormorant Garamond',serif;margin:16px 0;outline:none}
+.shut{position:absolute;top:10px;right:10px;width:44px;height:44px;font-size:26px}
+.tale{white-space:pre-line;font-size:15px;line-height:1.65}
+.seals{display:flex;gap:8px;margin:20px 0 12px}
+.seals>*{flex:1;text-align:center;font-size:13px;line-height:42px;border:1px dashed var(--line);color:var(--wood-brown)}
+.seals button{border:1px solid var(--wood-brown);font-weight:700}
+.seals button:hover,.gift-art a:hover{text-decoration:underline}
+.next-page{font-weight:700;min-height:44px;font-size:14px}
+.gift-art{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+.gift-art b{display:block}
+.gift-art a{display:inline-block;padding:10px 18px 0 0;color:var(--wood-brown)}
