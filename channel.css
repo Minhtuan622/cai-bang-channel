@@ -359,3 +359,55 @@ header.wrap #theme{font-size:0;display:grid;place-items:center}
  dialog[open] #writ a{font-size:12px;padding:3px 0}
  dialog[open] #writ>button{right:2px;top:1px;width:36px;height:36px}
 }
+
+/* Seasonal ornaments stay in the page margins, outside photographs and controls. */
+.fest-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.fest-ribbon,.fest-end,.fest-rails{display:none}
+html[data-festival]{--festival:#842e23;--thread:#ffd288;--festival-ink:#ffefd4}
+html[data-palette=gold]{--festival:#683a20;--thread:#edbd70}
+html[data-palette=rose]{--festival:#85394b;--thread:#ffd0a6}
+html[data-palette=jade]{--festival:#23514b;--thread:#f2ce89}
+html[data-palette=bronze]{--festival:#493d33;--thread:#dfc29b}
+html.night[data-festival]{--festival:color-mix(in srgb,#0d1625 53%,var(--band-color,#763429));--festival-ink:#ffdfa8}
+html.night[data-palette=jade]{--band-color:#255450}
+html.night[data-palette=gold]{--band-color:#785027}
+html.night[data-palette=rose]{--band-color:#803453}
+html.night[data-palette=bronze]{--band-color:#473c31}
+[data-festival] .fest-ribbon,[data-festival] .fest-end{
+ display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.8vw,34px);text-align:center
+}
+[data-festival] .fest-ribbon{
+ position:relative;background:linear-gradient(105deg,#0002,transparent 40% 60%,#0002),var(--festival);
+ color:var(--festival-ink);min-height:68px;padding:8px 4%;border-block:3px double var(--thread)
+}
+.fest-ribbon strong,.fest-end p{font:500 clamp(23px,2.1vw,36px)/1.15 'Cormorant Garamond',serif;text-wrap:balance}
+.fest-ribbon small{display:block;font:600 11px/1.45 Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--thread);margin-top:3px}
+.fest-emblem{height:48px;width:48px;flex:none;overflow:visible}
+.fest-cloud{width:min(21vw,270px);height:auto;color:var(--thread);opacity:.83}
+.fest-cloud:last-child{transform:scaleX(-1)}
+.fest-detail{display:inline-block;margin-inline-start:.32em;vertical-align:middle;line-height:0;pointer-events:none}
+.fest-detail svg{width:.88em;height:.88em}
+[data-festival] .fest-end{padding-block:32px 40px;color:var(--wood-brown)}
+.fest-end .fest-cloud{color:var(--wood-brown);opacity:.48}
+.fest-end p{font-size:clamp(21px,1.8vw,31px);max-width:36ch}
+.fest-end .fest-emblem{width:58px;height:58px}
+[data-festival] footer.wrap{border-top:3px double var(--wood-brown)}
+.calendar-select{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%;font:600 14px Manrope,sans-serif;color:var(--wood-brown);margin:0}
+.calendar-select select{border:1px solid var(--rim);font:500 14px Manrope,sans-serif;color:var(--text);background:var(--panel);padding:8px;max-width:100%;width:190px;min-height:42px;border-radius:5px}
+.night .fest-emblem,.night .fest-rails svg{filter:drop-shadow(0 0 5px #ffb45340)}
+@media(min-width:1150px){
+ [data-festival] .fest-rails{display:flex;justify-content:space-between;position:fixed;inset:38% 0 auto;pointer-events:none;z-index:1}
+ .fest-rails svg{width:min(4.2vw,75px);height:auto;overflow:visible;opacity:.86}
+ .fest-rails svg:last-child{transform:translateY(12vh)}
+ .fest-rails:before,.fest-rails:after{content:"";position:absolute;width:1px;height:15vh;bottom:100%;left:min(2.1vw,37.5px);background:linear-gradient(transparent,var(--wood-brown))}
+ .fest-rails:after{left:auto;right:min(2.1vw,37.5px);transform:translateY(12vh)}
+}
+@media(max-width:760px){
+ .fest-cloud{display:none}
+ .fest-ribbon .fest-emblem{width:35px;height:35px}
+ .fest-ribbon strong{font-size:21px}
+ .fest-ribbon small{font-size:10px}
+ [data-festival] .fest-ribbon{min-height:58px;padding:7px 10px}
+ .calendar-select select{font-size:16px}
+ .fest-detail svg{max-width:32px;max-height:32px}
+}

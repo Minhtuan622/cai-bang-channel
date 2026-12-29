@@ -81,6 +81,7 @@ def page(item):
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../site.css">
 <script src="../menu.js" defer></script>
+<script src="../le-hoi.js" defer></script>
 <script src="../hanh-tau.js" defer></script>
 <link rel="stylesheet" href="../channel.css">
 <script src="../chia-se.js" defer></script>
