@@ -34,8 +34,8 @@
      try{localStorage.setItem(key,JSON.stringify({days:[...days],visited:[...visited]}))}catch{persistent=false}
    }
    if(!stats)return
-   const first=[...days].sort()[0].split('-').reverse().join('/')
-   stats.textContent='Lần đầu ghé bang ngày '+first+' · '+days.size+' ngày đồng hành · '+visited.size+'/'+Object.keys(places).length+' nơi đã ghé'
+   const first=[...days].sort()[0]
+   stats.textContent=first?'Lần đầu ghé bang ngày '+first.split('-').reverse().join('/')+' · '+days.size+' ngày đồng hành · '+visited.size+'/'+Object.keys(places).length+' nơi đã ghé':'Chư vị chưa để lại dấu chân nào. Ghé Tổng đàn hay một góc của bang là có ngay.'
    links.replaceChildren()
    for(const [url,name] of Object.entries(places)){
      const link=document.createElement('a')

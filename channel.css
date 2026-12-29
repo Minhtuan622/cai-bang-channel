@@ -514,3 +514,37 @@ footer.wrap::before{content:"";position:absolute;inset:0 0 auto;height:7px;backg
 @media(max-width:760px){.waypoints.hub span{font-size:21px}.waypoints.hub a{padding-inline:8px}}
 .night .actions .watch::before{background:var(--sunset-amber)}
 .night .actions .watch:hover{color:#fff}.night .actions .watch:hover::before{background:var(--warm-black)}
+
+/* Chất giang hồ cho toàn trang */
+.watch::before{width:auto;height:auto;margin:0}
+.outline{border:1px solid var(--go);outline:1px solid color-mix(in srgb,var(--go) 45%,transparent);outline-offset:-5px;border-radius:2px;padding:12px 30px}
+
+/* Nét cọ ngăn các phần */
+.leaf,.wrap.principles{position:relative;border-top:0}
+.wrap.leaf+.wrap.leaf::before,.wrap.principles::before,.chapters+.leaf::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--go);opacity:.45;mask:url(net-muc.svg) center/100% 100% no-repeat}
+
+/* Giấy bản cho biểu mẫu, ô nhập và lời nhắn trống */
+.paper,.preferences-list fieldset{background:var(--giay);border:1px solid var(--go);outline:1px solid color-mix(in srgb,var(--go) 45%,transparent);outline-offset:-6px;border-radius:2px}
+.preferences-list fieldset{padding:18px 22px 22px;margin-bottom:22px}
+.preferences-list legend{float:left;width:100%;padding:0;margin-bottom:10px}
+.preferences-list legend+*{clear:left}
+.paper :is(input,textarea,select),.search-form input{border:0;border-bottom:2px solid var(--go);border-radius:0}
+#foot-stats:not(:empty),#friends:empty+p,#notes .record{background:var(--giay);border:0;border-left:4px solid var(--sunset-amber);padding:16px 20px;margin-block:18px}
+.prose{padding-block:8px 24px}
+
+/* Dấu chân và thành tựu là thẻ bài nhỏ */
+#foot-places{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 22px}
+#foot-places a{padding:9px 18px;border:1px dashed var(--go);border-radius:2px}
+#foot-places a.visited{border-style:solid;background:var(--giay)}
+#medals{gap:18px;margin-top:22px}
+#medals>*{padding:18px 16px;background:var(--giay);border:1px solid var(--go);outline:1px solid color-mix(in srgb,var(--go) 45%,transparent);outline-offset:-5px;border-radius:2px}
+
+/* Bản đồ, ảnh chụp và trang sổ */
+#atlas{border:1px solid var(--go);outline:1px solid color-mix(in srgb,var(--go) 55%,transparent);outline-offset:6px;margin-block:8px}
+#place img,.grid img,.scene-preview img,.prose img,.share-page img{padding:6px;background:var(--giay);border:1px solid color-mix(in srgb,var(--go) 55%,transparent)}
+.manual table tr:nth-child(odd){background:var(--giay)}
+.preferences .preferences-list fieldset{padding:18px 22px 22px}
+.pastimes .paper{background:none;border:0;outline:0}
+.lost h1.page-title::after{margin-inline:auto}
+.lost .watch,.lost .watch:hover{background:none}
+.preferences .preferences-list legend{border:0;padding:0 0 4px}
