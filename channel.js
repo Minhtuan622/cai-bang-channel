@@ -52,12 +52,30 @@ function showRecord(parent,item,detail=false){
 }
 // Each chapter keeps its own painting, in daylight and under the moon.
 const chapterArt={'Du lịch':'hoi-du-ky','Đời thường':'hoi-doi-thuong','Tâm sự':'hoi-tam-su'}
-function showLatestTale(parent,item){
- const art=chapterArt[item.category]||'len-duong'
- const pic=node('img',parent)
+// New videos fall back to YouTube until their cover is added to fast/video.
+function videoCover(parent,item){
+ const id=item.video.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([\w-]{11})/)?.[1]
+ if(!id)return
+ const pic=node('img',parent,'','cover')
  pic.alt=''
  pic.loading='lazy'
  pic.decoding='async'
+ pic.onerror=()=>{
+  pic.onerror=()=>pic.remove()
+  pic.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'
+ }
+ pic.src='fast/video/'+id+'.webp'
+}
+function showLatestTale(parent,item){
+ const art=chapterArt[item.category]||'len-duong'
+ const scene=node('a',parent,'','scene')
+ scene.href=item.video
+ scene.setAttribute('aria-label','Xem trên YouTube: '+item.title)
+ const pic=node('img',scene)
+ pic.alt=''
+ pic.loading='lazy'
+ pic.decoding='async'
+ videoCover(scene,item)
  const paint=()=>{pic.src='fast/'+art+(document.documentElement.classList.contains('night')?'-dem':'')+'.webp'}
  paint()
  document.addEventListener('bang-theme',paint)
@@ -72,8 +90,13 @@ function showLatestTale(parent,item){
 }
 function showTale(parent,item){
  const row=node('article',parent,'','tale-row')
- node('p',row,[item.category,item.rubik&&'Rubik',item.date?.slice(0,4)].filter(Boolean).join(' · '),'eyebrow')
+ const frame=node('a',row,'','frame')
+ frame.href=item.video
+ frame.tabIndex=-1
+ frame.setAttribute('aria-hidden','true')
+ videoCover(frame,item)
  const copy=node('div',row)
+ node('p',copy,[item.category,item.rubik&&'Rubik',item.date?.slice(0,4)].filter(Boolean).join(' · '),'eyebrow')
  node('a',node('h3',copy),item.title).href=item.video
  node('p',copy,item.text)
  const link=node('a',row,'Xem ↗','quiet')
