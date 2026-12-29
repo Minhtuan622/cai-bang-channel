@@ -13,6 +13,9 @@ function node(tag,parent,text,cls){
 function photoURL(value){
  return value.startsWith('data:image/jpeg;base64,')?value:'photos/'+value+'.jpg'
 }
+function thumbnail(value){
+ return /^[a-z]+$/.test(value)?'fast/thumb/'+value+'.webp':photoURL(value)
+}
 function videoLink(parent,url){
  if(!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(url))return
  node('a',parent,'Xem trên YouTube ↗','quiet').href=url
@@ -21,7 +24,9 @@ function showRecord(parent,item,detail=false){
  const a=node('article',parent,'','record')
  if(item.photo){
   const pic=node('img',a)
-  pic.src=photoURL(item.photo)
+  pic.decoding='async'
+  if(!detail)pic.loading='lazy'
+  pic.src=detail || parent.id==='place'?photoURL(item.photo):thumbnail(item.photo)
   pic.alt=item.title
  }
  const copy=node('div',a)
@@ -87,11 +92,11 @@ async function initChannel(){
      for(const shot of item.album){
       const button=node('button',strip)
       const img=node('img',button)
-      img.src=photoURL(shot.photo)
+      img.src=thumbnail(shot.photo)
       img.alt='Ảnh ngày '+shot.date
       button.onclick=()=>{
        const pic=document.querySelector('#place .record img')
-       pic.src=img.src
+       pic.src=photoURL(shot.photo)
        pic.alt=img.alt
        label.textContent='Ngày chụp · '+shot.date.split('-').reverse().join('/')
       }
@@ -113,9 +118,10 @@ async function initChannel(){
   }
  }
  if(document.querySelector('dialog')){
-  for(const x of rows('photo').reverse())entries.unshift([x.photo,x.category,x.title,x.title,x.text,x.camera,x.date])
+  const additions=rows('photo').reverse()
+  for(const x of additions)entries.unshift([x.photo,x.category,x.title,x.title,x.text,x.camera,x.date])
   items=entries
-  if(grid){
+  if(grid && additions.length){
    document.querySelector('#nhat-ky small').textContent=entries.length+' tấm'
    render()
   }

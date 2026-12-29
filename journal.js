@@ -208,10 +208,29 @@ document.querySelectorAll('[data-album]').forEach(button=>{
     show(0)
   }
 })
-function setImage(img,entry) {
-  img.src=photoURL(entry[0])
+function setImage(img,entry,small=false) {
+  img.decoding='async'
+  img.src=small?thumbnail(entry[0]):photoURL(entry[0])
   img.alt=entry[3]
   img.dataset.photo=entry[0].startsWith('data:')?'uploaded':entry[0]
+}
+// Show the existing preview while the original is decoded. Ignore stale loads.
+let imageRequest=0
+function displayPhoto(entry){
+  const request=++imageRequest
+  const target=$('dialog figure img')
+  const url=photoURL(entry[0])
+  if(url===thumbnail(entry[0])){
+    setImage(target,entry)
+    return
+  }
+  setImage(target,entry,true)
+  const original=new Image()
+  original.fetchPriority='high'
+  original.src=url
+  original.decode().then(()=>{
+    if(request===imageRequest && dialog.open) target.src=url
+  }).catch(()=>{/* Keep the preview if the network drops. */})
 }
 function show(i){
   const one=viewing.length===1
@@ -219,7 +238,7 @@ function show(i){
   $('#prev').hidden=$('#next').hidden=$('output').hidden=one
   index=(i+viewing.length)%viewing.length
   const entry=viewing[index]
-  setImage($('dialog figure img'), entry)
+  displayPhoto(entry)
   const info=$('#camera')
   info.textContent=[entry[5],entry[6]].filter(Boolean).join(' · ')
   if(entry[7])videoLink(info,entry[7].video)
@@ -238,7 +257,7 @@ function render(){
     b.setAttribute('aria-haspopup','dialog')
     const pic=new Image()
     pic.loading=i<3?'eager':'lazy'
-    setImage(pic,entry)
+    setImage(pic,entry,true)
     const title=document.createElement('strong')
     title.textContent=entry[2]
     b.append(pic,title)
@@ -303,6 +322,7 @@ document.addEventListener('fullscreenchange',()=>{
  labelFull()
 })
 viewer.onclose=()=>{
+ imageRequest++
  if(document.fullscreenElement&&viewer.classList.contains('wide'))document.exitFullscreen()
  viewer.classList.remove('wide')
  labelFull()
