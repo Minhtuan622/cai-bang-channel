@@ -129,6 +129,27 @@ async function initChannel(){
   if(tales.length)findId('shelves').firstChild.click()
   else node('p',findId('tales'),'Bang chủ còn đang dọn tay nải. Chưa có chuyện nào ở đây.')
  }
+ const board=findId('tin-moi')
+ if(board){
+  const today=new Date().toLocaleDateString('sv-SE')
+  const scheduled=x=>['Lịch lên sóng','Chuyến đi'].includes(x.category)&&x.date
+  const news=rows('news').filter(x=>x.home!=='0')
+  // Mục mới thêm nằm đầu danh sách; lịch hẹn chỉ hiện khi ngày chưa qua.
+  const latest=news.find(x=>!scheduled(x))
+  const next=news.filter(x=>scheduled(x)&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]
+  for(const [item,label] of [[next,next&&next.category+' · '+next.date.split('-').reverse().join('/')],[latest,'Cáo thị mới']]){
+   if(!item)continue
+   const card=node('article',board)
+   node('p',card,label,'eyebrow')
+   node('h2',card,item.title)
+   node('p',card,item.text)
+   videoLink(card,item.video)
+  }
+  if(board.children.length){
+   node('a',board,'Xem tất cả cáo thị →','quiet').href='cao-thi.html'
+   board.hidden=false
+  }
+ }
  for(const list of document.querySelectorAll('[data-que]')){
   const found=data.filter(x=>['video','post'].includes(x.type)&&x.que===list.dataset.que).sort((a,b)=>(b.date||'').localeCompare(a.date||''))
   if(found.length)list.replaceChildren()

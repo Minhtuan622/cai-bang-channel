@@ -116,6 +116,7 @@
   {
     "type": "news",
     "id": "tin",
+    "home": "0",
     "title": "Mời chư vị góp chuyện",
     "text": "Chọn một tấm ảnh trong máy, kể vài dòng rồi ghé Hội quán gửi cho anh em. Có chuyện vui ngay đầu ngõ cũng được.",
     "video": "https://www.youtube.com/@caibangvlog/videos"

@@ -467,3 +467,8 @@ header .social a.find svg{fill:none}
 #results>.record img{max-width:320px}
 #menu a[href$="goc-vui.html"]::before{content:"";width:18px;height:18px;margin-right:12px;flex:none;display:inline-block;vertical-align:-4px;background:currentColor;mask:var(--mark) center/contain no-repeat}
 #menu a[href$="goc-vui.html"]{--mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 14q4 4 8 0M9 9v.5M15 9v.5'/%3E%3C/svg%3E")}
+
+.home-news{display:grid;gap:8px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding-block:28px;border-bottom:1px solid var(--rim)}
+.home-news h2{font-size:clamp(26px,2.4vw,34px);margin:4px 0 8px}
+.home-news article p:not(.eyebrow){white-space:pre-line;margin-bottom:10px}
+.home-news>a{grid-column:1/-1;justify-self:start}

@@ -34,6 +34,8 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 `goc-vui.html` gom các phần bên lề: xin quẻ, danh thiếp, bí cảnh (mở bằng `?bi-canh`), tửu quán, dịch trạm, thành tựu, dấu chân, khách điếm, góp chuyện, bằng hữu. Menu và trang chính chỉ dẫn tới nội dung của kênh.
 
+Tổng đàn hiện cáo thị mới nhất và lịch hẹn gần nhất chưa qua. Mục đặt "Hiện ở Tổng đàn?" là Không thì chỉ nằm ở Bảng cáo thị. Không có gì để hiện thì khối này ẩn.
+
 ## Quản lý menu
 
 Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
