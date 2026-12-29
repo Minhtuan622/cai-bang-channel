@@ -2,10 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sổ biên tập · Cái Bang Channel</title>
-<meta name="robots" content="noindex">
-<meta name="description" content="Sổ biên tập của Cái Bang Channel">
+<title>Tổng quản đường · Cái Bang Channel</title>
+<meta name="description" content="Tổng quản đường của Cái Bang Channel">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="icon" href="fast/icon.png">
 <script src="theme.js"></script>
@@ -15,9 +15,12 @@
 <script src="menu.js" defer></script>
 <link rel="stylesheet" href="channel.css">
 <script src="channel.js" defer></script>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="editor.css">
 </head>
 <body id="top">
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
 <symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
 <symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
 </svg>
@@ -49,14 +52,42 @@
 <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
 </div>
 </header>
-<main class="wrap leaf"><div class="scroll-art writing"><div><h1 class="page-title">Sổ biên tập</h1>
-<p>Bản thảo chỉ ở trình duyệt này. Chỉ người có quyền ghi trên GitHub mới đăng được lên kênh.</p>
+<main class="wrap leaf"><div class="scroll-art writing"><div><h1 class="page-title">Tổng quản đường</h1>
+<p>Soạn bài, duyệt lưu bút và đăng cáo thị cho Cái Bang.</p>
 </div><img data-day="fast/quan-nuoc.webp" data-night="fast/quan-nuoc-dem.webp" decoding="async" alt=""></div>
-<div class="split"><div><button class="watch" id="new">+ Thêm mục</button><div id="list"></div></div>
+<section class="gate" aria-label="Kết nối GitHub">
+<div id="connect">
+<h2>Đăng nhập GitHub</h2>
+<p>Dùng mã truy cập riêng cho kho <b>Minhtuan622/cai-bang-channel</b>. Mã chỉ dùng trong tab này và chỉ gửi đến API GitHub.</p>
+<details><summary>Lần đầu vào Tổng quản đường?</summary>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Cai+Bang+Channel&amp;target_name=Minhtuan622&amp;contents=write" target="_blank" rel="noopener noreferrer">Tạo fine-grained token trên GitHub ↗</a> và chọn hạn dùng ngắn.</li>
+<li>Ở Repository access, chọn <b>Only select repositories</b> rồi chọn <b>cai-bang-channel</b>.</li>
+<li>Trong Permissions, đặt <b>Contents → Read and write</b>. Giữ Metadata mặc định. Quyền này cho phép sửa cả kho, hãy bảo mật mã.</li>
+<li>Chọn Generate token và dán mã vào ô bên dưới. Không gửi mã qua tin nhắn.</li></ol></details>
+<form id="login" autocomplete="off" class="row">
+<input id="access" aria-label="Mã truy cập GitHub" type="password" autocomplete="off" required placeholder="github_pat_…" spellcheck="false">
+<button class="watch" disabled>Kết nối</button>
+</form>
+<button id="offline" class="quiet">Soạn nháp trên máy →</button>
+</div>
+<div id="session" class="row" hidden><strong id="account"></strong><button id="disconnect">Đăng xuất</button></div>
+<p id="auth-status" role="status"></p>
+</section>
+<div id="studio" hidden>
+<div class="split"><div>
+<div class="row"><button class="watch" id="new">+ Thêm mục</button><button id="announce">+ Đăng cáo thị</button></div>
+<div class="row"><input type="search" id="search" placeholder="Tìm theo tiêu đề" aria-label="Tìm theo tiêu đề"><select id="filter" aria-label="Lọc nội dung"><option value="">Tất cả nội dung</option></select></div>
+<div id="list"></div></div>
 <div><form id="edit" class="paper"></form><article id="review"></article></div></div>
-<section class="leaf"><h2>Đưa lên GitHub</h2>
-<p>Chỉ đưa nội dung đã duyệt vào danh sách. Sao chép dữ liệu, mở tệp trên GitHub, thay toàn bộ nội dung rồi chọn Commit changes. Nếu có ảnh lớn, tải tệp về và dùng Upload files ở thư mục gốc để thay content.json.</p>
-<div class="row"><button class="watch" id="copy">Sao chép dữ liệu</button><a class="quiet" href="https://github.com/Minhtuan622/cai-bang-channel/edit/main/content.json" target="_blank" rel="noopener">Sửa trên GitHub ↗</a><button id="export">Tải content.json ↓</button><button id="reset">Bỏ bản nháp</button></div><p role="status" id="result"></p></section><script defer src="editor.js"></script></main>
+<section class="leaf" id="release"><h2>Xuất bản</h2>
+<p role="status" id="result"></p>
+<ul id="changes"></ul>
+<div class="row"><button class="watch" id="publish" disabled>Xuất bản lên GitHub</button><button id="reset">Bỏ bản nháp</button></div>
+<p id="publish-status" role="status"></p>
+<details><summary>Sao lưu và đăng thủ công</summary>
+<div class="row"><button id="copy">Sao chép dữ liệu</button><a class="quiet" href="https://github.com/Minhtuan622/cai-bang-channel/edit/main/content.json" target="_blank" rel="noopener">Sửa trên GitHub ↗</a><button id="export">Tải content.json ↓</button></div></details>
+</section></div><script defer src="editor.js"></script>
+</main>
 <footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>
 <a href="so-tay.html">Sổ tay thương hiệu</a>

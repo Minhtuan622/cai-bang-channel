@@ -24,7 +24,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 `python3 tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `fast/video/<mã video>.jpg` để chia sẻ.
 
-`ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Sổ biên tập.
+`ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Tổng quản đường.
 
 ## Quản lý menu
 
@@ -42,15 +42,15 @@ Khi thêm trang mới, thêm địa chỉ vào `sitemap.xml` và thẻ `canonica
 
 Giấy phép phông chữ nằm trong hai tệp OFL. Ảnh và hình minh họa thuộc nội dung của kênh.
 
-## Sổ biên tập
+## Tổng quản đường
 
-Mở [Sổ biên tập](https://minhtuan622.github.io/cai-bang-channel/quan-tri.html) để soạn bài, chọn ảnh, nhập thông số máy, thêm liên kết YouTube, thêm địa điểm hoặc quản lý nội dung Hội quán. Không cần chỉnh HTML.
+Mở [Tổng quản đường](https://minhtuan622.github.io/cai-bang-channel/quan-tri.html) để soạn bài, chọn ảnh, nhập thông số máy, thêm liên kết YouTube, thêm địa điểm hoặc quản lý nội dung Hội quán. Không cần chỉnh HTML.
 
-1. Chọn mục đã có hoặc bấm Thêm mục. Lưu vào bản nháp sau mỗi lần sửa. Nháp lưu trong trình duyệt, nên tải tệp dự phòng nếu dùng nhiều ảnh.
-2. Kiểm tra danh sách. Tất cả các mục trong tệp sẽ công khai khi đăng. Chỉ thêm lời nhắn hay ảnh bạn đã được phép chia sẻ. Dùng tọa độ khu vực thay cho vị trí nhà riêng.
-3. Tải content.json rồi [tải lên thư mục gốc](https://github.com/Minhtuan622/cai-bang-channel/upload/main) hoặc sao chép dữ liệu vào trình sửa GitHub. Kiểm tra thay đổi trên nhánh main, tránh ghi đè nếu có người khác vừa cập nhật. Chọn Commit changes.
-4. Chờ GitHub Pages cập nhật, tải lại trang để kiểm tra. Có thể khôi phục phiên bản cũ từ lịch sử Git.
+1. Chọn **Soạn nháp trên máy** để viết trước hoặc kết nối GitHub bằng fine-grained token ngắn hạn cho riêng kho `Minhtuan622/cai-bang-channel` với quyền **Contents → Read and write**. Mã này có thể sửa cả kho. Chỉ nhập trên trang quản trị chính chủ, không gửi qua chat hay lưu trong mã nguồn. Trang dùng mã trong bộ nhớ tab và gửi trực tiếp tới API GitHub. Đăng xuất hoặc tải lại trang để ngắt kết nối.
+2. Chọn **+ Đăng cáo thị** hoặc **+ Thêm mục**, nhập nội dung rồi **Lưu vào bản nháp**. Với video YouTube, chọn Thoại bản, nhập ngày đăng và đánh dấu Đại hội Rubik hoặc Về quê ăn Tết khi phù hợp.
+3. Kiểm tra **tất cả** thay đổi trong phần Xuất bản. Chỉ đưa lên nội dung đã được phép chia sẻ. Bấm Xuất bản và xác nhận để cập nhật `content.json` trên `main`. GitHub kiểm tra quyền ghi, GitHub Pages và quy trình tạo trang chia sẻ chạy sau khi tệp thay đổi.
+4. Nháp được lưu trên trình duyệt. Nếu GitHub vừa có bản khác, dùng **Sao lưu và đăng thủ công** để tải nháp dự phòng, sau đó bỏ nháp, kết nối lại và nhập những thay đổi cần giữ. Tránh thay thế toàn bộ dữ liệu mới bằng bản cũ.
 
-Trang biên tập là công cụ tĩnh công khai. GitHub kiểm tra quyền ghi khi commit. Đừng nhập mật khẩu hay token vào website. Ảnh mới được thu nhỏ và nhúng trong content.json, nên giữ tệp gọn. Tệp này được tải trên các trang của kênh. 28 ảnh ban đầu và lời kể nằm trong journal.js, các mục thêm bằng trình biên tập nằm trong content.json.
+Giao diện quản trị là trang tĩnh công khai. Người có quyền đọc chỉ có thể soạn nháp trên thiết bị của họ. Ảnh mới được thu nhỏ và nhúng trong content.json, nên giữ tệp gọn. Tệp này được tải trên các trang của kênh. 28 ảnh ban đầu và lời kể nằm trong journal.js, các mục thêm bằng trình biên tập nằm trong content.json.
 
 Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain). Ghim hiển thị cụm ảnh, được dịch nhẹ để dễ chọn. Ảnh không có đủ tọa độ không được tự gán địa điểm. Ngày trong album là ngày chụp.

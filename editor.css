@@ -1,0 +1,17 @@
+main [hidden]{display:none!important}
+.gate{border-block:1px solid var(--line);padding:26px 0}
+.gate h2,#release h2{font-size:36px;margin-bottom:12px}
+.gate p,#release p,#review,#list{overflow-wrap:anywhere}
+.gate input,#studio .row :is(input,select){font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);padding:11px;min-width:0;max-width:100%}
+#access{flex:1 1 260px;max-width:420px}
+.gate details,#release details{margin-block:16px}
+.gate ol,#changes{padding-left:22px;margin-block:12px;line-height:1.8}
+.gate summary,#release summary,.gate a{color:var(--wood-brown);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#studio button:disabled,.gate button:disabled{opacity:.55;cursor:not-allowed}
+#studio .row{gap:12px}
+#studio .split{margin-top:10px}
+#edit,#release{scroll-margin:16px}
+#review{margin-bottom:20px}
+#auth-status,#publish-status,#result{font-weight:600;margin-top:12px}
+#list button:hover{background:#c97a2b12}
+body>.symbols{position:absolute}

@@ -1,5 +1,10 @@
 (async()=>{
- const initial=await catalog
+ if(window.top!==window.self){
+  findId('connect').hidden=true
+  findId('auth-status').textContent='Hãy mở trang quản trị trong một tab riêng.'
+  return
+ }
+ let initial=await catalog
  const key='bang-draft-v1'
  const report=t=>findId('result').textContent=t
  let records=structuredClone(initial)
@@ -8,10 +13,155 @@
  const categories={post:['Du ký','Chuyện thường nhật','Trà dư tửu hậu'],photo:['day','sky','nature'],video:['Du lịch','Đời thường','Tâm sự']}
  const labels={day:'Đời thường',sky:'Bầu trời',nature:'Cây cỏ & nước'}
  const photos={"mastercube":"Đồng hồ ở Master Cube","fog":"Một sáng nhiều sương","window":"Cửa sổ trên tường","branch":"Trăng mắc cành","flower":"Vàng cả một góc","lamp":"Đèn chưa lên","roof":"Chiều trên mái tôn","clouds":"Vệt hồng cuối ngày","road":"Mây trên đường về","moon":"Nguyệt thực toàn phần","stream":"Qua ghềnh đá","kitten":"Ai ở trong đó?","tower":"Một vạch giữa trời","street":"Dưới hàng cây","rainbow":"Sau cơn mưa","bamboo":"Tre bên mái tôn","water":"Nghỉ một vòng","sun":"Mặt trời sau mây","leaf":"Chiếc lá chưa mở","streetlight":"Lúc phố lên đèn","bluesky":"Khoảng trời lọt thỏm","building":"Những ô cửa","dusk":"Tre lúc chạng vạng","glow":"Khe nắng","ride":"Giờ tan tầm","yard":"Một góc sân","pink":"Mây viền hồng","roots":"Dưới vòm lá","wall":"Chồi trên tường cao"}
+ const api='https://api.github.com',repo='/repos/Minhtuan622/cai-bang-channel'
+ const path=repo+'/contents/content.json'
+ const auth=t=>findId('auth-status').textContent=t
+ const status=t=>findId('publish-status').textContent=t
+ let token='',busy=false,dirty=false
+ const login=findId('login'),studio=findId('studio'),publish=findId('publish')
+ function changes(){
+  const before=new Map(initial.map(x=>[x.id,x]))
+  const after=new Set(records.map(x=>x.id))
+  const result=[]
+  for(const x of records){
+   const old=before.get(x.id)
+   if(!old||Object.keys(x).length!==Object.keys(old).length||Object.keys(x).some(k=>JSON.stringify(x[k])!==JSON.stringify(old[k])))result.push((old?'Sửa':'Thêm')+' · '+types[x.type]+' · '+x.title)
+  }
+  for(const x of initial)if(!after.has(x.id))result.push('Gỡ · '+x.title)
+  return result
+ }
+ function refresh(){
+  const summary=findId('changes')
+  summary.replaceChildren()
+  const list=changes()
+  for(const label of list)node('li',summary,label)
+  publish.disabled=!token||!list.length||busy||dirty
+  publish.textContent=list.length?'Xuất bản '+list.length+' thay đổi':'Xuất bản lên GitHub'
+  status(dirty?'Hãy lưu mục đang sửa vào bản nháp trước.':!token?'Kết nối GitHub ở đầu trang để đăng trực tiếp.':!list.length?'Chưa có thay đổi để đăng.':'Kiểm tra danh sách trên trước khi đăng công khai.')
+ }
+ async function request(credential,url,body){
+  const r=await fetch(api+url,{
+   method:body?'PUT':'GET',cache:'no-store',redirect:'error',credentials:'omit',
+   headers:{Authorization:'Bearer '+credential,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},
+   body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)
+  })
+  if(!r.ok)throw Object.assign(new Error(),{status:r.status})
+  return r.json()
+ }
+ async function latest(credential){
+  const file=await request(credential,path+'?ref=main')
+  const data=file.encoding==='base64'?file:await request(credential,repo+'/git/blobs/'+file.sha)
+  const bytes=Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))
+  const items=JSON.parse(new TextDecoder().decode(bytes))
+  if(!Array.isArray(items)||!file.sha)throw Error()
+  return {items,sha:file.sha}
+ }
+ function failure(error){
+  return ({
+   401:'Mã không hợp lệ hoặc đã hết hạn. Hãy kết nối lại.',
+   403:'GitHub từ chối thao tác. Kiểm tra quyền Contents, hạn mức và quy tắc của nhánh main.',
+   404:'Không truy cập được kho hoặc content.json. Kiểm tra kho đã cấp quyền.',
+   409:'Có bản mới trên GitHub. Hãy tải bản nháp dự phòng và đối chiếu trước khi đăng lại.',
+   422:'GitHub từ chối bản cập nhật. Kiểm tra quyền ghi, kích thước tệp và quy tắc nhánh main.'
+  })[error.status]||'Không xác nhận được kết quả. Kiểm tra kết nối và lịch sử GitHub trước khi thử lại.'
+ }
+ function lock(value){
+  busy=value
+  studio.inert=value
+  login.querySelector('button').disabled=value
+  findId('offline').disabled=value
+  findId('disconnect').disabled=value
+ }
+ function logout(){
+  token=''
+  findId('access').value=''
+  findId('session').hidden=true
+  findId('connect').hidden=false
+  studio.hidden=true
+  auth('')
+  refresh()
+ }
+ findId('disconnect').onclick=logout
+ window.addEventListener('pagehide',logout)
+ window.addEventListener('beforeunload',e=>{
+  if(dirty||busy){e.preventDefault();e.returnValue=true}
+ })
+ findId('offline').onclick=()=>{studio.hidden=false;studio.scrollIntoView()}
+ login.querySelector('button').disabled=false
+ login.onsubmit=async e=>{
+  e.preventDefault()
+  const code=findId('access').value.trim()
+  findId('access').value=''
+  if(busy)return
+  if(!code.startsWith('github_pat_'))return auth('Chỉ dùng fine-grained token bắt đầu bằng github_pat_.')
+  lock(true)
+  auth('Đang kiểm tra quyền truy cập…')
+  try{
+   const user=await request(code,'/user')
+   const info=await request(code,repo)
+   if(!info.permissions?.push)return auth('Tài khoản này chưa có quyền ghi vào kho Cái Bang.')
+   const {items}=await latest(code)
+   if(JSON.stringify(initial)!==JSON.stringify(items)){
+    if(changes().length||dirty){
+     studio.hidden=false
+     return auth('GitHub có nội dung mới. Tải bản nháp dự phòng trước khi bỏ nháp và kết nối lại.')
+    }
+    initial=items
+    records=structuredClone(items)
+    renderList()
+    edit()
+   }
+   token=code
+   findId('account').textContent='GitHub · @'+user.login
+   findId('connect').hidden=true
+   findId('session').hidden=false
+   studio.hidden=false
+   auth('Đã kết nối. GitHub kiểm tra quyền ghi khi xuất bản.')
+  }catch(err){auth(failure(err))}
+  finally{lock(false);refresh()}
+ }
+ publish.onclick=async()=>{
+  if(!token||busy||dirty||!changes().length)return
+  if(!confirm('Đăng công khai toàn bộ thay đổi sau lên Cái Bang Channel?\n\n'+changes().join('\n')))return
+  lock(true)
+  status('Đang kiểm tra bản trên GitHub…')
+  let message
+  try{
+   const {items,sha}=await latest(token)
+   if(JSON.stringify(items)!==JSON.stringify(records)){
+    if(JSON.stringify(items)!==JSON.stringify(initial))throw {status:409}
+    const bytes=new TextEncoder().encode(json())
+    let binary=''
+    for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384))
+    status('Đang xuất bản…')
+    await request(token,path,{branch:'main',message:'Tổng quản đường · '+changes().length+' thay đổi nội dung',content:btoa(binary),sha})
+   }
+   initial=structuredClone(records)
+   try{localStorage.removeItem(key)}catch{}
+   report('')
+   findId('review').replaceChildren()
+   message='Đã lưu lên GitHub. GitHub Pages cần ít phút để cập nhật.'
+  }catch(err){
+   if(err.status===401)logout()
+   message=failure(err)
+   if(!token)auth(message)
+  }finally{lock(false);refresh();status(message)}
+ }
+ findId('search').oninput=renderList
+ findId('filter').onchange=renderList
+ for(const [value,name] of Object.entries(types))node('option',findId('filter'),name).value=value
+ findId('announce').onclick=()=>{if(canSwitch()){edit({},'news');form.scrollIntoView()}}
+ function canSwitch(){return !dirty||confirm('Bỏ phần đang gõ chưa lưu?')}
+ form.addEventListener('input',()=>{dirty=true;refresh()})
  try{
   const draft=JSON.parse(localStorage.getItem(key))
-  if(draft&&draft.base===JSON.stringify(initial))records=draft.records
-  else if(draft) report('Dữ liệu trên GitHub đã đổi. Đã mở bản mới nhất.')
+  if(draft&&Array.isArray(draft.records)&&JSON.stringify(draft.records)!==JSON.stringify(initial)){
+   records=draft.records
+   if(draft.base!==JSON.stringify(initial)){
+    initial=JSON.parse(draft.base)
+    report('Nháp dựa trên bản cũ. Hãy tải tệp dự phòng trước khi bỏ nháp.')
+   }
+  }
  }catch{}
  function persist(){
   try{localStorage.setItem(key,JSON.stringify({base:JSON.stringify(initial),records}));report('Đã lưu nháp trên thiết bị.')}
@@ -20,11 +170,15 @@
  }
  function renderList(){
   list.replaceChildren()
-  records.forEach(x=>{
-   node('button',list,types[x.type]+' · '+x.title).onclick=()=>edit(x)
+  const term=findId('search').value.trim().toLocaleLowerCase('vi')
+  const type=findId('filter').value
+  records.filter(x=>(!type||x.type===type)&&x.title.toLocaleLowerCase('vi').includes(term)).forEach(x=>{
+   node('button',list,types[x.type]+' · '+x.title).onclick=()=>{if(canSwitch())edit(x)}
   })
+  if(!list.children.length)node('p',list,'Không có mục phù hợp.')
  }
  function edit(old={},type=old.type||'post'){
+  dirty=false;refresh()
   form.replaceChildren()
   const review=findId('review')
   review.replaceChildren()
@@ -34,12 +188,12 @@
    input.name=name
    if(options)for(const [value,text] of Object.entries(options))node('option',input,text).value=value
    else if(input.tagName==='INPUT')input.type=kind
-   if(old[name]&&kind!=='file')input.value=old[name]
+   if(old[name]!=null&&kind!=='file'&&(!options||Object.hasOwn(options,old[name])))input.value=old[name]
    return input
   }
   const select=field('type','Loại nội dung',null,types)
   select.value=type
-  select.onchange=()=>edit(old,select.value)
+  select.onchange=()=>{const current=Object.fromEntries(new FormData(form));edit({...old,...current,photo:image},select.value);dirty=true;refresh()}
   if(categories[type]){
    const category=field('category','Chuyên mục',null,Object.fromEntries(categories[type].map(k=>[k,labels[k]||k])))
    if(!category.value)category.selectedIndex=0
@@ -102,24 +256,30 @@
   if(old.id){
    const remove=node('button',form,'Gỡ khỏi bản nháp')
    remove.type='button'
-   remove.onclick=()=>{if(confirm('Gỡ mục này khỏi bản nháp?')){records=records.filter(x=>x!==old);persist();edit()}}
+   remove.onclick=()=>{if(confirm('Gỡ mục này khỏi bản nháp?')){records=records.filter(x=>x.id!==old.id);persist();edit()}}
   }
   form.onsubmit=e=>{
    e.preventDefault()
    if(type==='photo'&&!image){msg.textContent='Cần chọn ảnh.';return}
-   const record={album:old.album,id:old.id||crypto.randomUUID(),type,photo:image}
+   const record={id:old.id||crypto.randomUUID(),type}
+   if(type==='place'&&old.album)record.album=old.album
+   if(image)record.photo=image
    for(const [k,v] of new FormData(form))if(!['upload','choice'].includes(k)&&v.trim())record[k]=v.trim()
+   if(record.video&&!youtubeLink.test(record.video)){msg.textContent='Kiểm tra lại liên kết YouTube.';return}
    if(!record.title||!record.text){msg.textContent='Điền tiêu đề và nội dung.';return}
-   if(old.id)records[records.indexOf(old)]=record
+   if(old.id)records[records.findIndex(x=>x.id===old.id)]=record
    else records.unshift(record)
    persist()
    edit(record)
-   node('p',review,'Đã thêm vào bản nháp. Chưa đăng lên GitHub.')
-   showRecord(review,record,true);review.scrollIntoView()
+   node('p',review,'Xem trước · Chưa đăng lên GitHub.')
+   showRecord(review,record,true)
+   review.querySelector('button.quiet')?.remove()
+   node('a',review,'Kiểm tra và xuất bản ↓','quiet').href='#release'
+   review.scrollIntoView()
   }
   if(old.id)form.scrollIntoView({block:'start'})
  }
- findId('new').onclick=()=>{edit();form.scrollIntoView()}
+ findId('new').onclick=()=>{if(canSwitch()){edit({},findId('filter').value||'post');form.scrollIntoView()}}
  const json=()=>JSON.stringify(records,null,2)+'\n'
  findId('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(json());report('Đã sao chép. Mở GitHub để cập nhật content.json.')}
@@ -132,7 +292,7 @@
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),15000)
  }
- findId('reset').onclick=()=>{if(confirm('Bỏ toàn bộ thay đổi chưa đăng?')){localStorage.removeItem(key);location.reload()}}
+ findId('reset').onclick=()=>{if(confirm('Bỏ toàn bộ thay đổi chưa đăng?')){localStorage.removeItem(key);dirty=false;location.reload()}}
  renderList()
  edit()
-})()
+})().catch(()=>{findId('auth-status').textContent='Không mở được dữ liệu biên tập. Hãy tải lại trang.'})
