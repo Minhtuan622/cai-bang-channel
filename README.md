@@ -20,9 +20,9 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 ## Quản lý menu
 
-Sửa danh sách `links` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
+Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
 
-Khi thêm trang, sao chép bố cục từ một trang tương tự và giữ phần header. Với trang con, khai báo mục cha trong biến `current` như cách làm cho trang Góp chuyện. Tệp `redirects.js` chuyển các liên kết có dấu # của trang cũ sang địa chỉ mới.
+Khi thêm trang, sao chép bố cục từ một trang tương tự và giữ phần header. Với trang con, thêm liên kết vào nhóm tương ứng trong `groups` như cách làm cho trang Góp chuyện. Tệp `redirects.js` chuyển các liên kết có dấu # của trang cũ sang địa chỉ mới.
 
 ## Xuất bản
 

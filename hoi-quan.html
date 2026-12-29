@@ -24,12 +24,19 @@
 <a href="./" class="logo" aria-label="Cái Bang Channel"><img src="cai-bang-channel-logo.png" alt="" width="108" height="72"></a>
 <nav id="menu" aria-label="Menu chính">
 <a href="./">Tổng đàn</a>
-<a href="chuyen-giang-ho.html">Chuyện giang hồ</a>
-<a href="ve-cai-bang.html">Về Cái Bang</a>
+<div class="nav-group"><a href="chuyen-giang-ho.html">Chuyện giang hồ</a><button class="expand" aria-label="Mục con của Chuyện giang hồ" aria-expanded="false" aria-controls="chuyen-giang-ho-links"></button><div class="subnav" id="chuyen-giang-ho-links" hidden>
+<a href="chuyen-giang-ho.html#chuyen">Ba hồi chuyện ảnh</a>
+<a href="chuyen-giang-ho.html#ky-su">Giang hồ ký sự</a>
+</div></div>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
-<a href="ban-do.html">Bản đồ</a>
-<a href="so-tay.html">Sổ tay</a>
-<a href="hoi-quan.html" aria-current="page">Hội quán</a>
+<a href="ban-do.html">Bản đồ hành tẩu</a>
+<div class="nav-group"><a href="hoi-quan.html" aria-current="page">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
+<a href="hoi-quan.html#cao-thi">Bảng cáo thị</a>
+<a href="hoi-quan.html#luu-but">Lưu bút giang hồ</a>
+<a href="gop-chuyen.html">Góp chuyện</a>
+<a href="ve-cai-bang.html">Về Cái Bang</a>
+<a href="so-tay.html">Sổ tay thương hiệu</a>
+</div></div>
 </nav>
 <div class="social">
 <button id="theme" aria-label="Chế độ đêm" aria-pressed="false">☾</button>
@@ -49,11 +56,15 @@
 <a href="https://www.youtube.com/@caibangvlog"><svg aria-hidden="true"><use href="#youtube"/></svg>Xem YouTube</a></div>
 </div></div>
 </section>
-<div class="wrap leaf"><section><h2>Bảng cáo thị</h2><div id="news"></div></section>
-<div class="split"><section><h2>Lưu bút giang hồ</h2><div id="notes"></div>
+<div class="wrap leaf"><section><h2 id="cao-thi">Bảng cáo thị</h2><div id="news"></div></section>
+<div class="split"><section><h2 id="luu-but">Lưu bút giang hồ</h2><div id="notes"></div>
 <form id="guest" class="paper"><label>Bút danh<input name="by" maxlength="44" required></label><label>Để lại đôi lời<textarea name="words" maxlength="600" required></textarea></label>
 <button class="watch">Sao chép lưu bút</button><p role="status"></p><a class="quiet" href="https://m.me/caibangchanel" target="_blank" rel="noopener">Mở Messenger để dán và gửi ↗</a></form></section>
 <section><h2>Chuyện của bằng hữu</h2><div id="friends"></div><p>Anh em trong bang sẽ đọc và hỏi ý bạn trước khi đăng. Nếu muốn giữ chuyện riêng, cứ dặn một câu trong tin nhắn.</p><a class="quiet" href="gop-chuyen.html">Gửi một tấm bưu thiếp →</a></section></div></div>
 </main>
-<footer class="wrap"><a class="wordmark" href="#top">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="gop-chuyen.html">Góp chuyện</a><a href="#top">Về đầu trang ↑</a></footer>
+<footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
+<a href="ve-cai-bang.html">Về Cái Bang</a>
+<a href="so-tay.html">Sổ tay thương hiệu</a>
+<a href="gop-chuyen.html">Góp chuyện</a>
+<a href="#top">Về đầu trang ↑</a></footer>
 </body></html>

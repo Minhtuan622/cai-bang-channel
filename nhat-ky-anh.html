@@ -26,12 +26,19 @@
 <a href="./" class="logo" aria-label="Cái Bang Channel"><img src="cai-bang-channel-logo.png" alt="" width="108" height="72"></a>
 <nav id="menu" aria-label="Menu chính">
 <a href="./">Tổng đàn</a>
-<a href="chuyen-giang-ho.html">Chuyện giang hồ</a>
-<a href="ve-cai-bang.html">Về Cái Bang</a>
+<div class="nav-group"><a href="chuyen-giang-ho.html">Chuyện giang hồ</a><button class="expand" aria-label="Mục con của Chuyện giang hồ" aria-expanded="false" aria-controls="chuyen-giang-ho-links"></button><div class="subnav" id="chuyen-giang-ho-links" hidden>
+<a href="chuyen-giang-ho.html#chuyen">Ba hồi chuyện ảnh</a>
+<a href="chuyen-giang-ho.html#ky-su">Giang hồ ký sự</a>
+</div></div>
 <a href="nhat-ky-anh.html" aria-current="page">Nhật ký ảnh</a>
-<a href="ban-do.html">Bản đồ</a>
-<a href="so-tay.html">Sổ tay</a>
-<a href="hoi-quan.html">Hội quán</a>
+<a href="ban-do.html">Bản đồ hành tẩu</a>
+<div class="nav-group"><a href="hoi-quan.html">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
+<a href="hoi-quan.html#cao-thi">Bảng cáo thị</a>
+<a href="hoi-quan.html#luu-but">Lưu bút giang hồ</a>
+<a href="gop-chuyen.html">Góp chuyện</a>
+<a href="ve-cai-bang.html">Về Cái Bang</a>
+<a href="so-tay.html">Sổ tay thương hiệu</a>
+</div></div>
 </nav>
 <div class="social">
 <button id="theme" aria-label="Chế độ đêm" aria-pressed="false">☾</button>
@@ -53,7 +60,11 @@
 <button id="more" class="outline">Xem tất cả 28 ảnh</button>
 </section>
 </main>
-<footer class="wrap"><a class="wordmark" href="#top">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="gop-chuyen.html">Góp chuyện</a><a href="#top">Về đầu trang ↑</a></footer>
+<footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
+<a href="ve-cai-bang.html">Về Cái Bang</a>
+<a href="so-tay.html">Sổ tay thương hiệu</a>
+<a href="gop-chuyen.html">Góp chuyện</a>
+<a href="#top">Về đầu trang ↑</a></footer>
 <dialog aria-label="Nhật ký ảnh">
 <button class="close" autofocus aria-label="Đóng ảnh">×</button>
 <figure><img alt=""><figcaption aria-live="polite"><div class="eyebrow" id="chapter-name"></div><h3></h3><p></p></figcaption></figure>
