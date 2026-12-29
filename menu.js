@@ -78,6 +78,18 @@
     memory.set(key,value)
     try{localStorage.setItem(key,value)}catch{}
   }
+  const preference=document.querySelector('#notify-setting')
+  function bindNotifications(input){
+    input.checked=read('cb-quiet')!=='1'
+    input.onchange=()=>{
+      write('cb-quiet',input.checked?'0':'1')
+      if(preference)preference.checked=input.checked
+    }
+  }
+  if(preference){
+    bindNotifications(preference)
+    window.addEventListener('pageshow',()=>bindNotifications(preference))
+  }
   function medals(){
     return tasks.flatMap(([key,title])=>{
       const stamp=Number(read('cb-medal-'+key))
@@ -189,8 +201,7 @@
       <div class="letters-body"></div>
       <a class="quiet">Thành tựu hành tẩu →</a></div>`
     const toggle=inbox.querySelector('input')
-    toggle.checked=read('cb-quiet')!=='1'
-    toggle.onchange=()=>write('cb-quiet',toggle.checked?'0':'1')
+    bindNotifications(toggle)
     const body=inbox.querySelector('.letters-body')
     const seen=Number(read('cb-seen')||1)
     const all=[...medals(),...news].sort((a,b)=>b.stamp-a.stamp)

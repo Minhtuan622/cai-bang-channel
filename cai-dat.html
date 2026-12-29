@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt · Cái Bang Channel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="fast/icon.png">
+<script src="theme.js" data-hero="true"></script>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
+<script src="redirects.js" defer></script>
+<script src="menu.js" defer></script>
+
+
+<link rel="stylesheet" href="channel.css">
+<link rel="stylesheet" href="weather.css">
+<link rel="stylesheet" href="cai-dat.css">
+<script src="weather.js" defer></script>
+<script src="le-hoi.js" defer></script>
+<script src="cai-dat.js" defer></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
+</svg>
+<header class="wrap">
+<a href="./" class="logo" aria-label="Cái Bang Channel"><img src="fast/logo.webp" alt="" width="108" height="72"></a>
+<nav id="menu" aria-label="Menu chính">
+<a href="./">Tổng đàn</a>
+<div class="nav-group"><a href="chuyen-giang-ho.html">Chuyện giang hồ</a><button class="expand" aria-label="Mục con của Chuyện giang hồ" aria-expanded="false" aria-controls="chuyen-giang-ho-links"></button><div class="subnav" id="chuyen-giang-ho-links" hidden>
+<a href="chuyen-giang-ho.html#chuyen">Ba hồi chuyện ảnh</a>
+<a href="chuyen-giang-ho.html#thoai-ban">Thoại bản · Video</a>
+<a href="chuyen-giang-ho.html#ky-su">Giang hồ ký sự</a>
+<a href="ve-que.html">Về quê ăn Tết</a>
+</div></div>
+<a href="nhat-ky-anh.html">Nhật ký ảnh</a>
+<a href="ban-do.html">Bản đồ hành tẩu</a>
+<div class="nav-group"><a href="hoi-quan.html" class="parent-active">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
+<a href="hoi-quan.html#thanh-tuu">Thành tựu hành tẩu</a>
+<a href="hoi-quan.html#cao-thi">Bảng cáo thị</a>
+<a href="hoi-quan.html#luu-but">Khách điếm · Lưu bút</a>
+<a href="gop-chuyen.html">Góp chuyện</a>
+<a href="ve-cai-bang.html">Về Cái Bang</a>
+<a href="so-tay.html">Sổ tay thương hiệu</a>
+<a href="cai-dat.html" aria-current="page">Cài đặt</a>
+</div></div>
+</nav>
+<div class="social">
+<button id="theme" aria-label="Chế độ đêm" aria-pressed="false">☾</button>
+<a href="https://www.youtube.com/@caibangvlog" aria-label="YouTube Cái Bang Channel"><svg><use href="#youtube"/></svg></a>
+<a href="https://www.facebook.com/caibangchannel" aria-label="Facebook Cái Bang Channel"><svg><use href="#facebook"/></svg></a>
+<button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+</div>
+</header>
+<main class="wrap preferences">
+ <div class="landscape">
+  <a class="eyebrow" href="./">← Tổng đàn</a>
+  <h1>Cài đặt</h1>
+  <div class="scene-preview">
+   <img alt="Lữ khách bên sông" data-day="fast/giang-ho.webp" data-night="fast/giang-ho-dem.webp">
+  </div>
+  <p>Tranh ở Tổng đàn sẽ đổi theo giao diện và thời tiết bạn chọn.</p>
+ </div>
+ <div class="preferences-list">
+  <fieldset>
+   <legend>Giao diện</legend>
+   <div class="moods">
+    <label><input type="radio" name="appearance" value="auto"><span>Tự động</span></label>
+    <label><input type="radio" name="appearance" value="day"><span>Ban ngày</span></label>
+    <label><input type="radio" name="appearance" value="night"><span>Ban đêm</span></label>
+   </div>
+   <p>Ở chế độ tự động, trời chuyển tối từ 18 giờ đến 5 giờ hoặc khi thiết bị bật giao diện tối.</p>
+  </fieldset>
+  <fieldset>
+   <legend>Thời tiết giang hồ</legend>
+   <div class="periods">
+    <label>Ban ngày<select id="weather-day"></select></label>
+    <label>Ban đêm<select id="weather-night"></select></label>
+   </div>
+  </fieldset>
+  <fieldset>
+   <legend>Trang trí lễ hội</legend>
+   <select aria-label="Trang trí lễ hội" id="festival-setting"></select>
+   <p>Chọn một dịp để xem thử trong tab này. Chọn “Theo lịch Việt Nam” để trang tự thay áo đúng ngày.</p>
+  </fieldset>
+  <div class="notice-option">
+   <label><input type="checkbox" role="switch" id="notify-setting">Thông báo Phi thư</label>
+   <p>Tắt thông báo nổi, bạn vẫn có thể bấm chuông để đọc lại Phi thư.</p>
+  </div>
+  <div class="save-row"><p role="status">Tự lưu trên trình duyệt này.</p>
+   <button id="restore" type="button">Khôi phục mặc định</button>
+  </div>
+ </div>
+</main>
+<footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
+<a href="ve-cai-bang.html">Về Cái Bang</a>
+<a href="so-tay.html">Sổ tay thương hiệu</a>
+<a href="gop-chuyen.html">Góp chuyện</a>
+<a href="#top">Về đầu trang ↑</a></footer>
+</body></html>

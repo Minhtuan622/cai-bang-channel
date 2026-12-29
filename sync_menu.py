@@ -23,6 +23,7 @@ groups = {
         'gop-chuyen.html': 'Góp chuyện',
         've-cai-bang.html': 'Về Cái Bang',
         'so-tay.html': 'Sổ tay thương hiệu',
+        'cai-dat.html': 'Cài đặt',
     }
 }
 root = Path(__file__).parent

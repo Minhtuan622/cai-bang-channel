@@ -135,13 +135,7 @@ document.querySelector('header').after(ribbon)
 const end=document.createElement('div')
 end.className='fest-end wrap'
 footer.before(end)
-const picker=document.createElement('label')
-picker.className='calendar-select'
-picker.append('Trang trí lễ hội ')
-const select=document.createElement('select')
-select.setAttribute('aria-label','Lịch lễ hội')
-picker.append(select)
-footer.append(picker)
+const select=document.querySelector('#festival-setting')||document.createElement('select')
 const choices={auto:'Theo lịch Việt Nam',off:'Tắt trang trí',...events}
 for(const [key,label] of Object.entries(choices))select.add(new Option(label,key))
 const query=new URL(location.href).searchParams.get('le')
@@ -158,7 +152,7 @@ const art=document.createElement('div')
 art.className='fest-art'
 art.setAttribute('aria-hidden','true')
 let control
-if(stage){
+if(stage && !stage.closest(".scene-preview")){
  const group=document.createElement('div')
  group.className='scene-tools'
  group.append(stage.querySelector('label'))
@@ -173,8 +167,8 @@ if(stage){
  choice.onchange=()=>choose(choice.value)
  control.append(choice)
  group.prepend(control)
- stage.append(art)
 }
+stage?.append(art)
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 function star(r,inner,n=5){
   return repeat(n*2,i=>{

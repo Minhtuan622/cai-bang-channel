@@ -5,11 +5,15 @@
    const hour=new Date().getHours()
    return dark.matches || hour>=18 || hour<5
  }
- let night=defaultNight(), manual=false
- try{
-   const saved=JSON.parse(localStorage.getItem('bang-night'))
-   if(typeof saved==='boolean'){manual=true;night=saved}
- }catch{}
+ function loadTheme(){
+   let night=defaultNight(), manual=false
+   try{
+     const saved=JSON.parse(localStorage.getItem('bang-night'))
+     if(typeof saved==='boolean'){manual=true;night=saved}
+   }catch{}
+   return {night,manual}
+ }
+ let {night,manual}=loadTheme()
  root.classList.toggle('night',night)
  // Start just the selected cover before the parser reaches the gallery.
  if(document.currentScript.dataset.hero){
@@ -25,7 +29,10 @@
    const art = Array.from(document.querySelectorAll('img[data-night]'), img => ({
      img, day:img.dataset.day, night:img.dataset.night
    }))
+   const themes=document.querySelectorAll('input[name="appearance"]')
    function update(){
+     const choice=manual?(night?'night':'day'):'auto'
+     for(const radio of themes)radio.checked=radio.value===choice
      btn.textContent=night?'☀':'☾'
      btn.setAttribute('aria-pressed',String(night))
      root.classList.toggle('night',night)
@@ -48,12 +55,22 @@
    }
    btn.addEventListener('pointerenter',warmTheme)
    btn.addEventListener('focus',warmTheme)
-   btn.onclick=()=>{
-     manual=true
-     night=!night
+   function applyTheme(choice){
+     manual=choice!=='auto'
+     night=manual?choice==='night':defaultNight()
+     try{
+       if(manual)localStorage.setItem('bang-night',String(night))
+       else localStorage.removeItem('bang-night')
+     }catch{}
      update()
-     try{localStorage.setItem('bang-night',String(night))}catch{}
    }
+   btn.onclick=()=>applyTheme(night?'day':'night')
+   for(const radio of themes)radio.onchange=()=>applyTheme(radio.value)
+   window.addEventListener('pageshow',e=>{
+     if(!e.persisted)return
+     ;({night,manual}=loadTheme())
+     update()
+   })
    function syncClock(){
      if(!manual&&!document.hidden&&night!==defaultNight()){
        night=defaultNight()

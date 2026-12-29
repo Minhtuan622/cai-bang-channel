@@ -1,5 +1,5 @@
 (()=>{
-  const hero=document.querySelector('.hero')
+  const hero=document.querySelector('.hero, .scene-preview')
   const stage=document.createElement('div')
   stage.className='weather'
   stage.innerHTML=`<canvas aria-hidden="true"></canvas>
@@ -17,16 +17,20 @@
   const dayModes={auto:'Tự động',fog:'Sương sớm',light:'Nắng chiều',wind:'Lá bay',rain:'Mưa phùn',off:'Tắt hiệu ứng'}
   const nightModes={auto:'Tự động',sky:'Trăng sao',meteor:'Sao băng',light:'Đom đóm',fog:'Sương đêm',wind:'Gió trúc',rain:'Mưa đêm',off:'Tắt hiệu ứng'}
   const chosen={day:'auto',night:'auto'}
-  try{
-    const old=localStorage.getItem('bang-weather')
-    if(Object.hasOwn(dayModes,old))chosen.day=old
-    const dark=localStorage.getItem('bang-weather-night')
-    if(Object.hasOwn(nightModes,dark))chosen.night=dark
-    else if(old==='off'){
-      chosen.night='off'
-      localStorage.setItem('bang-weather-night','off')
-    }
-  }catch{}
+  function loadWeather(){
+    chosen.day=chosen.night='auto'
+    try{
+      const old=localStorage.getItem('bang-weather')
+      if(Object.hasOwn(dayModes,old))chosen.day=old
+      const dark=localStorage.getItem('bang-weather-night')
+      if(Object.hasOwn(nightModes,dark))chosen.night=dark
+      else if(old==='off'){
+        chosen.night='off'
+        localStorage.setItem('bang-weather-night','off')
+      }
+    }catch{}
+  }
+  loadWeather()
   let visible=false,night,mode,w,h,t=0,last=0,timer
   const particles=Array.from({length:130},()=>({
     x:Math.random(),y:Math.random(),z:Math.random(),phase:Math.random()*6.28
@@ -291,15 +295,35 @@
     visible=entry.isIntersecting
     resume()
   }).observe(stage)
-  select.onchange=()=>{
+  const fields={}
+  function setWeather(period,value){
     window.bangAward?.('weather')
-    if(!night){
-      try{if(!localStorage.getItem('bang-weather-night'))localStorage.setItem('bang-weather-night',chosen.night)}catch{}
+    chosen[period]=value
+    try{
+      localStorage.setItem('bang-weather-night',chosen.night)
+      localStorage.setItem('bang-weather',chosen.day)
+    }catch{}
+    if(period===(night?'night':'day')){
+      select.value=value
+      refresh()
     }
-    chosen[night?'night':'day']=select.value
-    try{localStorage.setItem(night?'bang-weather-night':'bang-weather',select.value)}catch{}
-    refresh()
   }
+  for(const [period,modes] of Object.entries({day:dayModes,night:nightModes})){
+    const field=document.getElementById('weather-'+period)
+    if(!field)continue
+    fields[period]=field
+    for(const [key,name] of Object.entries(modes))field.add(new Option(name,key))
+    field.value=chosen[period]
+    field.onchange=()=>setWeather(period,field.value)
+  }
+  select.onchange=()=>setWeather(night?'night':'day',select.value)
+  window.addEventListener('pageshow',e=>{
+    if(!e.persisted)return
+    loadWeather()
+    for(const [period,field] of Object.entries(fields))field.value=chosen[period]
+    night=undefined
+    refresh()
+  })
   painting.addEventListener('load',resume)
   reduced.addEventListener('change',resume)
   document.addEventListener('bang-theme',refresh)
