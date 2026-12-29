@@ -299,7 +299,7 @@ function refreshFest(){
   const accentSeal=seal.replace('#fest-sign','#fest-accent')
   rails.innerHTML=sideSeal+sideSeal
   let index=0
-  for(const h of headings){
+  for(const h of headings.slice(0,1)){
     const mark=document.createElement('span')
     mark.className='fest-detail'
     mark.setAttribute('aria-hidden','true')

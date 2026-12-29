@@ -57,7 +57,7 @@ def page(item):
     video = item.get('video', '')
     watch = (f'<a class="watch" href="{escape(video)}">Xem trên YouTube</a>\n'
              if YOUTUBE.match(video) else '')
-    back = 'thoai-ban">← Thoại bản' if item['type'] == 'video' else 'ky-su">← Giang hồ ký sự'
+    back = 'thoai-ban.html">← Thoại bản' if item['type'] == 'video' else 'ky-su.html">← Giang hồ ký sự'
     return f'''<!doctype html>
 <html lang="vi">
 <head>
@@ -97,7 +97,7 @@ def page(item):
 <div class="row">
 {watch}<button class="quiet" id="share">Chia sẻ</button>
 </div>
-</article><a class="quiet" href="../chuyen-giang-ho.html#{back}</a></main>
+</article><a class="quiet" href="../{back}</a></main>
 {footer}
 </body></html>
 '''

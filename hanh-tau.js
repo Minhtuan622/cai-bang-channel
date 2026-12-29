@@ -24,14 +24,7 @@
       caption.textContent=won?'Ghi lên danh thiếp →':hint+' →'
       item.append(seal,title,caption)
       if(!won)item.href=url
-      else item.onclick=()=>{
-        const rank=document.getElementById('rank')
-        rank.value=name
-        rank.dispatchEvent(new Event('input',{bubbles:true}))
-        location.hash='danh-thiep'
-        rank.focus({preventScroll:true})
-        document.getElementById('danh-thiep').scrollIntoView()
-      }
+      else item.onclick=()=>{location.href='danh-thiep.html?hieu='+encodeURIComponent(name)}
       board.append(item)
     }
   }

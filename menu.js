@@ -61,15 +61,15 @@
     ['weather','Hô phong hoán vũ','Đổi thời tiết trên tranh Tổng đàn','./#tong-dan'],
     ['secret','Tri kỷ áo vá','Tìm đủ ba tín vật trong Bí cảnh','./#tong-dan'],
     ['photo','Kẻ săn ánh sáng','Mở một tấm trong Nhật ký ảnh','nhat-ky-anh.html#nhat-ky'],
-    ['story','Khách nghe chuyện','Mở một bài Giang hồ ký sự','chuyen-giang-ho.html#ky-su'],
+    ['story','Khách nghe chuyện','Mở một bài Giang hồ ký sự','ky-su.html'],
     ['map','Vạn dặm đường','Ghé từng điểm trên Bản đồ hành tẩu','ban-do.html#hanh-trinh'],
-    ['fortune','Thiên cơ tử','Lắc ống quẻ ở Hội quán','#xin-que'],
-    ['card','Danh chấn giang hồ','Tải hoặc chia sẻ danh thiếp','#danh-thiep'],
-    ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','#luu-but']
+    ['fortune','Thiên cơ tử','Lắc ống quẻ ở Hội quán','xin-que.html'],
+    ['card','Danh chấn giang hồ','Tải hoặc chia sẻ danh thiếp','danh-thiep.html'],
+    ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','luu-but.html']
   ]
   const root=new URL('.',document.currentScript.src)
-  const boardURL=new URL('hoi-quan.html#thanh-tuu',root).href
-  const newsURL=new URL('hoi-quan.html#cao-thi',root).href
+  const boardURL=new URL('thanh-tuu.html',root).href
+  const newsURL=new URL('cao-thi.html',root).href
   const memory=new Map()
   function read(key){
     try{return localStorage.getItem(key)??memory.get(key)}catch{return memory.get(key)}
