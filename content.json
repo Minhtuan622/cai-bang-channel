@@ -27,6 +27,82 @@
     "date": "2026-03-03"
   },
   {
+    "type": "video",
+    "id": "k8lussas70w",
+    "title": "Bang chủ đi thi Master Cube HCMC 2026",
+    "category": "Du lịch",
+    "date": "2026-12-15",
+    "text": "Bang chủ xách balo lên đường, trong tay nải có mấy cục Rubik. Hai ngày thi đấu, thi xong thì ngồi hàng ghế khán giả xem hết trận chung kết 3x3.",
+    "video": "https://www.youtube.com/watch?v=k8lussas70w",
+    "rubik": "1"
+  },
+  {
+    "type": "video",
+    "id": "BC9Obu5gZUk",
+    "title": "Một buổi tối bình thường để căn phòng nhẹ đi một chút",
+    "category": "Đời thường",
+    "date": "2026-08-22",
+    "text": "Có hôm về tới phòng trọ là hết sức. Tối ấy chỉ dọn một góc nhỏ, pha một ly nước rồi ngồi yên một lát.",
+    "video": "https://www.youtube.com/watch?v=BC9Obu5gZUk"
+  },
+  {
+    "type": "video",
+    "id": "tkLsLlOTnS0",
+    "title": "Góc làm việc của một Coder hướng nội có gì?",
+    "category": "Đời thường",
+    "date": "2026-08-15",
+    "text": "Một chiếc máy tính, vài món quen tay và một chỗ đủ yên trong thư viện trường. Có chừng nào, bày ra chừng ấy.",
+    "video": "https://www.youtube.com/watch?v=tkLsLlOTnS0"
+  },
+  {
+    "type": "video",
+    "id": "cWw0Pup4eM0",
+    "title": "Ý nghĩa thật sự đằng sau cái tên “Cái Bang”",
+    "category": "Tâm sự",
+    "date": "2026-08-09",
+    "text": "Vì sao lại lấy tên Cái Bang? Chuyện của hai đứa muốn bắt đầu, dù trước mặt còn nhiều điều chưa biết.",
+    "video": "https://www.youtube.com/watch?v=cWw0Pup4eM0"
+  },
+  {
+    "type": "video",
+    "id": "aPhVeq19xKU",
+    "title": "Bang chủ đi thi Vietnam Championship 2025",
+    "category": "Du lịch",
+    "date": "2025-08-24",
+    "text": "Một chuyến đi thi Rubik nữa của bang chủ, lần này là giải Vietnam Championship 2025.",
+    "video": "https://www.youtube.com/watch?v=aPhVeq19xKU",
+    "rubik": "1"
+  },
+  {
+    "type": "video",
+    "id": "7XEyxNacogE",
+    "title": "Chung kết Vietnam Championship 2025 · Ruihang Xu và Xuanyi Geng",
+    "category": "Du lịch",
+    "date": "2025-08-17",
+    "text": "Hai cao thủ, một bàn đấu. Trận này bang chủ chỉ đứng xem.",
+    "video": "https://www.youtube.com/watch?v=7XEyxNacogE",
+    "rubik": "1"
+  },
+  {
+    "type": "video",
+    "id": "FmOEI__lYI8",
+    "title": "Chung kết Vietnam Championship 2025 · Đỗ Quang Hưng và Qixian Cao",
+    "category": "Du lịch",
+    "date": "2025-08-17",
+    "text": "Thêm một trận chung kết quay lại từ giải. Mời chư vị kéo ghế.",
+    "video": "https://www.youtube.com/watch?v=FmOEI__lYI8",
+    "rubik": "1"
+  },
+  {
+    "type": "video",
+    "id": "El52K-RMMPo",
+    "title": "Quê tôi có gì? Đi dạo Bình Long đầu năm mới 2023",
+    "category": "Du lịch",
+    "date": "2023-01-30",
+    "text": "Đầu năm mới, thong thả đi một vòng Bình Long.",
+    "video": "https://www.youtube.com/watch?v=El52K-RMMPo"
+  },
+  {
     "type": "news",
     "id": "tin",
     "title": "Mời chư vị góp chuyện",

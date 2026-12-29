@@ -163,3 +163,24 @@ header.wrap{z-index:10}
 #schedule>p{margin-top:10px}
 #trail-count{margin:10px 0}
 .subnav{max-height:65dvh;overflow-y:auto}
+
+/* Thoại bản */
+#thoai-ban{scroll-margin-top:18px}
+.jumps{margin-top:16px}
+.tale{display:grid;grid-template-columns:46% 1fr;gap:5%;align-items:center;padding-block:clamp(32px,4vw,64px);border-top:1px solid var(--line)}
+.tale img{display:block;width:100%;aspect-ratio:1.55;object-fit:cover}
+.tale h2{font-size:clamp(30px,3vw,46px);text-wrap:balance}
+.tale h2+p{margin-top:16px;max-width:52ch}
+.tale .watch{background:var(--warm-black);color:var(--paper-white)}
+.night .tale .watch{background:var(--sunset-amber);color:var(--warm-black)}
+.tale .watch:hover{background:var(--sunset-amber);color:var(--warm-black)}
+.note{max-width:62ch;margin-top:12px}
+.tale-row{display:grid;grid-template-columns:190px 1fr auto;gap:8px 32px;align-items:baseline;padding:24px 0;border-top:1px solid var(--line)}
+.tale-row .eyebrow{margin:0}
+.tale-row h3{font-size:clamp(24px,2.1vw,32px);line-height:1.2}
+.tale-row div p{max-width:62ch}
+.tale-row .quiet{min-height:44px}
+@media(max-width:760px){
+ .tale{grid-template-columns:minmax(0,1fr);gap:24px}
+ .tale-row{grid-template-columns:minmax(0,1fr);padding:20px 0}
+}

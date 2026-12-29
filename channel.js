@@ -16,8 +16,9 @@ function photoURL(value){
 function thumbnail(value){
  return /^[a-z]+$/.test(value)?'fast/thumb/'+value+'.webp':photoURL(value)
 }
+const youtubeLink=/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//
 function videoLink(parent,url){
- if(!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(url))return
+ if(!youtubeLink.test(url))return
  node('a',parent,'Xem trên YouTube ↗','quiet').href=url
 }
 function showRecord(parent,item,detail=false){
@@ -49,9 +50,58 @@ function showRecord(parent,item,detail=false){
   }
  }
 }
+// Each chapter keeps its own painting, in daylight and under the moon.
+const chapterArt={'Du lịch':'hoi-du-ky','Đời thường':'hoi-doi-thuong','Tâm sự':'hoi-tam-su'}
+function showLatestTale(parent,item){
+ const art=chapterArt[item.category]||'len-duong'
+ const pic=node('img',parent)
+ pic.alt=''
+ pic.loading='lazy'
+ pic.decoding='async'
+ const paint=()=>{pic.src='fast/'+art+(document.documentElement.classList.contains('night')?'-dem':'')+'.webp'}
+ paint()
+ document.addEventListener('bang-theme',paint)
+ const copy=node('div',parent)
+ node('p',copy,'Chuyện mới kể · '+item.category,'eyebrow')
+ node('h2',copy,item.title).id='tale-title'
+ node('p',copy,item.text)
+ const links=node('div',copy,'','row')
+ node('a',links,'Xem trên YouTube','watch').href=item.video
+ node('a',links,'Chuyện khác trong Thoại bản →','quiet').href='chuyen-giang-ho.html#thoai-ban'
+ parent.hidden=false
+}
+function showTale(parent,item){
+ const row=node('article',parent,'','tale-row')
+ node('p',row,[item.category,item.rubik&&'Rubik',item.date?.slice(0,4)].filter(Boolean).join(' · '),'eyebrow')
+ const copy=node('div',row)
+ node('a',node('h3',copy),item.title).href=item.video
+ node('p',copy,item.text)
+ const link=node('a',row,'Xem ↗','quiet')
+ link.href=item.video
+ link.setAttribute('aria-label','Xem trên YouTube: '+item.title)
+}
 async function initChannel(){
  const data=await catalog
  const rows=type=>data.filter(x=>x.type===type)
+ const tales=rows('video').filter(x=>youtubeLink.test(x.video)).sort((a,b)=>(b.date||'').localeCompare(a.date||''))
+ if(findId('chuyen-moi')&&tales.length)showLatestTale(findId('chuyen-moi'),tales[0])
+ if(findId('shelves')){
+  const shelves={'Tất cả':()=>true}
+  for(const name of Object.keys(chapterArt))shelves[name]=x=>x.category===name
+  shelves['Đại hội Rubik']=x=>x.rubik
+  for(const [name,fits] of Object.entries(shelves)){
+   const list=tales.filter(fits)
+   if(!list.length)continue
+   const btn=node('button',findId('shelves'),name)
+   btn.onclick=()=>{
+    for(const b of findId('shelves').children)b.setAttribute('aria-pressed',String(b===btn))
+    findId('tales').replaceChildren()
+    list.forEach(x=>showTale(findId('tales'),x))
+   }
+  }
+  if(tales.length)findId('shelves').firstChild.click()
+  else node('p',findId('tales'),'Bang chủ còn đang dọn tay nải. Chưa có chuyện nào ở đây.')
+ }
  if(findId('post')){
   const id=new URLSearchParams(location.search).get('id')
   const item=data.find(x=>['post','friend'].includes(x.type)&&x.id===id)
