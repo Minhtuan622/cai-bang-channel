@@ -30,6 +30,8 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 `hoi-quan.html` và `chuyen-giang-ho.html` là trang dẫn lối. Từng tính năng nằm ở trang riêng: `xin-que`, `danh-thiep`, `thanh-tuu`, `dau-chan`, `cao-thi`, `luu-but`, `bang-huu`, `thoai-ban`, `ky-su`. Khi thêm tính năng, tạo trang mới, thêm vào `sync_menu.py`, thẻ lối vào ở trang dẫn, `lu-khach.js` và `sitemap.xml`. `redirects.js` chuyển các liên kết dạng `#` cũ sang trang mới.
 
+`tim-kiem.html` tìm trong video và ký sự của `content.json`, không phân biệt dấu. Nút kính lúp trên thanh đầu trang dẫn tới đó.
+
 ## Quản lý menu
 
 Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
