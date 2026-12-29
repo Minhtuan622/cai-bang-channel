@@ -131,6 +131,7 @@
     const item=queue.shift()
     const notice=active=document.createElement('aside')
     notice.id='writ'
+    if(item.key)notice.dataset.medal=item.key
     if(notice.showPopover)notice.setAttribute('popover','manual')
     notice.innerHTML=`<div class="stamp" aria-hidden="true"><img alt=""></div>
       <div><small></small><strong role="status" aria-live="polite"></strong><a></a></div>

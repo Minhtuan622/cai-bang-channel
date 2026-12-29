@@ -21,3 +21,16 @@
   .weather canvas {mask-image:linear-gradient(transparent,black 15%)}
   .weather label {bottom:10px;right:12px;min-height:40px}
 }
+.night .weather canvas{mask-image:linear-gradient(90deg,transparent 33%,#000 43%)}
+.night .hero :is(.weather label,.relic-book){background:#0e192adb;border-color:#accee67d;color:#e4efff}
+.night .hero .relic:not(.taken){filter:drop-shadow(0 0 4px #accfff)}
+.night .hero .relic:before{background:#e1eeff}
+.night .hero .relic:is(:focus,:hover){outline-color:#c8e2ff;box-shadow:0 0 0 4px #253d57;background:#415d7e66}
+@media(max-width:760px){
+ .night .weather canvas{mask-image:linear-gradient(transparent,#000 12%)}
+}
+@media(max-width:350px){
+ .night .weather label{font-size:13px;padding-inline:8px;gap:5px}
+}
+/* Leave the weather selector accessible after the first change. */
+body > #writ[data-medal="weather"]{inset-block:max(12px,env(safe-area-inset-top)) auto}
