@@ -59,7 +59,7 @@
 ;(()=>{
   const tasks=[
     ['weather','Hô phong hoán vũ','Đổi thời tiết trên tranh Tổng đàn','./#tong-dan'],
-    ['secret','Tri kỷ áo vá','Tìm đủ ba tín vật trong Bí cảnh','./#tong-dan'],
+    ['secret','Tri kỷ áo vá','Tìm đủ ba tín vật trong Bí cảnh','./?bi-canh#tong-dan'],
     ['photo','Kẻ săn ánh sáng','Mở một tấm trong Nhật ký ảnh','nhat-ky-anh.html#nhat-ky'],
     ['story','Khách nghe chuyện','Mở một bài Giang hồ ký sự','ky-su.html'],
     ['map','Vạn dặm đường','Ghé từng điểm trên Bản đồ hành tẩu','ban-do.html#hanh-trinh'],

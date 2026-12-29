@@ -32,6 +32,8 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 `tim-kiem.html` tìm trong video và ký sự của `content.json`, không phân biệt dấu. Nút kính lúp trên thanh đầu trang dẫn tới đó.
 
+`goc-vui.html` gom các phần bên lề: xin quẻ, danh thiếp, bí cảnh (mở bằng `?bi-canh`), tửu quán, dịch trạm, thành tựu, dấu chân, khách điếm, góp chuyện, bằng hữu. Menu và trang chính chỉ dẫn tới nội dung của kênh.
+
 ## Quản lý menu
 
 Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.

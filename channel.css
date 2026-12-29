@@ -451,7 +451,6 @@ html.night[data-palette=bronze]{--band-color:#473c31}
 .pastimes.solo{grid-template-columns:minmax(0,640px);justify-content:center}
 .waypoints.hub,.waypoints.three{grid-template-columns:repeat(3,1fr);padding-bottom:56px}
 .waypoints.hub a+a,.waypoints.three a+a{border-top:1px solid var(--rim)}
-@media(min-width:761px){#hoi-quan-links:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(190px,1fr))}}
 @media(max-width:760px){.waypoints.hub{grid-template-columns:1fr 1fr;gap:0 16px}.waypoints.three{grid-template-columns:1fr}.waypoints.hub span{font-size:24px}}
 #menu #hoi-quan-links a[href$="cai-dat.html"]{border-top:0}
 #menu a:is([href$="xin-que.html"],[href$="danh-thiep.html"],[href$="bang-huu.html"])::before{content:"";width:18px;height:18px;margin-right:12px;flex:none;display:inline-block;vertical-align:-4px;background:currentColor;mask:var(--mark) center/contain no-repeat}
@@ -466,3 +465,5 @@ html.night[data-palette=bronze]{--band-color:#473c31}
 header .social a.find{display:inline-flex}
 header .social a.find svg{fill:none}
 #results>.record img{max-width:320px}
+#menu a[href$="goc-vui.html"]::before{content:"";width:18px;height:18px;margin-right:12px;flex:none;display:inline-block;vertical-align:-4px;background:currentColor;mask:var(--mark) center/contain no-repeat}
+#menu a[href$="goc-vui.html"]{--mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 14q4 4 8 0M9 9v.5M15 9v.5'/%3E%3C/svg%3E")}

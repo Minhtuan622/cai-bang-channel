@@ -1,4 +1,5 @@
 (()=>{
+  if(!new URLSearchParams(location.search).has('bi-canh'))return
   const hero=document.querySelector('.hero')
   const picture=hero.querySelector('img')
   const key='bang-bi-canh-1'
