@@ -75,3 +75,9 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - `cb-footsteps` ghi các ngày và mục đã ghé trong localStorage, gộp các bài viết vào Chuyện giang hồ. Có thể xem tại Hội quán → Dấu chân lữ khách.
 - Cài đặt → Âm cảnh dùng Web Audio để tạo tiếng thiên nhiên. Mặc định tắt. Nếu trình duyệt chặn tự phát khi chuyển trang, bấm Phát âm cảnh. Khôi phục mặc định không xóa dấu chân.
 - `truc-lam.js` dựng rừng trúc sáng và tối cho 404.html. Các đường dẫn trang lỗi luôn bắt đầu bằng /cai-bang-channel/.
+
+### Tửu quán và Dịch trạm
+
+- Sửa truyện trong `stories`, lời nhắn ngẫu nhiên trong `sips` ở `tuu-quan.js`. Nút Nghe kể dùng giọng tiếng Việt có sẵn qua Web Speech API. Tiếng mưa chỉ áp dụng trong quán và không đổi âm cảnh đã lưu.
+- `dich-tram.js` lưu từng thư trong localStorage với tiền tố `cb-envelope-`. Hẹn giờ theo ngày tại Việt Nam (UTC+7). Niêm phong là hiệu ứng và giới hạn mở trong giao diện. Thư không được mã hóa, không gửi lên máy chủ, không đồng bộ hay sao lưu.
+- `menu.js` kiểm tra ngày hẹn khi tải trang, quay lại tab hoặc qua nửa đêm. Chuông Phi thư hiển thị số thư đã đến hạn chưa mở. Nếu tắt thông báo nổi, vẫn có thể mở chuông hoặc vào Dịch trạm → Hòm thư.

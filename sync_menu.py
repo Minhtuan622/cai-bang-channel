@@ -17,6 +17,8 @@ groups = {
         've-que.html': 'Về quê ăn Tết',
     },
     'hoi-quan.html': {
+        'tuu-quan.html': 'Tửu quán',
+        'dich-tram.html': 'Dịch trạm',
         'hoi-quan.html#dau-chan': 'Dấu chân lữ khách',
         'hoi-quan.html#thanh-tuu': 'Thành tựu hành tẩu',
         'hoi-quan.html#cao-thi': 'Bảng cáo thị',

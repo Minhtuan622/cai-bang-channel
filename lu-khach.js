@@ -1,6 +1,6 @@
 (()=>{
  const base=new URL('.',document.currentScript.src)
- const places={'':'Tổng đàn','chuyen-giang-ho.html':'Chuyện giang hồ','nhat-ky-anh.html':'Nhật ký ảnh','ban-do.html':'Bản đồ hành tẩu','hoi-quan.html':'Hội quán','ve-que.html':'Về quê ăn Tết','ve-cai-bang.html':'Về Cái Bang','so-tay.html':'Sổ tay thương hiệu','gop-chuyen.html':'Góp chuyện'}
+ const places={'':'Tổng đàn','tuu-quan.html':'Tửu quán','dich-tram.html':'Dịch trạm','chuyen-giang-ho.html':'Chuyện giang hồ','nhat-ky-anh.html':'Nhật ký ảnh','ban-do.html':'Bản đồ hành tẩu','hoi-quan.html':'Hội quán','ve-que.html':'Về quê ăn Tết','ve-cai-bang.html':'Về Cái Bang','so-tay.html':'Sổ tay thương hiệu','gop-chuyen.html':'Góp chuyện'}
  const path=location.pathname.slice(base.pathname.length).replace(/^index\.html$/,'')
  const place=path.startsWith('chuyen/') && !document.querySelector('.lost')?'chuyen-giang-ho.html':path
  const dayMs=86400000
@@ -72,7 +72,7 @@
  let audioLoaded=false
  function loadAudio(){
    if(audioLoaded)return
-   if(!document.querySelector('#land-sound')){
+   if(!document.querySelector('#land-sound, #rain')){
      try{
        const choice=localStorage.getItem('cb-sound')
        if(!choice||choice==='off')return

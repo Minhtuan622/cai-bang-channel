@@ -1,5 +1,7 @@
 // Non-musical nature sounds, synthesized on demand. No media downloads.
 (()=>{
+ const rain=document.querySelector('#rain')
+ let raining=false
  const field=document.querySelector('#land-sound')
  const volume=document.querySelector('#loudness')
  const button=document.createElement('button')
@@ -7,7 +9,7 @@
  button.hidden=true
  document.body.append(button)
  let context,gain,source,active,choice='off',level=35
- const names={brook:'Suối chảy',bamboo:'Lá trúc',summer:'Ve hè',cricket:'Dế đêm'}
+ const names={rain:'Mưa ngoài hiên',brook:'Suối chảy',bamboo:'Lá trúc',summer:'Ve hè',cricket:'Dế đêm'}
  function save(key,value){try{localStorage.setItem(key,value)}catch{}}
  function buffer(type){
    const rate=24000,duration=16
@@ -22,6 +24,7 @@
        mid+=.46*(noise-mid)
        swirl+=.0001*(noise-swirl)
        const gust=.55+.25*Math.sin(t*tau/8)+.16*Math.sin(t*tau*7/16+channel)
+       if(type==='rain')a[i]=(.16*noise+.2*mid+.12*low)*(.7+.3*gust)+(Math.random()<.0012?.3*noise:0)
        if(type==='brook')a[i]=.58*low+.19*mid+.035*noise
        if(type==='bamboo')a[i]=(.65*low+.12*(noise-mid))*(gust+swirl*11)
        if(type==='summer')a[i]=low*.18+(.08*noise+.10*Math.sin(t*tau*3940+mid*2))*gust*(.7+.3*Math.sin(t*tau*91))
@@ -64,14 +67,19 @@
    context=gain=active=null
  }
  function show(){
-   button.hidden=choice==='off'||document.hidden
+   if(rain){
+     rain.setAttribute('aria-pressed',String(raining))
+     rain.textContent=raining?'Tắt tiếng mưa':'Bật tiếng mưa'
+     document.querySelector('.window').classList.toggle('wet',raining)
+   }
+   button.hidden=raining||choice==='off'||document.hidden
    button.textContent=context?.state==='running'?'Ⅱ  Tắt âm cảnh':'▷  Phát âm cảnh'
    button.title=names[active]||'Âm cảnh giang hồ'
  }
  function play(){
    if(field)field.value=choice
-   if(document.hidden||choice==='off'){stop();show();return}
-   const type=choice==='auto'?(document.documentElement.classList.contains('night')?'cricket':'brook'):choice
+   if(document.hidden||(!raining&&choice==='off')){stop();show();return}
+   const type=raining?'rain':choice==='auto'?(document.documentElement.classList.contains('night')?'cricket':'brook'):choice
    try{
      if(!context){
        context=new AudioContext()
@@ -113,6 +121,7 @@
    save('cb-sound',choice)
    play()
  }
+ if(rain)rain.onclick=()=>{raining=!raining;play()}
  if(field){
    field.onchange=()=>choose(field.value)
    volume.oninput=volume.onchange=()=>{level=Number(volume.value);setVolume();save('cb-volume',level)}

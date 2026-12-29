@@ -96,6 +96,31 @@
       return stamp?[{key,title,stamp,href:boardURL}]:[]
     }).sort((a,b)=>b.stamp-a.stamp)
   }
+  const mailURL=new URL('dich-tram.html#hom-thu',root).href
+  let arrivals=[]
+  function checkMail(){
+    const now=Date.now()
+    const letters=[]
+    try{
+      for(const key of Object.keys(localStorage)){
+        if(!key.startsWith('cb-envelope-'))continue
+        const letter=JSON.parse(localStorage.getItem(key))
+        if(letter&&!letter.opened&&letter.due<=now)letters.push(letter.due)
+      }
+    }catch{}
+    const stamp=Math.max(0,...letters)
+    arrivals=letters.length?[{mail:true,stamp,id:'delivery',href:mailURL,title:letters.length+' lá thư đã đến ngày mở'}]:[]
+    update()
+    if(!arrivals.length){
+      const pending=queue.findIndex(item=>item.mail)
+      if(pending!==-1)queue.splice(pending,1)
+      if(active?.dataset.mail)dismiss()
+    }
+    if(arrivals.length&&!document.hidden&&stamp>Number(read('cb-delivery')||0)){
+      write('cb-delivery',String(stamp))
+      notify(arrivals[0])
+    }
+  }
   let news=[]
   try{
     const old=JSON.parse(read('cb-posts')||'[]')
@@ -111,7 +136,7 @@
   const unread=(n,seen)=>n.stamp>seen&&n.stamp>Number(read('cb-read-'+(n.key||'news-'+n.id))||0)
   function update(){
     const seen=Number(read('cb-seen')||1)
-    const count=[...medals(),...news].filter(n=>unread(n,seen)).length
+    const count=[...medals(),...news,...arrivals].filter(n=>unread(n,seen)).length
     badge.hidden=!count
     badge.textContent=count
     bell.setAttribute('aria-label',count?'Phi thư · '+count+' tin chưa đọc':'Phi thư')
@@ -143,17 +168,18 @@
     const item=queue.shift()
     const notice=active=document.createElement('aside')
     notice.id='writ'
+    if(item.mail)notice.dataset.mail='true'
     if(item.key)notice.dataset.medal=item.key
     if(notice.showPopover)notice.setAttribute('popover','manual')
     notice.innerHTML=`<div class="stamp" aria-hidden="true"><img alt=""></div>
       <div><small></small><strong role="status" aria-live="polite"></strong><a></a></div>
       <button aria-label="Đóng thông báo">×</button>`
     notice.querySelector('img').src=new URL('fast/logo.webp',root)
-    const label=item.key?'Cái Bang phong tặng':'Cáo thị mới'
+    const label=item.mail?'Dịch trạm báo tin':item.key?'Cái Bang phong tặng':'Cáo thị mới'
     notice.querySelector('small').textContent=label
     const link=notice.querySelector('a')
     link.href=item.href
-    link.textContent=item.key?'Xem danh hiệu →':'Đọc cáo thị →'
+    link.textContent=item.mail?'Đến hòm thư →':item.key?'Xem danh hiệu →':'Đọc cáo thị →'
     link.onclick=()=>{
       if(item.stamp)write('cb-read-'+(item.key||'news-'+item.id),String(item.stamp))
       update()
@@ -181,8 +207,9 @@
   }
   document.addEventListener('visibilitychange',resume)
   window.addEventListener('pagehide',()=>{queue.length=0;dismiss()})
-  window.addEventListener('pageshow',update)
+  checkMail()
   window.addEventListener('storage',event=>{
+    if(event.key?.startsWith('cb-envelope-'))checkMail()
     if(event.key==='cb-posts'){
       try{news=JSON.parse(event.newValue||'[]')}catch{news=[]}
     }
@@ -204,15 +231,15 @@
     bindNotifications(toggle)
     const body=inbox.querySelector('.letters-body')
     const seen=Number(read('cb-seen')||1)
-    const all=[...medals(),...news].sort((a,b)=>b.stamp-a.stamp)
+    const all=[...medals(),...news,...arrivals].sort((a,b)=>b.stamp-a.stamp)
     for(const item of all){
       const row=document.createElement(item.key?'button':'a')
       row.innerHTML='<small></small><strong></strong><span></span>'
-      row.querySelector('small').textContent=(unread(item,seen)?'Mới · ':'')+(item.key?'Danh hiệu · '+displayTime(item.stamp):'Cáo thị')
+      row.querySelector('small').textContent=(unread(item,seen)?'Mới · ':'')+(item.mail?'Dịch trạm':item.key?'Danh hiệu · '+displayTime(item.stamp):'Cáo thị')
       row.querySelector('strong').textContent=item.title
       row.querySelector('span').textContent=item.key?'Xem lại':'Đọc tin →'
       if(item.key)row.onclick=()=>{inbox.close();notify(item,true)}
-      else{row.href=newsURL;row.onclick=()=>inbox.close()}
+      else{row.href=item.mail?mailURL:newsURL;row.onclick=()=>inbox.close()}
       body.append(row)
     }
     if(!all.length)body.textContent='Túi thư còn trống. Thử tìm ba tín vật trên tranh Tổng đàn nhé.'
@@ -226,6 +253,17 @@
     write('cb-seen',String(Date.now()))
     update()
   }
+  document.addEventListener('mail-change',checkMail)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkMail()})
+  window.addEventListener('pageshow',e=>{if(e.persisted)checkMail()})
+  function midnight(){
+    setTimeout(()=>{
+      checkMail()
+      document.dispatchEvent(new Event('bang-midnight'))
+      midnight()
+    },86400000-(Date.now()+7*3600000)%86400000+50)
+  }
+  midnight()
   window.bangLetters={
     tasks,
     unlock(key){
