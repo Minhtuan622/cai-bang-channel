@@ -54,3 +54,9 @@ Mở [Tổng quản đường](https://minhtuan622.github.io/cai-bang-channel/qu
 Giao diện quản trị là trang tĩnh công khai. Người có quyền đọc chỉ có thể soạn nháp trên thiết bị của họ. Ảnh mới được thu nhỏ và nhúng trong content.json, nên giữ tệp gọn. Tệp này được tải trên các trang của kênh. 28 ảnh ban đầu và lời kể nằm trong journal.js, các mục thêm bằng trình biên tập nằm trong content.json.
 
 Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain). Ghim hiển thị cụm ảnh, được dịch nhẹ để dễ chọn. Ảnh không có đủ tọa độ không được tự gán địa điểm. Ngày trong album là ngày chụp.
+
+## Thư viện giao diện
+
+- `channel.css` dùng một phần biến CSS của Open Props 1.7.16 và các biểu tượng SVG từ Lucide Static 0.468.0. Các biểu tượng dùng màu chữ hiện tại cho cả hai giao diện.
+- Chỉ Tổng quản đường tải `vendor/fuse.basic.min.js` (Fuse.js 7.1.0). Tìm kiếm ưu tiên tiêu đề có chứa từ khóa, sau đó mới liệt kê kết quả gần đúng. Nếu thiếu thư viện, tìm theo chuỗi không dấu vẫn hoạt động.
+- Các giấy phép nằm trong `vendor/`. Không cần cài npm hay kết nối CDN để chạy trang.

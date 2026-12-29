@@ -52,33 +52,34 @@
 <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
 </div>
 </header>
-<main class="wrap leaf"><div class="scroll-art writing"><div><h1 class="page-title">Tổng quản đường</h1>
+<main class="wrap leaf"><div class="welcome"><div class="scroll-art writing"><div><span class="eyebrow">Cái Bang Channel</span><h1 class="page-title">Tổng quản đường</h1>
 <p>Soạn bài, duyệt lưu bút và đăng cáo thị cho Cái Bang.</p>
 </div><img data-day="fast/quan-nuoc.webp" data-night="fast/quan-nuoc-dem.webp" decoding="async" alt=""></div>
 <section class="gate" aria-label="Kết nối GitHub">
 <div id="connect">
 <h2>Đăng nhập GitHub</h2>
-<p>Dùng mã truy cập riêng cho kho <b>Minhtuan622/cai-bang-channel</b>. Mã chỉ dùng trong tab này và chỉ gửi đến API GitHub.</p>
+<p>Quản lý kho <b>Minhtuan622/cai-bang-channel</b></p>
 <details><summary>Lần đầu vào Tổng quản đường?</summary>
 <ol><li><a href="https://github.com/settings/personal-access-tokens/new?name=Cai+Bang+Channel&amp;target_name=Minhtuan622&amp;contents=write" target="_blank" rel="noopener noreferrer">Tạo fine-grained token trên GitHub ↗</a> và chọn hạn dùng ngắn.</li>
 <li>Ở Repository access, chọn <b>Only select repositories</b> rồi chọn <b>cai-bang-channel</b>.</li>
 <li>Trong Permissions, đặt <b>Contents → Read and write</b>. Giữ Metadata mặc định. Quyền này cho phép sửa cả kho, hãy bảo mật mã.</li>
 <li>Chọn Generate token và dán mã vào ô bên dưới. Không gửi mã qua tin nhắn.</li></ol></details>
 <form id="login" autocomplete="off" class="row">
-<input id="access" aria-label="Mã truy cập GitHub" type="password" autocomplete="off" required placeholder="github_pat_…" spellcheck="false">
+<label for="access">Mã truy cập GitHub</label><input id="access" aria-label="Mã truy cập GitHub" type="password" autocomplete="off" required placeholder="github_pat_…" spellcheck="false">
 <button class="watch" disabled>Kết nối</button>
 </form>
-<button id="offline" class="quiet">Soạn nháp trên máy →</button>
+<p class="safe-note">Mã chỉ dùng trong tab này và chỉ gửi đến GitHub.</p>
+<button id="offline" class="quiet">Soạn nháp trên máy</button>
 </div>
 <div id="session" class="row" hidden><strong id="account"></strong><button id="disconnect">Đăng xuất</button></div>
 <p id="auth-status" role="status"></p>
-</section>
+</section></div>
 <div id="studio" hidden>
-<div class="split"><div>
-<div class="row"><button class="watch" id="new">+ Thêm mục</button><button id="announce">+ Đăng cáo thị</button></div>
-<div class="row"><input type="search" id="search" placeholder="Tìm theo tiêu đề" aria-label="Tìm theo tiêu đề"><select id="filter" aria-label="Lọc nội dung"><option value="">Tất cả nội dung</option></select></div>
+<div class="split"><div class="library"><div class="desk-title"><h2 class="library-heading">Kho nội dung</h2><small id="total" role="status"></small></div>
+<div class="row"><button class="watch" id="new">Thêm mục</button><button id="announce">Đăng cáo thị</button></div>
+<div class="row tools"><label class="search-label"><input type="search" id="search" placeholder="Tìm theo tiêu đề" aria-label="Tìm theo tiêu đề"></label><select id="filter" aria-label="Lọc nội dung"><option value="">Tất cả nội dung</option></select></div>
 <div id="list"></div></div>
-<div><form id="edit" class="paper"></form><article id="review"></article></div></div>
+<div class="manuscript"><div class="desk-title"><h2 class="desk-heading" id="writing-title">Soạn thảo</h2><a href="#release" id="pending">Xuất bản ↓</a></div><form id="edit" class="paper"></form><article id="review"></article></div></div>
 <section class="leaf" id="release"><h2>Xuất bản</h2>
 <p role="status" id="result"></p>
 <ul id="changes"></ul>
@@ -86,7 +87,7 @@
 <p id="publish-status" role="status"></p>
 <details><summary>Sao lưu và đăng thủ công</summary>
 <div class="row"><button id="copy">Sao chép dữ liệu</button><a class="quiet" href="https://github.com/Minhtuan622/cai-bang-channel/edit/main/content.json" target="_blank" rel="noopener">Sửa trên GitHub ↗</a><button id="export">Tải content.json ↓</button></div></details>
-</section></div><script defer src="editor.js"></script>
+</section></div><script defer src="vendor/fuse.basic.min.js"></script><script defer src="editor.js"></script>
 </main>
 <footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>

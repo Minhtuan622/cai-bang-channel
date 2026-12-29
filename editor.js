@@ -34,6 +34,7 @@
   const summary=findId('changes')
   summary.replaceChildren()
   const list=changes()
+  findId('pending').textContent=list.length?'Xuất bản ('+list.length+') ↓':'Xuất bản ↓'
   for(const label of list)node('li',summary,label)
   publish.disabled=!token||!list.length||busy||dirty
   publish.textContent=list.length?'Xuất bản '+list.length+' thay đổi':'Xuất bản lên GitHub'
@@ -150,7 +151,7 @@
  findId('search').oninput=renderList
  findId('filter').onchange=renderList
  for(const [value,name] of Object.entries(types))node('option',findId('filter'),name).value=value
- findId('announce').onclick=()=>{if(canSwitch()){edit({},'news');form.scrollIntoView()}}
+ findId('announce').onclick=()=>{if(canSwitch()){edit({},'news');form.parentElement.scrollIntoView()}}
  function canSwitch(){return !dirty||confirm('Bỏ phần đang gõ chưa lưu?')}
  form.addEventListener('input',()=>{dirty=true;refresh()})
  try{
@@ -168,16 +169,32 @@
   catch{report('Bộ nhớ trình duyệt đầy. Tải tệp để giữ thay đổi trước khi đóng trang.')}
   renderList()
  }
+ const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d')
+ let selected
  function renderList(){
   list.replaceChildren()
-  const term=findId('search').value.trim().toLocaleLowerCase('vi')
+  const term=fold(findId('search').value.trim())
   const type=findId('filter').value
-  records.filter(x=>(!type||x.type===type)&&x.title.toLocaleLowerCase('vi').includes(term)).forEach(x=>{
-   node('button',list,types[x.type]+' · '+x.title).onclick=()=>{if(canSwitch())edit(x)}
-  })
+  const items=records.filter(x=>!type||x.type===type)
+  const exact=items.filter(x=>fold(x.title).includes(term))
+  const matches=term.length>2&&window.Fuse
+    ?new Fuse(items.map(x=>fold(x.title)),{threshold:.28,ignoreLocation:true}).search(term).map(r=>items[r.refIndex])
+    :[]
+  const results=[...new Set([...exact,...matches])]
+  findId('total').textContent=results.length+' / '+records.length+' mục'
+  for(const x of results){
+   const button=node('button',list)
+   button.setAttribute('aria-pressed',String(x.id===selected))
+   node('small',button,[types[x.type],x.date?.split('-').reverse().join('/')].filter(Boolean).join(' · '))
+   node('span',button,x.title)
+   button.onclick=()=>{if(canSwitch())edit(x)}
+  }
   if(!list.children.length)node('p',list,'Không có mục phù hợp.')
  }
  function edit(old={},type=old.type||'post'){
+  selected=old.id
+  findId('writing-title').textContent=selected?'Chỉnh sửa':'Soạn mới'
+  renderList()
   dirty=false;refresh()
   form.replaceChildren()
   const review=findId('review')
@@ -255,6 +272,7 @@
   }
   if(old.id){
    const remove=node('button',form,'Gỡ khỏi bản nháp')
+   remove.className='delete-item'
    remove.type='button'
    remove.onclick=()=>{if(confirm('Gỡ mục này khỏi bản nháp?')){records=records.filter(x=>x.id!==old.id);persist();edit()}}
   }
@@ -277,9 +295,9 @@
    node('a',review,'Kiểm tra và xuất bản ↓','quiet').href='#release'
    review.scrollIntoView()
   }
-  if(old.id)form.scrollIntoView({block:'start'})
+  if(old.id&&(innerWidth<=950||form.getBoundingClientRect().top<0))form.parentElement.scrollIntoView({block:'start'})
  }
- findId('new').onclick=()=>{if(canSwitch()){edit({},findId('filter').value||'post');form.scrollIntoView()}}
+ findId('new').onclick=()=>{if(canSwitch()){edit({},findId('filter').value||'post');form.parentElement.scrollIntoView()}}
  const json=()=>JSON.stringify(records,null,2)+'\n'
  findId('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(json());report('Đã sao chép. Mở GitHub để cập nhật content.json.')}
