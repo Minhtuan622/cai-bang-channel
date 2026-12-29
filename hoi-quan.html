@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
 <script src="menu.js" defer></script>
+<link rel="stylesheet" href="channel.css">
+<script src="theme.js"></script>
+<script src="channel.js" defer></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -24,10 +27,12 @@
 <a href="chuyen-giang-ho.html">Chuyện giang hồ</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
+<a href="ban-do.html">Bản đồ</a>
 <a href="so-tay.html">Sổ tay</a>
 <a href="hoi-quan.html" aria-current="page">Hội quán</a>
 </nav>
 <div class="social">
+<button id="theme" aria-label="Chế độ đêm" aria-pressed="false">☾</button>
 <a href="https://www.youtube.com/@caibangvlog" aria-label="YouTube Cái Bang Channel"><svg><use href="#youtube"/></svg></a>
 <a href="https://www.facebook.com/caibangchanel" aria-label="Facebook Cái Bang Channel"><svg><use href="#facebook"/></svg></a>
 <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
@@ -44,6 +49,11 @@
 <a href="https://www.youtube.com/@caibangvlog"><svg aria-hidden="true"><use href="#youtube"/></svg>Xem YouTube</a></div>
 </div></div>
 </section>
+<div class="wrap leaf"><section><h2>Bảng cáo thị</h2><div id="news"></div></section>
+<div class="split"><section><h2>Lưu bút giang hồ</h2><div id="notes"></div>
+<form id="guest" class="paper"><label>Bút danh<input name="by" maxlength="44" required></label><label>Để lại đôi lời<textarea name="words" maxlength="600" required></textarea></label>
+<button class="watch">Sao chép lưu bút</button><p role="status"></p><a class="quiet" href="https://m.me/caibangchanel" target="_blank" rel="noopener">Mở Messenger để dán và gửi ↗</a></form></section>
+<section><h2>Chuyện của bằng hữu</h2><div id="friends"></div><p>Anh em trong bang sẽ đọc và hỏi ý bạn trước khi đăng. Nếu muốn giữ chuyện riêng, cứ dặn một câu trong tin nhắn.</p><a class="quiet" href="gop-chuyen.html">Gửi một tấm bưu thiếp →</a></section></div></div>
 </main>
 <footer class="wrap"><a class="wordmark" href="#top">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="gop-chuyen.html">Góp chuyện</a><a href="#top">Về đầu trang ↑</a></footer>
 </body></html>

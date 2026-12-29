@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="site.css">
 <script src="redirects.js"></script>
 <script src="menu.js" defer></script>
+
+<link rel="stylesheet" href="channel.css">
+<script src="theme.js"></script>
+<script src="channel.js" defer></script>
 <script src="journal.js" defer></script>
 </head>
 <body id="top">
@@ -26,10 +30,12 @@
 <a href="chuyen-giang-ho.html">Chuyện giang hồ</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
+<a href="ban-do.html">Bản đồ</a>
 <a href="so-tay.html">Sổ tay</a>
 <a href="hoi-quan.html">Hội quán</a>
 </nav>
 <div class="social">
+<button id="theme" aria-label="Chế độ đêm" aria-pressed="false">☾</button>
 <a href="https://www.youtube.com/@caibangvlog" aria-label="YouTube Cái Bang Channel"><svg><use href="#youtube"/></svg></a>
 <a href="https://www.facebook.com/caibangchanel" aria-label="Facebook Cái Bang Channel"><svg><use href="#facebook"/></svg></a>
 <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
@@ -57,11 +63,12 @@
   <a href="nhat-ky-anh.html"><img src="photos/clouds.jpg" alt="Ánh hồng dưới mây chiều"><span>Nhật ký ảnh</span></a>
   <a href="hoi-quan.html"><img src="photos/window.jpg" alt="Nắng hắt qua ô cửa"><span>Hội quán</span></a>
 </section>
+<div class="wrap dispatch"><a href="chuyen-giang-ho.html#ky-su">Giang hồ ký sự →</a><a href="ban-do.html">Bản đồ hành tẩu →</a></div>
 </main>
 <footer class="wrap"><a class="wordmark" href="#top">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="gop-chuyen.html">Góp chuyện</a><a href="#top">Về đầu trang ↑</a></footer>
 <dialog aria-label="Nhật ký ảnh">
 <button class="close" autofocus aria-label="Đóng ảnh">×</button>
 <figure><img alt=""><figcaption aria-live="polite"><div class="eyebrow" id="chapter-name"></div><h3></h3><p></p></figcaption></figure>
-<div class="controls"><button id="prev">Ảnh trước</button><output></output><button id="redraw" hidden>Rút tấm khác</button><button id="next">Ảnh sau</button></div>
+<div class="extras"><span id="camera"></span><button id="full">Toàn màn hình</button></div><div class="controls"><button id="prev">Ảnh trước</button><output></output><button id="redraw" hidden>Rút tấm khác</button><button id="next">Ảnh sau</button></div>
 </dialog>
 </body></html>

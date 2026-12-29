@@ -26,6 +26,19 @@ Khi thêm trang, sao chép bố cục từ một trang tương tự và giữ ph
 
 ## Xuất bản
 
-[Trang công khai](https://minhtuan622.github.io/cai-bang-channel/) trên GitHub Pages dùng nhánh `main` và thư mục `/ (root)`. Tệp `.nojekyll` cho phép phục vụ các tệp tĩnh trực tiếp. Bản GitHub Pages và bản ChatGPT Sites được triển khai riêng.
+[Trang công khai](https://minhtuan622.github.io/cai-bang-channel/) trên GitHub Pages dùng nhánh `main` và thư mục `/ (root)`. Tệp `.nojekyll` cho phép phục vụ các tệp tĩnh trực tiếp. Chỉ cập nhật GitHub Pages.
 
 Giấy phép phông chữ nằm trong hai tệp OFL. Ảnh và hình minh họa thuộc nội dung của kênh.
+
+## Sổ biên tập
+
+Mở [Sổ biên tập](https://minhtuan622.github.io/cai-bang-channel/quan-tri.html) để soạn bài, chọn ảnh, nhập thông số máy, thêm liên kết YouTube, thêm địa điểm hoặc quản lý nội dung Hội quán. Không cần chỉnh HTML.
+
+1. Chọn mục đã có hoặc bấm Thêm mục. Lưu vào bản nháp sau mỗi lần sửa. Nháp lưu trong trình duyệt, nên tải tệp dự phòng nếu dùng nhiều ảnh.
+2. Kiểm tra danh sách. Tất cả các mục trong tệp sẽ công khai khi đăng. Chỉ thêm lời nhắn hay ảnh bạn đã được phép chia sẻ. Dùng tọa độ khu vực thay cho vị trí nhà riêng.
+3. Tải content.json rồi [tải lên thư mục gốc](https://github.com/Minhtuan622/cai-bang-channel/upload/main) hoặc sao chép dữ liệu vào trình sửa GitHub. Kiểm tra thay đổi trên nhánh main, tránh ghi đè nếu có người khác vừa cập nhật. Chọn Commit changes.
+4. Chờ GitHub Pages cập nhật, tải lại trang để kiểm tra. Có thể khôi phục phiên bản cũ từ lịch sử Git.
+
+Trang biên tập là công cụ tĩnh công khai. GitHub kiểm tra quyền ghi khi commit. Đừng nhập mật khẩu hay token vào website. Ảnh mới được thu nhỏ và nhúng trong content.json, nên giữ tệp gọn. Tệp này được tải trên các trang của kênh. 28 ảnh ban đầu và lời kể nằm trong journal.js, các mục thêm bằng trình biên tập nằm trong content.json.
+
+Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain). Ghim hiển thị cụm ảnh, được dịch nhẹ để dễ chọn. Ảnh không có đủ tọa độ không được tự gán địa điểm. Ngày trong album là ngày chụp.

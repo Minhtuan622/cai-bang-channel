@@ -14,6 +14,10 @@
 <link rel="preload" href="photos/window.jpg" as="image">
 <link rel="preload" href="photos/clouds.jpg" as="image">
 <script src="menu.js" defer></script>
+
+<link rel="stylesheet" href="channel.css">
+<script src="theme.js"></script>
+<script src="channel.js" defer></script>
 <script src="journal.js" defer></script>
 </head>
 <body id="top">
@@ -28,16 +32,19 @@
 <a href="chuyen-giang-ho.html" aria-current="page">Chuyện giang hồ</a>
 <a href="ve-cai-bang.html">Về Cái Bang</a>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
+<a href="ban-do.html">Bản đồ</a>
 <a href="so-tay.html">Sổ tay</a>
 <a href="hoi-quan.html">Hội quán</a>
 </nav>
 <div class="social">
+<button id="theme" aria-label="Chế độ đêm" aria-pressed="false">☾</button>
 <a href="https://www.youtube.com/@caibangvlog" aria-label="YouTube Cái Bang Channel"><svg><use href="#youtube"/></svg></a>
 <a href="https://www.facebook.com/caibangchanel" aria-label="Facebook Cái Bang Channel"><svg><use href="#facebook"/></svg></a>
 <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
 </div>
 </header>
 <main>
+<div class="wrap"><a class="quiet jump" href="#ky-su">Đọc Giang hồ ký sự ↓</a></div>
 <section class="wrap chapters" id="chuyen">
 <div class="bar"><h1 class="page-title">Chuyện giang hồ<svg class="trail" viewBox="0 0 128 42" fill="none" aria-hidden="true">
 <path fill="none" stroke="var(--wood-brown)" stroke-width="1.25" stroke-dasharray="4 4" d="M2 29Q21 36 43 31C75 23 65 8 55 14S67 42 94 19"/>
@@ -71,11 +78,12 @@
 </article>
 </div>
 </section>
+<section id="ky-su" class="wrap leaf"><p class="eyebrow">Chuyện dọc đường</p><h2>Giang hồ ký sự</h2><div class="row" id="genres"></div><div id="posts"></div></section>
 </main>
 <footer class="wrap"><a class="wordmark" href="#top">Cái Bang Channel</a><a href="so-tay.html">Sổ tay thương hiệu</a><a href="gop-chuyen.html">Góp chuyện</a><a href="#top">Về đầu trang ↑</a></footer>
 <dialog aria-label="Nhật ký ảnh">
 <button class="close" autofocus aria-label="Đóng ảnh">×</button>
 <figure><img alt=""><figcaption aria-live="polite"><div class="eyebrow" id="chapter-name"></div><h3></h3><p></p></figcaption></figure>
-<div class="controls"><button id="prev">Ảnh trước</button><output></output><button id="redraw" hidden>Rút tấm khác</button><button id="next">Ảnh sau</button></div>
+<div class="extras"><span id="camera"></span><button id="full">Toàn màn hình</button></div><div class="controls"><button id="prev">Ảnh trước</button><output></output><button id="redraw" hidden>Rút tấm khác</button><button id="next">Ảnh sau</button></div>
 </dialog>
 </body></html>

@@ -1,0 +1,155 @@
+const findId=id=>document.getElementById(id)
+const catalog=fetch('content.json',{cache:'no-cache'}).then(r=>{
+ if(!r.ok)throw Error()
+ return r.json()
+})
+function node(tag,parent,text,cls){
+ const n=document.createElement(tag)
+ if(text)n.textContent=text
+ if(cls)n.className=cls
+ parent.append(n)
+ return n
+}
+function photoURL(value){
+ return value.startsWith('data:image/jpeg;base64,')?value:'photos/'+value+'.jpg'
+}
+function videoLink(parent,url){
+ if(!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(url))return
+ node('a',parent,'Xem trên YouTube ↗','quiet').href=url
+}
+function showRecord(parent,item,detail=false){
+ const a=node('article',parent,'','record')
+ if(item.photo){
+  const pic=node('img',a)
+  pic.src=photoURL(item.photo)
+  pic.alt=item.title
+ }
+ const copy=node('div',a)
+ node('div',copy,[item.category,item.date,item.camera].filter(Boolean).join(' · '),'eyebrow')
+ const link='bai-viet.html?id='+encodeURIComponent(item.id)
+ const isPost=['post','friend'].includes(item.type)
+ if(detail)node('h1',copy,item.title,'page-title')
+ else if(isPost)node('a',node('h3',copy),item.title).href=link
+ else node('h3',copy,item.title)
+ node('p',copy,isPost&&!detail?item.text.split('\n')[0]:item.text)
+ if(isPost&&!detail)node('a',copy,'Đọc tiếp →','quiet').href=link
+ else videoLink(copy,item.video)
+ if(detail){
+  const share=node('button',copy,'Chia sẻ bài viết','quiet')
+  share.onclick=async()=>{
+   try{
+    if(navigator.share)await navigator.share({title:item.title,url:location.href})
+    else {await navigator.clipboard.writeText(location.href);share.textContent='Đã chép liên kết'}
+   }catch(e){if(e.name!=='AbortError')prompt('Liên kết bài viết',location.href)}
+  }
+ }
+}
+async function initChannel(){
+ const data=await catalog
+ const rows=type=>data.filter(x=>x.type===type)
+ if(findId('post')){
+  const id=new URLSearchParams(location.search).get('id')
+  const item=data.find(x=>['post','friend'].includes(x.type)&&x.id===id)
+  if(item){
+   document.title=item.title+' · Cái Bang Channel'
+   showRecord(findId('post'),item,true)
+  }else node('h1',findId('post'),'Chưa tìm thấy bài này','page-title')
+ }
+ if(findId('genres')){
+  const posts=rows('post')
+  for(const category of new Set(['Tất cả',...posts.map(x=>x.category)])){
+   const btn=node('button',findId('genres'),category)
+   btn.onclick=()=>{
+    for(const b of findId('genres').children)b.setAttribute('aria-pressed',String(b===btn))
+    findId('posts').replaceChildren()
+    posts.filter(x=>category==='Tất cả'||category===x.category).forEach(x=>showRecord(findId('posts'),x))
+   }
+  }
+  findId('genres').firstChild.click()
+ }
+ if(findId('atlas')){
+  for(const [i,item] of rows('place').entries()){
+   const pin=node('button',findId('atlas'),'','pin')
+   pin.style.left=(item.lon-101)*100/15+'%'
+   pin.style.top=(24-item.lat)*100/17+'%'
+   pin.title=item.title
+   pin.textContent=i+1
+   if(item.album)pin.style.setProperty('--offset', ['-44px','0px','44px'][['fog','road','moon'].indexOf(item.id)])
+   pin.setAttribute('aria-label',item.title)
+   const btn=node('button',findId('pins'),(i+1)+' · '+item.title)
+   pin.onclick=btn.onclick=event=>{
+    document.querySelectorAll('#pins button,.pin').forEach(b=>b.setAttribute('aria-pressed',String(b===pin||b===btn)))
+    findId('place').replaceChildren()
+    showRecord(findId('place'),item)
+    if(item.album){
+     const strip=node('div',findId('place'),'','strip')
+     const label=node('p',findId('place'))
+     for(const shot of item.album){
+      const button=node('button',strip)
+      const img=node('img',button)
+      img.src=photoURL(shot.photo)
+      img.alt='Ảnh ngày '+shot.date
+      button.onclick=()=>{
+       const pic=document.querySelector('#place .record img')
+       pic.src=img.src
+       pic.alt=img.alt
+       label.textContent='Ngày chụp · '+shot.date.split('-').reverse().join('/')
+      }
+     }
+     strip.children[item.album.findIndex(x=>x.photo===item.photo)]?.click()
+    }
+    if(event.isTrusted&&innerWidth<761)btn.scrollIntoView({block:'start'})
+   }
+  }
+  const first=findId('pins').firstChild
+  if(first)first.click()
+  else findId('pins').textContent='Chưa có dấu chân nào.'
+ }
+ if(findId('news')){
+  for(const [id,type,empty] of [['news','news','Chưa có tin mới.'],['notes','note','Chưa có lưu bút nào được đăng.'],['friends','friend','Chuyện đầu tiên đang chờ người kể.']]){
+   const target=findId(id)
+   rows(type).forEach(x=>showRecord(target,x))
+   if(!target.children.length)node('p',target,empty)
+  }
+ }
+ if(document.querySelector('dialog')){
+  for(const x of rows('photo').reverse())entries.unshift([x.photo,x.category,x.title,x.title,x.text,x.camera,x.date])
+  items=entries
+  if(grid){
+   document.querySelector('#nhat-ky small').textContent=entries.length+' tấm'
+   render()
+  }
+  if(findId('draw')){
+   const day=new Date().toLocaleDateString('sv-SE')
+   const gifts=[...entries,...data.filter(x=>['gift','post','news'].includes(x.type)).map(x=>[x.photo||'street','gift',x.title,x.title,x.text,'','',x])]
+   const key='bang-gift'
+   let pick
+   try{
+    const saved=localStorage.getItem(key)
+    pick=gifts.find(x=>day+':'+(x[7]?.id||x[2])===saved)
+   }catch{}
+   pick??=gifts[Math.floor(Math.random()*gifts.length)]
+   findId('draw').onclick=()=>{
+    try{localStorage.setItem(key,day+':'+(pick[7]?.id||pick[2]))}catch{}
+    chapter=null
+    viewing=[pick]
+    show(0)
+    findId('chapter-name').textContent='Quà hôm nay · '+day
+   }
+  }
+ }
+}
+if(findId('guest')){
+ const form=findId('guest')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const text='Lưu bút giang hồ — '+form.elements.by.value.trim()+'\n'+form.elements.words.value.trim()
+  try{
+   await navigator.clipboard.writeText(text)
+   form.querySelector('p').textContent='Đã chép. Mở Messenger, dán rồi gửi để Cái Bang đọc nhé.'
+  }catch{prompt('Sao chép rồi gửi qua Messenger',text)}
+ }
+}
+window.addEventListener('DOMContentLoaded',()=>initChannel().catch(()=>{
+ node('p',document.querySelector('main'),'Không tải được nội dung mới. Hãy tải lại trang.','wrap')
+}))

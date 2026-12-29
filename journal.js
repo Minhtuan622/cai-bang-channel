@@ -28,6 +28,121 @@ const entries = [
   ["roots", "nature", "Dưới vòm lá", "Ánh sáng lọt giữa những chùm rễ buông xuống trong đêm", "Mấy sợi rễ đung đưa trước quầng sáng trông như một tấm rèm thưa."],
   ["wall", "nature", "Chồi trên tường cao", "Chồi non trên thân cây đã tỉa, bên kia là một nhánh tre", "Trên đầu cành cụt ngủn cũng có mấy chiếc lá mới."]
 ]
+const details={
+ "kitten": [
+  "iPhone 16 · ƒ/1.6 · 1/5 s · ISO 250",
+  "2026-01-04"
+ ],
+ "street": [
+  "iPhone 16 · ƒ/1.6 · 1/1117 s · ISO 40",
+  "2026-02-16"
+ ],
+ "flower": [
+  "iPhone 16 · ƒ/1.6 · 1/4329 s · ISO 32",
+  "2026-02-17"
+ ],
+ "roof": [
+  "iPhone 16 · ƒ/1.6 · 1/57 s · ISO 160",
+  "2026-02-17"
+ ],
+ "water": [
+  "iPhone 16 · ƒ/1.6 · 1/1517 s · ISO 40",
+  "2026-02-20"
+ ],
+ "branch": [
+  "iPhone 16 · ƒ/1.6 · 1/18 s · ISO 400",
+  "2026-02-21"
+ ],
+ "roots": [
+  "iPhone 16 · ƒ/1.6 · 1/9 s · ISO 400",
+  "2026-03-01"
+ ],
+ "moon": [
+  "DSC-HX90V · ƒ/8 · 1/4 s · ISO 1600",
+  "2026-03-03"
+ ],
+ "leaf": [
+  "DSC-HX90V · ƒ/6.3 · 1/60 s · ISO 800",
+  "2026-03-07"
+ ],
+ "tower": [
+  "DSC-HX90V · ƒ/6.3 · 1/250 s · ISO 320",
+  "2026-03-07"
+ ],
+ "bluesky": [
+  "iPhone 16 · ƒ/1.6 · 1/388 s · ISO 32",
+  "2026-03-29"
+ ],
+ "yard": [
+  "iPhone 16 · ƒ/1.6 · 1/3279 s · ISO 50",
+  "2026-05-02"
+ ],
+ "glow": [
+  "DSC-HX90V · ƒ/5.6 · 1/200 s · ISO 100",
+  "2026-05-09"
+ ],
+ "sun": [
+  "DSC-HX90V · ƒ/6.4 · 1/320 s · ISO 80",
+  "2026-05-09"
+ ],
+ "wall": [
+  "iPhone 16 · ƒ/1.6 · 1/10101 s · ISO 50",
+  "2026-05-17"
+ ],
+ "clouds": [
+  "DSC-HX90V · ƒ/5.6 · 1/60 s · ISO 800",
+  "2026-05-24"
+ ],
+ "pink": [
+  "DSC-HX90V · ƒ/5 · 1/100 s · ISO 800",
+  "2026-05-24"
+ ],
+ "bamboo": [
+  "iPhone 16 · ƒ/1.6 · 12667/39584376 s · ISO 50",
+  "2026-06-15"
+ ],
+ "lamp": [
+  "iPhone 16 · ƒ/1.6 · 1/14493 s · ISO 50",
+  "2026-06-15"
+ ],
+ "dusk": [
+  "iPhone 16 · ƒ/1.6 · 1/10 s · ISO 1600",
+  "2026-06-29"
+ ],
+ "road": [
+  "iPhone 16 · ƒ/1.6 · 1/231 s · ISO 32",
+  "2026-08-22"
+ ],
+ "rainbow": [
+  "iPhone 16 · ƒ/1.6 · 1/2012 s · ISO 32",
+  "2026-08-22"
+ ],
+ "ride": [
+  "iPhone 16 · ƒ/1.6 · 1/641 s · ISO 32",
+  "2026-08-22"
+ ],
+ "window": [
+  "iPhone 16 · ƒ/1.6 · 1/60 s · ISO 50",
+  "2026-08-27"
+ ],
+ "building": [
+  "iPhone 16 · ƒ/1.6 · 1/4065 s · ISO 40",
+  "2026-09-13"
+ ],
+ "fog": [
+  "iPhone 16 · ƒ/1.6 · 1/182 s · ISO 40",
+  "2026-10-19"
+ ],
+ "streetlight": [
+  "iPhone 16 · ƒ/1.6 · 1/5 s · ISO 320",
+  "2026-10-25"
+ ],
+ "stream": [
+  "",
+  ""
+ ]
+}
+for(const photo of entries)photo.push(...details[photo[0]])
 const $ = s => document.querySelector(s)
 const grid = $('.grid'), more = $('#more'), dialog = $('dialog')
 const tabs = document.querySelectorAll('[data-filter]')
@@ -94,9 +209,9 @@ document.querySelectorAll('[data-album]').forEach(button=>{
   }
 })
 function setImage(img,entry) {
-  img.src='photos/'+entry[0]+'.jpg'
+  img.src=photoURL(entry[0])
   img.alt=entry[3]
-  img.dataset.photo=entry[0]
+  img.dataset.photo=entry[0].startsWith('data:')?'uploaded':entry[0]
 }
 function show(i){
   const one=viewing.length===1
@@ -105,6 +220,10 @@ function show(i){
   index=(i+viewing.length)%viewing.length
   const entry=viewing[index]
   setImage($('dialog figure img'), entry)
+  const info=$('#camera')
+  info.textContent=[entry[5],entry[6]].filter(Boolean).join(' · ')
+  if(entry[7])videoLink(info,entry[7].video)
+  if(entry[7]?.type==='post')node('a',info,'Đọc ký sự →','quiet').href='bai-viet.html?id='+encodeURIComponent(entry[7].id)
   $('dialog h3').textContent=entry[2]
   $('#chapter-name').textContent=one?'Rút từ tay nải':chapter?.name||''
   $('dialog figcaption p').textContent=chapter?chapter.pages[index][1]:entry[4]
@@ -164,3 +283,23 @@ $('dialog figure img').ontouchend=e=>{
   start=null
 }
 if (grid) render()
+
+const viewer=$('dialog')
+const full=$('#full')
+function labelFull(){
+ full.textContent=document.fullscreenElement||viewer.classList.contains('wide')?'Thu nhỏ':'Toàn màn hình'
+}
+full.onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen()
+ else if(viewer.classList.contains('wide'))viewer.classList.remove('wide')
+ else{
+  try{await viewer.requestFullscreen()}catch{viewer.classList.add('wide')}
+ }
+ labelFull()
+}
+document.addEventListener('fullscreenchange',labelFull)
+viewer.onclose=()=>{
+ if(document.fullscreenElement===viewer)document.exitFullscreen()
+ viewer.classList.remove('wide')
+ labelFull()
+}

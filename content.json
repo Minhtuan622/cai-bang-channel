@@ -1,0 +1,132 @@
+[
+  {
+    "type": "post",
+    "id": "qua-man-suong",
+    "title": "Đằng sau chiếc xe cuối cùng",
+    "category": "Du ký",
+    "photo": "fog",
+    "text": "Thử tìm xem trong ảnh có mấy chiếc xe máy. Chiếc gần nhất thì dễ rồi. Xa hơn một chút, có hai cái đèn đỏ. Xa hơn nữa… chịu.\n\nNgày nắng, đứng chỗ này nhìn được một quãng dài. Sáng nay đường chỉ còn dài bằng mấy hàng cây. Ai đi hết quãng ấy thì khuất, nhường chỗ cho người phía sau.\n\nPhóng to tấm ảnh lên, lại thấy một cái bóng mờ mờ. Có tính chiếc đó không nhỉ?",
+    "date": "2026-10-19"
+  },
+  {
+    "type": "post",
+    "id": "hai-cua-so",
+    "title": "Nhà có thêm một ô cửa",
+    "category": "Chuyện thường nhật",
+    "photo": "window",
+    "text": "Mở cửa cho nắng vào, nắng vẽ luôn một cái cửa khác lên tường. Đủ cả khung lẫn chấn song.\n\nCái hay ở chỗ, đứng trước ô cửa thật thì cứ mải nhìn ra ngoài. Quay lưng lại mới thấy trong nhà cũng có cái để chụp.\n\nÔ cửa thứ hai này chỉ có một bất tiện. Muốn mở nó ngày mai, còn phải xem trời có chịu nắng cho không.",
+    "date": "2026-08-27"
+  },
+  {
+    "type": "post",
+    "id": "dem-nguyet-thuc",
+    "title": "Một vệt sáng, cả vầng trăng",
+    "category": "Trà dư tửu hậu",
+    "photo": "moon",
+    "text": "Đêm 3 tháng 3 năm 2026, nguyệt thực toàn phần.\n\nLướt qua tấm này dễ tưởng trăng lưỡi liềm. Thử lấy tay che vệt sáng bên phải, đợi mắt quen với màu tối một lát. Thấy cái vành tròn mờ mờ rồi chứ?\n\nThích nhất là lúc đem ảnh ra khoe mà phải ngồi sát lại, chỉ cho nhau xem đúng cái phần tối nhất trong hình.",
+    "date": "2026-03-03"
+  },
+  {
+    "type": "news",
+    "id": "tin",
+    "title": "Mời chư vị góp chuyện",
+    "text": "Chọn một tấm ảnh trong máy, kể vài dòng rồi ghé Hội quán gửi cho anh em. Có chuyện vui ngay đầu ngõ cũng được.",
+    "video": "https://www.youtube.com/@caibangvlog/videos"
+  },
+  {
+    "type": "gift",
+    "id": "thu",
+    "title": "Lời nhắn trong tay nải",
+    "photo": "bamboo",
+    "text": "Bữa nay đi ngang bụi tre, thử dừng lại nghe một chút. Gió thổi qua lá tre nghe khác hẳn gió ngoài đường."
+  },
+  {
+    "type": "place",
+    "title": "Quanh Bình Long",
+    "id": "fog",
+    "photo": "fog",
+    "text": "Từ bụi tre bên mái tôn đến hàng cây chìm trong sương.",
+    "lat": 11.7,
+    "lon": 106.6,
+    "album": [
+      {
+        "photo": "bluesky",
+        "date": "2026-03-29"
+      },
+      {
+        "photo": "wall",
+        "date": "2026-05-17"
+      },
+      {
+        "photo": "bamboo",
+        "date": "2026-06-15"
+      },
+      {
+        "photo": "lamp",
+        "date": "2026-06-15"
+      },
+      {
+        "photo": "dusk",
+        "date": "2026-06-29"
+      },
+      {
+        "photo": "fog",
+        "date": "2026-10-19"
+      },
+      {
+        "photo": "streetlight",
+        "date": "2026-10-25"
+      }
+    ]
+  },
+  {
+    "type": "place",
+    "title": "Dọc đường về",
+    "id": "road",
+    "photo": "road",
+    "text": "Cũng con đường ấy, thử xoay máy ngang xem sao.",
+    "lat": 11.4,
+    "lon": 106.6,
+    "album": [
+      {
+        "photo": "road",
+        "date": "2026-08-22"
+      },
+      {
+        "photo": "ride",
+        "date": "2026-08-22"
+      }
+    ]
+  },
+  {
+    "type": "place",
+    "title": "Phía nam",
+    "id": "moon",
+    "photo": "moon",
+    "text": "Cầu vồng, mặt trời sau mây và đêm nguyệt thực toàn phần.",
+    "lat": 11.1,
+    "lon": 106.7,
+    "album": [
+      {
+        "photo": "moon",
+        "date": "2026-03-03"
+      },
+      {
+        "photo": "tower",
+        "date": "2026-03-07"
+      },
+      {
+        "photo": "sun",
+        "date": "2026-05-09"
+      },
+      {
+        "photo": "rainbow",
+        "date": "2026-08-22"
+      },
+      {
+        "photo": "window",
+        "date": "2026-08-27"
+      }
+    ]
+  }
+]
