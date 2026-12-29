@@ -64,3 +64,5 @@ body > #writ[data-medal="weather"]{inset-block:max(12px,env(safe-area-inset-top)
  .hero .relic-book,.scene-tools{bottom:9px}
  .scene-tools label{padding-inline:10px;font-size:13px}
 }
+.weather canvas.moon-shade{position:absolute;mask-image:none;filter:blur(.4px)}
+.weather canvas.moon-shade[hidden]{display:none}

@@ -68,3 +68,10 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Trang trí Tết từ 5 ngày trước mùng 1 đến hết mùng 7, Trung thu từ 13 đến 15 tháng 8 âm lịch, Tết Dương lịch từ 31/12 đến hết 1/1. Giáng sinh hiện ngày 24 và 25/12. Khi trùng dịp, ưu tiên mùng 1 Tết và Giỗ Tổ, sau đó là ngày lễ dương lịch, ngày âm lịch và các ngày trang trí lân cận.
 - Vào Hội quán → [Cài đặt](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
 - Khi tạo trang mới, thêm `le-hoi.js` với thuộc tính defer sau `menu.js` (sau `weather.js` ở Tổng đàn). Trang trong `chuyen/` nhận script từ `tao_trang.py`.
+
+### Giờ Việt Nam, dấu chân và âm cảnh
+
+- `lu-khach.js` tính giờ theo UTC+7, giờ Tý từ 23 giờ đến trước 1 giờ. Bảng tháng âm Việt Nam từ 11/01/2024 đến hết năm 2100 dùng dữ liệu @dqcai/vn-lunar 1.0.1. Tranh ở Tổng đàn và Cài đặt mô phỏng tuần trăng theo ngày âm, quy ước mùng 1 trăng mới và ngày 15 trăng tròn.
+- `cb-footsteps` ghi các ngày và mục đã ghé trong localStorage, gộp các bài viết vào Chuyện giang hồ. Có thể xem tại Hội quán → Dấu chân lữ khách.
+- Cài đặt → Âm cảnh dùng Web Audio để tạo tiếng thiên nhiên. Mặc định tắt. Nếu trình duyệt chặn tự phát khi chuyển trang, bấm Phát âm cảnh. Khôi phục mặc định không xóa dấu chân.
+- `truc-lam.js` dựng rừng trúc sáng và tối cho 404.html. Các đường dẫn trang lỗi luôn bắt đầu bằng /cai-bang-channel/.

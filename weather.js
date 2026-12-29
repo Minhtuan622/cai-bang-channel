@@ -50,6 +50,7 @@
       select.value=chosen[dark?'night':'day']
       epoch=t
     }
+    shadeMoon()
     const next=select.value==='auto'?auto:select.value
     if(next!==mode)epoch=t
     mode=next
@@ -70,6 +71,44 @@
     ctx.restore()
   }
   // Coordinates are fractions of the original 3:1 ink painting, before object-fit cropping.
+  // Shade the embedded full moon on a separate layer, even with weather off.
+  const shade=document.createElement('canvas')
+  shade.className='moon-shade'
+  shade.width=shade.height=240
+  shade.setAttribute('aria-hidden','true')
+  stage.prepend(shade)
+  function shadeMoon(){
+    if(!w)return
+    const phase=window.bangMoon?.phase??.5
+    shade.hidden=!night||phase===.5
+    if(shade.hidden)return
+    const size=artHeight*94/480
+    shade.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(offset+artWidth*848/1440-size/2)+'px;top:'+(h-artHeight+artHeight*80/480-size/2)+'px'
+    const c=shade.getContext('2d')
+    c.clearRect(0,0,240,240)
+    c.save()
+    c.translate(120,120)
+    if(phase>.5)c.scale(-1,1)
+    const k=Math.cos(phase*Math.PI*2)
+    // Feather into the sky so the hidden limb doesn't leave a bright ring.
+    const sky=c.createRadialGradient(0,0,69,0,0,120)
+    sky.addColorStop(0,'#142436')
+    sky.addColorStop(1,'#14243600')
+    c.fillStyle=sky
+    c.fillRect(-120,-120,240,240)
+    c.globalCompositeOperation='destination-out'
+    c.beginPath()
+    c.arc(0,0,67,Math.PI/2,-Math.PI/2,true)
+    for(let i=0;i<=100;i++){
+      const a=i*Math.PI/100
+      c.lineTo(67*k*Math.sin(a),-67*Math.cos(a))
+    }
+    c.closePath()
+    c.fillStyle='#000'
+    c.fill()
+    c.restore()
+  }
+  document.addEventListener('bang-moon',shadeMoon)
   function moonlit(){
     const X=x=>offset+x*artWidth
     const Y=y=>h-(1-y)*artHeight
@@ -78,7 +117,7 @@
     const tau=t-epoch
     if(clear){
       const radius=artHeight*(.245+.017*Math.sin(t*.48))
-      glow(mx,my,radius,radius,'#b9dbff45')
+      if((window.bangMoon?.phase??.5)>.08&&(window.bangMoon?.phase??.5)<.92)glow(mx,my,radius,radius,'#b9dbff45')
       // Keep stars off the hat, bamboo and mountain silhouettes.
       for(let i=0;i<78;i++){
         const {x,y,z,phase}=particles[i]
@@ -285,6 +324,7 @@
     artWidth=Math.max(w,h*3)
     artHeight=artWidth/3
     offset=(w-artWidth)*parseFloat(getComputedStyle(painting).objectPosition)/100
+    shadeMoon()
     const ratio=Math.min(devicePixelRatio,1.5,1400/w)
     canvas.width=Math.round(w*ratio)
     canvas.height=Math.round(h*ratio)

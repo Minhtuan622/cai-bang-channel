@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="site.css">
 <script src="redirects.js" defer></script>
 <script src="menu.js" defer></script>
+<script src="lu-khach.js" defer></script>
 
 
 <link rel="stylesheet" href="channel.css">
@@ -40,6 +41,7 @@
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
 <a href="ban-do.html">Bản đồ hành tẩu</a>
 <div class="nav-group"><a href="hoi-quan.html" class="parent-active">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
+<a href="hoi-quan.html#dau-chan">Dấu chân lữ khách</a>
 <a href="hoi-quan.html#thanh-tuu">Thành tựu hành tẩu</a>
 <a href="hoi-quan.html#cao-thi">Bảng cáo thị</a>
 <a href="hoi-quan.html#luu-but">Khách điếm · Lưu bút</a>
@@ -86,6 +88,17 @@
    <legend>Trang trí lễ hội</legend>
    <select aria-label="Trang trí lễ hội" id="festival-setting"></select>
    <p>Chọn một dịp để xem thử trong tab này. Chọn “Theo lịch Việt Nam” để trang tự thay áo đúng ngày.</p>
+  </fieldset>
+  <fieldset id="am-canh">
+   <legend>Âm cảnh giang hồ</legend>
+   <label for="land-sound">Âm thanh nền</label>
+   <select id="land-sound">
+    <option value="off">Tắt âm thanh</option><option value="auto">Theo ngày đêm</option>
+    <option value="brook">Suối chảy</option><option value="bamboo">Lá trúc xào xạc</option>
+    <option value="summer">Ve hè</option><option value="cricket">Dế đêm</option>
+   </select>
+   <label class="volume">Âm lượng <input id="loudness" type="range" min="0" max="100"><output for="loudness"></output></label>
+   <p>Chế độ theo ngày đêm phát tiếng suối khi trời sáng và tiếng dế khi trời tối. Âm thanh tạm dừng khi bạn rời tab.</p>
   </fieldset>
   <div class="notice-option">
    <label><input type="checkbox" role="switch" id="notify-setting">Thông báo Phi thư</label>
