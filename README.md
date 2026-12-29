@@ -9,7 +9,9 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 ## Chỉnh sửa
 
 - `index.html` là Tổng đàn, có nút Mở tay nải và lối vào các trang chính.
-- `chuyen-giang-ho.html` chứa ba hồi chuyện ảnh.
+- `chuyen-giang-ho.html` chứa ba hồi chuyện ảnh, Thoại bản (video YouTube) và Giang hồ ký sự.
+- Video khai báo trong `content.json` với `type` là `video`. Video có ngày mới nhất tự hiện ở Tổng đàn. Ảnh bìa đặt tại `fast/video/<mã video>.webp`; nếu chưa có, trang lấy ảnh từ YouTube.
+- `fast/chia-se.jpg` là ảnh xem trước khi chia sẻ liên kết lên Facebook hay Messenger.
 - `ve-cai-bang.html` giới thiệu kênh và chuyện sau ống kính.
 - `nhat-ky-anh.html` hiển thị bộ lọc và thư viện ảnh.
 - `hoi-quan.html` chứa các liên kết cộng đồng và lối vào trang góp chuyện.

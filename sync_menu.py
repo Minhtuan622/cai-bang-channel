@@ -12,6 +12,7 @@ links = {
 groups = {
     'chuyen-giang-ho.html': {
         'chuyen-giang-ho.html#chuyen': 'Ba hồi chuyện ảnh',
+        'chuyen-giang-ho.html#thoai-ban': 'Thoại bản · Video',
         'chuyen-giang-ho.html#ky-su': 'Giang hồ ký sự',
     },
     'hoi-quan.html': {

@@ -163,3 +163,34 @@ header.wrap{z-index:10}
 #schedule>p{margin-top:10px}
 #trail-count{margin:10px 0}
 .subnav{max-height:65dvh;overflow-y:auto}
+
+/* Thoại bản */
+#thoai-ban{scroll-margin-top:18px}
+.jumps{margin-top:16px}
+.tale{display:grid;grid-template-columns:46% 1fr;gap:5%;align-items:center;padding-block:clamp(32px,4vw,64px);border-top:1px solid var(--line)}
+.scene{display:block;position:relative}
+.scene img:first-child{display:block;width:100%;aspect-ratio:1.55;object-fit:cover}
+.cover{display:block;aspect-ratio:16/9;object-fit:cover;border:7px solid #fffdf8;border-bottom-width:16px;background:#fffdf8;box-shadow:0 3px 12px #1f1b1833;filter:sepia(.3) saturate(.72);transition:filter .26s ease}
+:is(.scene,.frame):is(:hover,:focus-visible) .cover,.tale-row:focus-within .cover{filter:none}
+.scene .cover{position:absolute;right:5%;bottom:7%;width:52%;transform:rotate(-2deg)}
+.frame{position:relative;align-self:center}
+.frame .cover{width:100%}
+.tale-row:nth-child(odd) .frame{transform:rotate(-1.2deg)}
+.tale-row:nth-child(even) .frame{transform:rotate(1.2deg)}
+.night .cover{border-color:#e9dfcf;background:#e9dfcf}
+.tale h2{font-size:clamp(30px,3vw,46px);text-wrap:balance}
+.tale h2+p{margin-top:16px;max-width:52ch}
+.tale .watch{background:var(--warm-black);color:var(--paper-white)}
+.night .tale .watch{background:var(--sunset-amber);color:var(--warm-black)}
+.tale .watch:hover{background:var(--sunset-amber);color:var(--warm-black)}
+.note{max-width:62ch;margin-top:12px}
+.tale-row{display:grid;grid-template-columns:clamp(180px,20vw,270px) 1fr auto;gap:8px 36px;align-items:center;padding:28px 0;border-top:1px solid var(--line)}
+.tale-row .eyebrow{margin:0 0 6px}
+.tale-row h3{font-size:clamp(24px,2.1vw,32px);line-height:1.2}
+.tale-row div p{max-width:62ch}
+.tale-row .quiet{min-height:44px}
+@media(max-width:760px){
+ .tale{grid-template-columns:minmax(0,1fr);gap:24px}
+ .tale-row{grid-template-columns:minmax(0,1fr);gap:16px;padding:26px 0}
+ .frame{max-width:340px}
+}
