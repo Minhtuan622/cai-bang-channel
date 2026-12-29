@@ -31,7 +31,7 @@ function showRecord(parent,item,detail=false){
   pic.alt=item.title
  }
  const copy=node('div',a)
- node('div',copy,[item.category,item.date,item.camera].filter(Boolean).join(' · '),'eyebrow')
+ node('div',copy,[item.category,item.date&&item.date.split('-').reverse().join('/'),item.camera].filter(Boolean).join(' · '),'eyebrow')
  const link='bai-viet.html?id='+encodeURIComponent(item.id)
  const isPost=['post','friend'].includes(item.type)
  if(detail)node('h1',copy,item.title,'page-title')
