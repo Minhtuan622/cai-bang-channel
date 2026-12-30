@@ -12,6 +12,7 @@
   sky.setAttribute('aria-hidden','true')
   sky.innerHTML='<i class="may"></i><i class="may"></i><i class="nuoc"></i><i class="den"></i>'
   hero.querySelector('img').after(sky)
+  if(window.IntersectionObserver)new IntersectionObserver(([e])=>sky.classList.toggle('nghi',!e.isIntersecting)).observe(sky)
   // Sáng sớm, trưa, hoàng hôn, đêm theo đồng hồ của khách.
   const paint=()=>{const h=new Date().getHours();hero.dataset.period=h<5||h>=19?'dem':h<10?'som':h<16?'trua':'chieu'}
   paint()

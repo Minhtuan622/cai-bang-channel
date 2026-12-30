@@ -113,3 +113,10 @@ html{scrollbar-color:var(--wood-brown) transparent}
 /* Chữ trong ô chọn không dính sát viền; lối quay lại thẳng hàng với bài viết. */
 :root select:not([multiple]){padding-left:12px}
 .leaf>.prose+a.quiet{display:block;width:min(100%,740px);margin-inline:auto}
+
+/* Chuyển trang thật êm; ai tắt chuyển động thì thôi. */
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+}
+html.still::view-transition-group(*),html.still::view-transition-old(*),html.still::view-transition-new(*){animation:none}
