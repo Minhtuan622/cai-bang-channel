@@ -35,6 +35,22 @@ def resolve():
     return match[1]
 
 
+def classify(title):
+    text = title.casefold()
+    details = {'category':'YouTube'}
+    if re.search(r'rubik|speedcub|master cube|vietnam championship',text):
+        details.update(category='Du lịch',rubik='1')
+    elif re.search(r'du lịch|về quê|đi dạo|đi phượt|du ký',text):
+        details.update(category='Du lịch')
+    elif re.search(r'nấu|cà phê|ăn gì|mì gói|phòng trọ|góc làm việc|bữa |dọn phòng',text):
+        details.update(category='Đời thường')
+    elif re.search(r'tâm sự|tản mạn',text):
+        details.update(category='Tâm sự')
+    if match := re.search(r'(master cube(?: hcmc)?|vietnam championship) (20[0-9]{2})', text):
+        details['series'] = ('Master Cube ' if match[1].startswith('master') else 'Vietnam Championship ')+match[2]
+    return details
+
+
 def parse(xml, channel):
     feed = ET.fromstring(xml)
     owner = feed.findtext('yt:channelId', namespaces=NS)
@@ -52,11 +68,11 @@ def parse(xml, channel):
             continue
         intro = next((s.strip() for s in value('m:group/m:description').splitlines()
                       if s.strip() and not s.strip().startswith(('#','@')) and 'http' not in s), '')
-        item = dict(type='video', id=vid, title=title, category='Video mới', date=str(published.date()),
+        intro = re.split(r'(?:hãy |nhớ )?đăng ký kênh|liên hệ với|theo dõi kênh', intro, flags=re.I)[0].strip()
+        item = dict(type='video', id=vid, title=title, date=str(published.date()),
                     text=(intro[:217]+'…' if len(intro)>220 else intro) or 'Xem trọn video trên kênh Cái Bang.',
                     video=f'{YT}/watch?v={vid}', published=published.isoformat())
-        if re.search('rubik|speedcub|master cube',title,re.I):
-            item['rubik']='1'
+        item.update(classify(title))
         yield item
 
 
@@ -70,6 +86,23 @@ def merge(records, seen, entries):
             new.append(item)
         seen.add(vid)
     return sorted(new, key=lambda r:r['published'], reverse=True) + records
+
+
+def covers(items):
+    for item in items:
+        if item['type']!='video':
+            continue
+        match = ID.search(item.get('video',''))
+        if not match:
+            continue
+        file = ROOT/'fast'/'video'/(match[1]+'.jpg')
+        if not file.exists():
+            try:
+                image = fetch('https://i.ytimg.com/vi/'+match[1]+'/hqdefault.jpg')
+                if image.startswith(b'\xff\xd8') and image.endswith(b'\xff\xd9') and len(image)>2500:
+                    file.write_bytes(image)
+            except OSError:
+                print('Chưa lấy được ảnh bìa',match[1])
 
 
 def run():
@@ -86,6 +119,7 @@ def run():
         raise ValueError('Chưa khớp video với danh mục hiện tại')
     merged = merge(data, seen, entries)
     print(f'{channel} · Thêm {len(merged)-len(data)} video')
+    covers(merged)
     if merged != data:
         source.write_text(json.dumps(merged, ensure_ascii=False, indent=2)+'\n')
     state.write_text(json.dumps(dict(channel=channel,seen=sorted(seen)),indent=2)+'\n')
