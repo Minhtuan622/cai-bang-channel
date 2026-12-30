@@ -21,7 +21,8 @@
  const data=await catalog
  const videos=data.filter(x=>x.type==='video')
  const stories=data.filter(x=>x.type==='post')
- const all=[...videos,...stories].sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
+ const events=data.filter(x=>x.type==='event')
+ const all=[...videos,...stories,...events].sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
  const numbers=findId('numbers')
  if(team){
    const people=data.filter(x=>x.type==='member')
@@ -32,6 +33,11 @@
        const pic=node('img',card)
        pic.src=photoURL(x.photo)
        pic.alt=x.title
+     }else if(/^member-(26|27|28|29|30)$/.test(x.id)){
+       const portrait=node('div',card,'','portrait')
+       portrait.style.backgroundPosition=((Number(x.id.slice(7))-26)*25)+'% center'
+       portrait.setAttribute('role','img')
+       portrait.setAttribute('aria-label','Minh họa '+x.role)
      }else{
        const stamp=node('div',card,x.title.split(/\s+/).at(-1).slice(0,5),'chop')
        stamp.setAttribute('aria-hidden','true')
@@ -53,16 +59,23 @@
      node('h2',heading,year)
      const entries=all.filter(x=>x.date?.startsWith(year))
      const notes=node('div',group)
-     const first=entries.find(x=>x.milestone)||entries[0]
-     const feature=node('a',notes,'','feature')
-     feature.href=linkTo(first)
+     const first=entries.find(x=>x.type==='event')||entries.find(x=>x.milestone)||entries[0]
+     const feature=node(first.type==='event'?'div':'a',notes,'','feature')
+     if(first.type!=='event')feature.href=linkTo(first)
      if(first.type==='video')videoCover(feature,first)
      else if(first.photo)node('img',feature).src=thumbnail(first.photo)
      const copy=node('div',feature)
-     node('small',copy,date(first)+' · '+first.category,'eyebrow')
+     node('small',copy,date(first)+' · '+(first.category||'Cột mốc'),'eyebrow')
      node('h3',copy,first.title)
-     node('p',copy,first.milestone||first.text.split('\n')[0])
+     node('p',copy,first.milestone||(first.type==='event'?first.text:first.text.split('\n')[0]))
      for(const x of entries.filter(x=>x!==first)){
+       if(x.type==='event'){
+         const row=node('div',notes,'','entry')
+         node('small',row,date(x)+' · Cột mốc')
+         const caption=node('span',row,x.title)
+         node('small',caption,x.text,'milestone')
+         continue
+       }
        const a=node('a',notes,'','entry')
        a.href=linkTo(x)
        node('small',a,date(x)+' · '+(x.type==='video'?'Video':'Ký sự'))

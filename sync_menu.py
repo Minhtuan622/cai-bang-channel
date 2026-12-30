@@ -4,30 +4,32 @@ import re
 
 links = {
     './': 'Tổng đàn',
+    'thoai-ban.html': 'Video',
     'chuyen-giang-ho.html': 'Chuyện giang hồ',
     'nhat-ky-anh.html': 'Nhật ký ảnh',
-    'ban-do.html': 'Bản đồ hành tẩu',
+    've-cai-bang.html': 'Về kênh',
     'hoi-quan.html': 'Hội quán',
 }
 groups = {
     'chuyen-giang-ho.html': {
         'chuyen-giang-ho.html#chuyen': 'Ba hồi chuyện ảnh',
-        'thoai-ban.html': 'Thoại bản · Video',
+        'ban-do.html': 'Bản đồ hành tẩu',
         'ky-su.html': 'Giang hồ ký sự',
         'hau-truong.html': 'Hậu trường',
-        'tim-kiem.html': 'Tìm kiếm',
         've-que.html': 'Về quê ăn Tết',
     },
     'hoi-quan.html': {
         'cao-thi.html': 'Cáo thị',
-        've-cai-bang.html': 'Về Cái Bang',
+        'cai-dat.html': 'Cài đặt',
+        'goc-vui.html': 'Góc vui',
+    },
+    've-cai-bang.html': {
         'bang-su.html': 'Bang sử',
         'quan-hung.html': 'Quần hùng',
         'so-tay.html': 'Sổ tay thương hiệu',
         'thu-vien.html': 'Thư viện truyền thông',
-        'cai-dat.html': 'Cài đặt',
-        'goc-vui.html': 'Góc vui',
-    }
+    },
+
 }
 # Các trang trong Góc vui không nằm trên menu nhưng vẫn thuộc Hội quán.
 vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'dau-chan.html', 'tuu-quan.html',

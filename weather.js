@@ -74,6 +74,7 @@
   // Shade the embedded full moon on a separate layer, even with weather off.
   const shade=document.createElement('canvas')
   shade.className='moon-shade'
+  shade.hidden=true
   shade.width=shade.height=240
   shade.setAttribute('aria-hidden','true')
   stage.prepend(shade)

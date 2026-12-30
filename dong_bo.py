@@ -182,12 +182,22 @@ def statistics(xml, rows, channel):
             seconds = sum(int(x or 0)*unit for x,unit in zip(length.groups(),(3600,60,1)))
             if seconds:
                 record['seconds'] = seconds
-        elif match := re.search(r'"lengthSeconds":"(\d+)"',page):
+        elif match := re.search(r'"videoDetails":\s*\{\s*"videoId":"'+re.escape(vid)+r'".{0,12000}?"lengthSeconds":"(\d+)"',page):
             if f'"videoId":"{vid}"' in page and int(match[1]):
                 record['seconds']=int(match[1])
+        if record.get('short') and not record.get('seconds'):
+            try:
+                short_page = fetch(f'{YT}/shorts/{vid}').decode(errors='replace')
+                seconds = re.search(r'"videoDetails":\s*\{\s*"videoId":"'+re.escape(vid)+r'".{0,12000}?"lengthSeconds":"(\d+)"', short_page)
+                if seconds and int(seconds[1]):
+                    record['seconds'] = int(seconds[1])
+            except OSError:
+                pass
         views = re.search(r'itemprop="interactionCount" content="(\d+)"',page)
         if views and record.get('asOf')!=stamp:
             record.update(views=int(views[1]),asOf=stamp)
+    for vid, record in info['videos'].items():
+        record['cover'] = any((ROOT/'fast'/'video'/(vid+ext)).is_file() for ext in ('.webp','.jpg'))
     target.write_text(json.dumps(info,indent=2,sort_keys=True)+'\n')
 
 

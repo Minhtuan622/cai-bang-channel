@@ -553,3 +553,54 @@ footer.wrap::before{content:"";position:absolute;inset:0 0 auto;height:7px;backg
 .companions small{display:block;font-weight:600;color:var(--wood-brown)}
 .companions h2{margin-bottom:14px}
 #menu .subnav a:is([href$="bang-su.html"],[href$="thu-vien.html"],[href$="quan-hung.html"],[href$="hau-truong.html"])::before{content:"";width:10px;height:10px;border:1px solid var(--go);margin-inline:4px;transform:rotate(45deg);background:var(--tint)}
+
+/* Trình chiếu, nhịp chuyển trang và chỗ dành trước khi tải. */
+@media (prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:gap-trang .18s ease-in both;transform-origin:left}
+ ::view-transition-new(root){animation:mo-trang .24s ease-out both;transform-origin:left}
+ @keyframes gap-trang{to{opacity:0;transform:perspective(1000px) rotateY(-4deg)}}
+ @keyframes mo-trang{from{opacity:.55;transform:perspective(1000px) rotateY(3deg)}}
+}
+@media(min-width:761px){
+ header.wrap #menu{gap:clamp(9px,1.35vw,25px)}
+ header.wrap .social{gap:clamp(5px,1vw,17px)}
+ #menu .nav-group:nth-last-child(2) .subnav{left:auto;right:0}
+}
+@media(min-width:761px) and (max-width:1060px){
+ header.wrap{width:96%;grid-template-columns:auto 1fr auto;gap:10px}
+ #menu{font-size:13px;justify-content:center}
+ header .social a:not(.find){display:none}
+ header .expand{width:23px}
+}
+#thoai-ban,#results:has(.tale-row){min-height:100vh}
+#channel-stats{color:var(--wood-brown);font-size:14px;min-height:28px}
+#shelves{display:flex;flex-wrap:wrap;justify-content:flex-start;margin:18px 0}
+#chuyen-moi .row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px 22px}
+.film-facts{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--wood-brown);font:600 14px/1.6 var(--font-body);margin:8px 0}
+.film-facts strong{color:var(--olive-green)}
+#chuyen-moi .film-facts{margin:14px 0 22px}
+.poster{display:block;position:relative}
+.poster span,.frame::after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 20px;background:#211c17e8;color:#fff8ee;border-radius:4px;font:600 16px/1.6 var(--font-body);white-space:nowrap}
+.frame::after{content:'▶';border-radius:50%;padding:9px 13px 9px 16px}
+.poster:hover span,.frame:hover::after{background:var(--sunset-amber);color:var(--warm-black)}
+#screen{width:min(96vw,1000px);max-height:96dvh;border-radius:7px;padding:0 0 12px}
+#screen .stage-film{background:#090909;aspect-ratio:16/9;max-height:68dvh}
+#screen iframe{display:block;border:0;width:100%;height:100%}
+.screen-head,.screen-tools{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px 18px}
+.screen-head button{font-size:28px;min-width:42px}
+.screen-tools{flex-wrap:wrap;color:var(--wood-brown);font:600 15px/1.8 var(--font-body)}
+.screen-tools button:disabled{opacity:.6}
+#screen p{padding:0 18px;font-size:14px}
+.also{margin:32px auto}
+.also>div{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:16px}
+.also a{font-weight:600;font-size:15px;line-height:1.5}
+.also a img{aspect-ratio:16/9;object-fit:cover;margin-bottom:6px}
+@media(max-width:650px){
+ .also>div{grid-template-columns:1fr}
+ .also a{display:flex;gap:14px;align-items:center}
+ .also a img{width:35%}
+ .screen-head strong{font-size:14px;line-height:1.45}
+ #shelves button{font-size:14px;padding:9px 12px}
+}
+#chuyen-moi:empty{min-height:400px}

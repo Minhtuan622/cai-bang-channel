@@ -358,5 +358,19 @@
     "title": "Huỳnh Tha",
     "role": "Đường chủ Trà đàm",
     "text": "Bắc ấm nước lên đã. Chuyện dài thì kể từ từ."
+  },
+  {
+    "type": "event",
+    "id": "web-auto",
+    "title": "Kênh lên video, Tổng đàn cũng có tin",
+    "date": "2026-12-30",
+    "text": "Lần đầu nối kênh YouTube với trang web, tụi mình tìm lại được tám video còn thiếu. Trong đó có cả bữa mì gói với cà phê từ năm ngoái."
+  },
+  {
+    "type": "event",
+    "id": "web-inn",
+    "title": "Mở Tửu quán và Dịch trạm",
+    "date": "2026-12-29",
+    "text": "Một góc để nghe chuyện lúc trời mưa, một chỗ để gửi thư cho mình sau này. Hai cánh cửa cùng mở trong Góc vui."
   }
 ]

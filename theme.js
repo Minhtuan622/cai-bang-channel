@@ -1,5 +1,7 @@
 {
  const root=document.documentElement
+ const icon=document.querySelector('link[rel=icon]')
+ const iconBase=icon&&new URL('.',icon.href)
  const dark=matchMedia('(prefers-color-scheme: dark)')
  function defaultNight(){
    const hour=new Date().getHours()
@@ -33,6 +35,7 @@
    function update(){
      const choice=manual?(night?'night':'day'):'auto'
      for(const radio of themes)radio.checked=radio.value===choice
+     if(icon)icon.href=new URL(night?'icon-dem.png':'icon.png',iconBase)
      btn.textContent=night?'☀':'☾'
      btn.setAttribute('aria-pressed',String(night))
      root.classList.toggle('night',night)

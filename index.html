@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8">
 <link rel="alternate" type="application/rss+xml" title="Cái Bang Channel" href="https://minhtuan622.github.io/cai-bang-channel/feed.xml">
+<meta property="og:image" content="https://minhtuan622.github.io/cai-bang-channel/fast/share/index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tổng đàn · Cái Bang Channel">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tổng đàn · Cái Bang Channel</title>
 <link rel="canonical" href="https://minhtuan622.github.io/cai-bang-channel/">
-<meta name="description" content="Ghé Tổng đàn Cái Bang Channel, mở tay nải rút một tấm ảnh hoặc chọn một hồi chuyện để đọc.">
+<meta name="description" content="Xem video, đọc ký sự và ghé hậu trường những chuyến đi của Cái Bang Channel.">
 <meta property="og:url" content="https://minhtuan622.github.io/cai-bang-channel/">
 <meta property="og:site_name" content="Cái Bang Channel">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tổng đàn · Cái Bang Channel">
-<meta property="og:description" content="Ghé Tổng đàn Cái Bang Channel, mở tay nải rút một tấm ảnh hoặc chọn một hồi chuyện để đọc.">
-<meta property="og:image" content="https://minhtuan622.github.io/cai-bang-channel/fast/chia-se.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Lữ khách áo vá, gậy trúc vắt vai, bên dòng chữ Cái Bang Channel">
+<meta property="og:description" content="Xem video, đọc ký sự và ghé hậu trường những chuyến đi của Cái Bang Channel.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="icon" href="fast/icon.png">
 <script src="theme.js" data-hero="true"></script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fast/co3umX5slCNuHLi8bLeY9MK7whWMhyjypVO7abI26QOD_s06GnM.woff2">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
@@ -34,6 +35,7 @@
 <link rel="stylesheet" href="bi-canh.css">
 <script src="weather.js" defer></script>
 <script src="le-hoi.js" defer></script>
+<script src="phong-chieu.js" defer></script>
 <script src="channel.js" defer></script>
 <script src="journal.js" defer></script>
 <script src="bi-canh.js" defer></script>
@@ -50,23 +52,23 @@
 <a href="./" class="logo" aria-label="Cái Bang Channel"><img src="fast/logo.webp" alt="" width="108" height="72"></a>
 <nav id="menu" aria-label="Menu chính">
 <a href="./" aria-current="page">Tổng đàn</a>
+<a href="thoai-ban.html">Video</a>
 <div class="nav-group"><a href="chuyen-giang-ho.html">Chuyện giang hồ</a><button class="expand" aria-label="Mục con của Chuyện giang hồ" aria-expanded="false" aria-controls="chuyen-giang-ho-links"></button><div class="subnav" id="chuyen-giang-ho-links" hidden>
 <a href="chuyen-giang-ho.html#chuyen">Ba hồi chuyện ảnh</a>
-<a href="thoai-ban.html">Thoại bản · Video</a>
+<a href="ban-do.html">Bản đồ hành tẩu</a>
 <a href="ky-su.html">Giang hồ ký sự</a>
 <a href="hau-truong.html">Hậu trường</a>
-<a href="tim-kiem.html">Tìm kiếm</a>
 <a href="ve-que.html">Về quê ăn Tết</a>
 </div></div>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
-<a href="ban-do.html">Bản đồ hành tẩu</a>
-<div class="nav-group"><a href="hoi-quan.html">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
-<a href="cao-thi.html">Cáo thị</a>
-<a href="ve-cai-bang.html">Về Cái Bang</a>
+<div class="nav-group"><a href="ve-cai-bang.html">Về kênh</a><button class="expand" aria-label="Mục con của Về kênh" aria-expanded="false" aria-controls="ve-cai-bang-links"></button><div class="subnav" id="ve-cai-bang-links" hidden>
 <a href="bang-su.html">Bang sử</a>
 <a href="quan-hung.html">Quần hùng</a>
 <a href="so-tay.html">Sổ tay thương hiệu</a>
 <a href="thu-vien.html">Thư viện truyền thông</a>
+</div></div>
+<div class="nav-group"><a href="hoi-quan.html">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
+<a href="cao-thi.html">Cáo thị</a>
 <a href="cai-dat.html">Cài đặt</a>
 <a href="goc-vui.html">Góc vui</a>
 </div></div>
@@ -100,13 +102,13 @@
  <div class="vn-clock"></div>
  <div class="travel-links"><a href="tim-kiem.html">Tìm video, ký sự ↗</a><a href="cai-dat.html#am-canh">Âm cảnh ♫</a></div>
 </div>
+<section class="wrap tale" id="chuyen-moi" aria-labelledby="tale-title"></section>
 <section class="wrap home-news" id="tin-moi" aria-label="Cáo thị mới" hidden></section>
 <section class="wrap paths" aria-label="Khám phá Cái Bang">
   <a href="chuyen-giang-ho.html"><img data-day="fast/the-chuyen.webp" data-night="fast/the-chuyen-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Lữ khách qua cầu đá giữa núi rừng"><span>Chuyện giang hồ</span></a>
   <a href="nhat-ky-anh.html"><img data-day="fast/the-nhat-ky.webp" data-night="fast/the-nhat-ky-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Máy ảnh bên cuốn sổ và những tấm ảnh in"><span>Nhật ký ảnh</span></a>
   <a href="hoi-quan.html"><img data-day="fast/the-hoi-quan.webp" data-night="fast/the-hoi-quan-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Bằng hữu quây quần bên bàn trà dưới đèn lồng"><span>Hội quán</span></a>
 </section>
-<section class="wrap tale" id="chuyen-moi" aria-labelledby="tale-title" hidden></section>
 <div class="wrap dispatch"><a href="thoai-ban.html">Thoại bản →</a><a href="ky-su.html">Giang hồ ký sự →</a><a href="ban-do.html">Bản đồ hành tẩu →</a><a href="ve-cai-bang.html">Về Cái Bang →</a><a href="hau-truong.html">Hậu trường →</a></div>
 </main>
 <footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>

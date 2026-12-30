@@ -4,6 +4,7 @@
   "videos": {
     "7XEyxNacogE": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2025-08-17T15:40:18+00:00",
       "seconds": 448,
       "short": false,
@@ -11,6 +12,7 @@
     },
     "BC9Obu5gZUk": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-08-22T04:03:57+00:00",
       "seconds": 351,
       "short": false,
@@ -18,18 +20,21 @@
     },
     "CcU-2uNzIuA": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-12-27T12:30:03+00:00",
       "short": true,
       "views": 1322
     },
     "El52K-RMMPo": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "seconds": 485,
       "short": false,
       "views": 31
     },
     "FmOEI__lYI8": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2025-08-17T15:26:43+00:00",
       "seconds": 392,
       "short": false,
@@ -37,6 +42,7 @@
     },
     "IrNtDlY0SF8": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-12-29T13:00:03+00:00",
       "seconds": 17,
       "short": true,
@@ -44,6 +50,7 @@
     },
     "PCLN7pGEGxI": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-12-25T13:00:19+00:00",
       "seconds": 10,
       "short": true,
@@ -51,6 +58,7 @@
     },
     "Qd7juyNwaF4": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-08-28T15:23:03+00:00",
       "seconds": 345,
       "short": false,
@@ -58,6 +66,7 @@
     },
     "W26umTYlgOI": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2024-09-24T17:35:47+00:00",
       "seconds": 235,
       "short": false,
@@ -65,6 +74,7 @@
     },
     "WfcoBlOMtPI": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2025-03-20T06:48:29+00:00",
       "seconds": 125,
       "short": false,
@@ -72,6 +82,7 @@
     },
     "aPhVeq19xKU": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2025-08-24T10:44:17+00:00",
       "seconds": 827,
       "short": false,
@@ -79,6 +90,7 @@
     },
     "cWw0Pup4eM0": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-08-09T04:37:32+00:00",
       "seconds": 136,
       "short": false,
@@ -86,6 +98,7 @@
     },
     "k8lussas70w": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-12-15T13:00:31+00:00",
       "seconds": 1131,
       "short": false,
@@ -93,18 +106,21 @@
     },
     "nR7KwHyJRJk": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-12-23T13:00:11+00:00",
       "short": true,
       "views": 8849
     },
     "sqWArBvIhL0": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-12-18T13:00:01+00:00",
       "short": true,
       "views": 21638
     },
     "tkLsLlOTnS0": {
       "asOf": "2026-12-30T09:46:28+07:00",
+      "cover": true,
       "published": "2026-08-15T06:54:11+00:00",
       "seconds": 307,
       "short": false,

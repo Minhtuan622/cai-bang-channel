@@ -92,3 +92,11 @@ html .welcome .writing img{
 }
 #edit input::file-selector-button{font:inherit;padding:6px 10px;background:var(--tint);color:var(--text);border-radius:var(--radius-2);border:1px solid var(--rim);margin-right:10px;cursor:pointer}
 #studio #list button:focus-visible{outline-offset:-3px}
+#health{margin:18px 0;padding:20px;background:var(--giay);border-block:1px solid var(--rim)}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.counts strong{display:block;font:600 38px var(--font-display);color:var(--wood-brown)}
+#health p{font-size:14px;margin:14px 0}
+#health summary{cursor:pointer}
+#health button{display:block;text-align:left;padding:8px 0;color:var(--wood-brown)}
+#review .cover{max-width:100%}
+@media(max-width:630px){.counts{grid-template-columns:1fr 1fr}}

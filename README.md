@@ -101,3 +101,10 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - **Bang sử** gom video và ký sự có ngày theo năm. Lời dẫn cột mốc là tùy chọn. **Quần hùng** dùng loại nội dung thành viên, cho phép sửa tên, danh xưng, lời chào và ảnh.
 - **Thư viện truyền thông** dùng logo chính thức và gói nhan-dien/cai-bang.zip. Khi thay tài nguyên gốc, cập nhật cả tệp ZIP.
 - feed.xml gồm tối đa 50 bài và video mới nhất. tao_trang.py tạo lại feed, trang chia sẻ và sitemap. Kiểm tra bằng python3 -B -m unittest test_dong_bo.
+
+### Video và Bang sử
+
+- GitHub Actions cập nhật số liệu công khai trong `thong-ke.json` mỗi 6 giờ. Khi thiếu thời lượng, trang bỏ trống thông tin đó. Có thể chạy thủ công quy trình trong `.github/workflows/youtube.yml`.
+- Trong [Quản trị](quan-tri.html), xem tổng quan và các mục cần kiểm tra sau khi mở bản thảo. Chọn loại mốc Bang sử để thêm sự kiện độc lập. Nút **Xem trước** không lưu hoặc xuất bản.
+- Trình phát chỉ kết nối YouTube khi khách bấm xem. Tiến độ lưu trong trình duyệt theo từng video với tiền tố `cb-watch-`. Liên kết chia sẻ mở YouTube ở giây đã chọn.
+- Sau khi đổi menu hoặc mẫu bài, chạy `python3 sync_menu.py` và `python3 tao_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `fast/share/`.

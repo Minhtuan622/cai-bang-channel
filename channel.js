@@ -53,6 +53,26 @@ function showRecord(parent,item,detail=false){
 // Each chapter keeps its own painting, in daylight and under the moon.
 const chapterArt={'Du lịch':'hoi-du-ky','Đời thường':'hoi-doi-thuong','Tâm sự':'hoi-tam-su'}
 // New videos fall back to YouTube until their cover is added to fast/video.
+let metrics={}
+const statsReady=fetch('thong-ke.json').then(r=>r.ok?r.json():{}).then(info=>{
+ metrics=info.videos||{}
+ if(findId('channel-stats')&&info.subscribers)findId('channel-stats').textContent=info.subscribers+' người đăng ký · YouTube'
+ return info
+}).catch(()=>({}))
+const detailOf=x=>metrics[videoId(x.video)]||{}
+const isShort=x=>detailOf(x).short??(/#shorts?\b/i.test(x.title)||x.video.includes('/shorts/'))
+function playLink(link,item){
+ link.href=item.video
+ link.dataset.play=videoId(item.video)||''
+ link.dataset.title=item.title
+ link.setAttribute('aria-haspopup','dialog')
+}
+function facts(parent,item){
+ const meta=detailOf(item)
+ const line=node('div',parent,'','film-facts')
+ node('span',line,[isShort(item)?'Shorts':'Video',meta.seconds&&window.bangPlayer.fmt(meta.seconds),meta.views!=null&&meta.views.toLocaleString('vi-VN')+' lượt xem'].filter(Boolean).join(' · '))
+ node('strong',line).dataset.progress=videoId(item.video)
+}
 function videoId(url){
  return url?.match(/(?:[?&]v=|youtu\.be\/|\/(?:shorts|live|embed)\/)([\w-]{11})/)?.[1]
 }
@@ -72,8 +92,8 @@ function videoCover(parent,item){
 function showLatestTale(parent,item){
  const art=chapterArt[item.category]||'len-duong'
  const scene=node('a',parent,'','scene')
- scene.href=item.video
- scene.setAttribute('aria-label','Xem trên YouTube: '+item.title)
+ playLink(scene,item)
+ scene.setAttribute('aria-label','Phát: '+item.title)
  const pic=node('img',scene)
  pic.alt=''
  pic.loading='lazy'
@@ -83,13 +103,14 @@ function showLatestTale(parent,item){
  paint()
  document.addEventListener('bang-theme',paint)
  const copy=node('div',parent)
- node('p',copy,'Chuyện mới kể · '+item.category,'eyebrow')
+ node('p',copy,'Mới trên kênh · '+item.category,'eyebrow')
  node('h2',copy,item.title).id='tale-title'
  node('p',copy,item.text)
+ facts(copy,item)
  const links=node('div',copy,'','row')
- node('a',links,'Xem trên YouTube','watch').href=item.video
+ playLink(node('a',links,'▶  Xem ngay','watch'),item)
  node('a',links,'Xem câu chuyện →','quiet').href='chuyen/'+item.id+'.html'
- node('a',links,'Chuyện khác trong Thoại bản →','quiet').href='thoai-ban.html'
+ node('a',links,'Tất cả video →','quiet').href='thoai-ban.html'
  parent.hidden=false
 }
 // Trang chia sẻ riêng do tao_trang.py tạo; chỉ liên kết tới trang đã có.
@@ -97,27 +118,31 @@ const pages=fetch('chuyen/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():
 function showTale(parent,item){
  const row=node('article',parent,'','tale-row')
  const frame=node('a',row,'','frame')
- frame.href=item.video
+ playLink(frame,item)
  frame.tabIndex=-1
  frame.setAttribute('aria-hidden','true')
  videoCover(frame,item)
  const copy=node('div',row)
  node('p',copy,[item.category,item.rubik&&'Rubik',item.date?.slice(0,4)].filter(Boolean).join(' · '),'eyebrow')
- node('a',node('h3',copy),item.title).href=item.video
+ playLink(node('a',node('h3',copy),item.title),item)
+ facts(copy,item)
  node('p',copy,item.text)
  pages.then(ids=>{if(ids.includes(item.id))node('a',copy,item.series?'Cùng loạt · '+item.series+' →':'Trang riêng để chia sẻ →','quiet').href='chuyen/'+item.id+'.html'})
- const link=node('a',row,'Xem ↗','quiet')
- link.href=item.video
- link.setAttribute('aria-label','Xem trên YouTube: '+item.title)
+ const link=node('a',row,'▶ Xem','quiet')
+ playLink(link,item)
+ window.bangPlayer.badges()
+ link.setAttribute('aria-label','Phát: '+item.title)
 }
 async function initChannel(){
  const data=await catalog
+ await statsReady
  const rows=type=>data.filter(x=>x.type===type)
  if(!findId('edit'))window.bangLetters?.bulletins(rows('news'))
  const tales=rows('video').filter(x=>youtubeLink.test(x.video)).sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
- if(findId('chuyen-moi')&&tales.length)showLatestTale(findId('chuyen-moi'),tales[0])
+ if(findId('chuyen-moi')&&tales.length){showLatestTale(findId('chuyen-moi'),tales[0]);window.bangPlayer.badges()}
+ else if(findId("chuyen-moi"))findId("chuyen-moi").hidden=true
  if(findId('shelves')){
-  const shelves={'Tất cả':()=>true,'Shorts':x=>/#shorts?\b/i.test(x.title)}
+  const shelves={'Tất cả':()=>true,'Video dài':x=>!isShort(x),'Shorts':isShort}
   for(const name of Object.keys(chapterArt))shelves[name]=x=>x.category===name
   shelves['Đại hội Rubik']=x=>x.rubik
   for(const [name,fits] of Object.entries(shelves)){
@@ -345,5 +370,6 @@ if(findId('guest')){
  }
 }
 window.addEventListener('DOMContentLoaded',()=>initChannel().catch(()=>{
+ if(findId("chuyen-moi"))findId("chuyen-moi").hidden=true
  node('p',document.querySelector('main'),'Không tải được nội dung mới. Hãy tải lại trang.','wrap')
 }))

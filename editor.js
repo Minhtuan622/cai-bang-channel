@@ -9,7 +9,7 @@
  const report=t=>findId('result').textContent=t
  let records=structuredClone(initial)
  const form=findId('edit'),list=findId('list')
- const types={member:'Quần hùng · thành viên',post:'Ký sự',video:'Thoại bản / video',place:'Địa điểm',photo:'Ảnh triển lãm',news:'Cáo thị',note:'Lưu bút đã duyệt',friend:'Chuyện đã duyệt',gift:'Quà tay nải'}
+ const types={event:'Bang sử · cột mốc',member:'Quần hùng · thành viên',post:'Ký sự',video:'Thoại bản / video',place:'Địa điểm',photo:'Ảnh triển lãm',news:'Cáo thị',note:'Lưu bút đã duyệt',friend:'Chuyện đã duyệt',gift:'Quà tay nải'}
  const categories={post:['Du ký','Chuyện thường nhật','Trà dư tửu hậu'],photo:['day','sky','nature'],video:['Du lịch','Đời thường','Tâm sự','YouTube']}
  const labels={day:'Đời thường',sky:'Bầu trời',nature:'Cây cỏ & nước'}
  const photos={"mastercube":"Đồng hồ ở Master Cube","fog":"Một sáng nhiều sương","window":"Cửa sổ trên tường","branch":"Trăng mắc cành","flower":"Vàng cả một góc","lamp":"Đèn chưa lên","roof":"Chiều trên mái tôn","clouds":"Vệt hồng cuối ngày","road":"Mây trên đường về","moon":"Nguyệt thực toàn phần","stream":"Qua ghềnh đá","kitten":"Ai ở trong đó?","tower":"Một vạch giữa trời","street":"Dưới hàng cây","rainbow":"Sau cơn mưa","bamboo":"Tre bên mái tôn","water":"Nghỉ một vòng","sun":"Mặt trời sau mây","leaf":"Chiếc lá chưa mở","streetlight":"Lúc phố lên đèn","bluesky":"Khoảng trời lọt thỏm","building":"Những ô cửa","dusk":"Tre lúc chạng vạng","glow":"Khe nắng","ride":"Giờ tan tầm","yard":"Một góc sân","pink":"Mây viền hồng","roots":"Dưới vòm lá","wall":"Chồi trên tường cao"}
@@ -171,10 +171,44 @@
  }
  const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d')
  let selected
+ const health=findId('health')
+ let syncState
+ statsReady.then(info=>{syncState=info;dashboard(records)})
+ function dashboard(rows){
+   health.replaceChildren()
+   const counters=node('div',health,'','counts')
+   for(const [kind,label] of [['video','Video'],['post','Ký sự'],['photo','Ảnh'],['member','Thành viên']]){
+     const count=rows.filter(r=>r.type===kind).length+(kind==='photo'?Object.keys(photos).length-1:0)
+     const chip=node('div',counters)
+     node('strong',chip,String(count))
+     node('span',chip,label)
+   }
+   const updated=syncState?.updated
+   const status=node('p',health,updated?'YouTube · Lần đồng bộ thành công gần nhất '+new Date(updated).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' (giờ Việt Nam)':'Chưa có thời điểm đồng bộ.')
+   if(syncState?.subscribers)status.append(' · '+syncState.subscribers+' người đăng ký')
+   if(updated&&Date.now()-Date.parse(updated)>12*3600000)node('p',health,'Đã quá 12 giờ từ lần cập nhật gần nhất. Kiểm tra GitHub Actions.')
+   const issues=node('details',health)
+   const heading=node('summary',issues)
+   let n=0
+   for(const x of rows.filter(x=>x.type==='video')){
+     const warnings=[]
+     const id=videoId(x.video)
+     if(!id)warnings.push('Kiểm tra đường dẫn')
+     if(!categories.video.slice(0,3).includes(x.category))warnings.push('Chưa phân loại')
+     if(!x.photo&&id&&!syncState?.videos?.[id]?.cover&&syncState?.updated)warnings.push('Thiếu ảnh bìa cục bộ')
+     if(!warnings.length)continue
+     n++
+     const item=node('button',issues,warnings.join(' · ')+' — '+x.title)
+     item.onclick=()=>{if(canSwitch())edit(x)}
+   }
+   heading.textContent=n?n+' video cần kiểm tra':'Không có cảnh báo video'
+   if(!n)issues.hidden=true
+ }
  function renderList(){
   list.replaceChildren()
   const term=fold(findId('search').value.trim())
   const type=findId('filter').value
+  dashboard(records)
   const items=records.filter(x=>!type||x.type===type)
   const exact=items.filter(x=>fold(x.title).includes(term))
   const matches=term.length>2&&window.Fuse
@@ -231,7 +265,8 @@
    const date=field('date','Ngày diễn ra','date')
    kind.onchange=()=>date.required=!!kind.value
    kind.onchange()
-  }else if(type==='video')field('date','Ngày đăng (video mới nhất hiện ở Tổng đàn)','date').required=true
+  }else if(type==='event')field('date','Ngày ghi dấu','date').required=true
+  else if(type==='video')field('date','Ngày đăng (video mới nhất hiện ở Tổng đàn)','date').required=true
   else if(type!=='member')field('date','Ngày (nếu biết)','date')
   if(type==='video')field('rubik','Chuyện Rubik?',null,{'':'Không','1':'Có, thêm vào Đại hội Rubik'})
   if(type==='news')field('home','Hiện ở Tổng đàn?',null,{'':'Có','0':'Không, chỉ ở Bảng cáo thị'})
@@ -261,6 +296,24 @@
   const upload=field('upload','Hoặc chọn ảnh mới (tối đa 8 MB)','file')
   upload.accept='image/jpeg,image/png,image/webp'
   const msg=node('p',form)
+  const inspect=node('button',form,'Xem trước')
+  inspect.type='button'
+  inspect.onclick=()=>{
+    const draft=Object.fromEntries(new FormData(form))
+    draft.photo=image
+    draft.title=draft.title.trim()||'Chưa đặt tên'
+    draft.text=draft.text.trim()||'Chưa có nội dung'
+    review.replaceChildren()
+    node('p',review,'Bản xem trước · Chưa lưu')
+    if(type==='member')node('strong',review,draft.role)
+    if(type==='video'&&!image&&videoId(draft.video))videoCover(review,draft)
+    showRecord(review,draft,true)
+    review.querySelector('button.quiet')?.remove()
+    if(draft.milestone)node('p',review,'Bang sử · '+draft.milestone)
+    const back=node('button',review,'Sửa tiếp ↑','quiet')
+    back.onclick=()=>form.elements.title.focus()
+    review.scrollIntoView({block:'start'})
+  }
   const save=node('button',form,'Lưu vào bản nháp','watch')
   upload.onchange=async()=>{
    const f=upload.files[0]

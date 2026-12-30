@@ -78,6 +78,39 @@ def related(item):
     return '<aside class="companions"><h2>Cùng câu chuyện</h2>'+''.join(links)+'</aside>' if links else ''
 
 
+def markup(item,url,share):
+    is_video=item['type']=='video'
+    category,slug=('Video','thoai-ban') if is_video else ('Giang hồ ký sự','ky-su')
+    crumbs=[('Tổng đàn',SITE),(category,SITE+slug+'.html'),(item['title'],url)]
+    graph=[{'@type':'BreadcrumbList','itemListElement':[
+        {'@type':'ListItem','position':i,'name':name,'item':href}
+        for i,(name,href) in enumerate(crumbs,1)]}]
+    match=VIDEO_ID.search(item.get('video',''))
+    if is_video and match:
+        stat=metrics.get(match[1],{})
+        video={'@type':'VideoObject','name':item['title'],'description':item.get('text') or item['title'],
+               'thumbnailUrl':[share],'url':url,'embedUrl':'https://www.youtube-nocookie.com/embed/'+match[1],
+               'uploadDate':stat.get('published') or item.get('published') or item.get('date')}
+        if stat.get('seconds'):
+            video['duration']='PT'+str(stat['seconds'])+'S'
+        graph.append(video)
+    return json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<',r'\u003c')
+
+
+def recommend(item):
+    if item['type']!='video':
+        return ''
+    def score(x):
+        return (bool(item.get('series') and x.get('series')==item['series']),
+                bool(item.get('rubik') and x.get('rubik')),x.get('category')==item.get('category'),x.get('date',''))
+    pool=sorted([x for x in items if x['type']=='video' and x!=item],key=score,reverse=True)
+    cards=''
+    for other in pool[:3]:
+        src=picture(other)[0]
+        cards+=f'<a href="{other["id"]}.html"><img loading="lazy" src="{escape(src)}" alt="">{escape(other["title"])}</a>'
+    return '<section class="also"><h2>Xem tiếp</h2><div>'+cards+'</div></section>' if cards else ''
+
+
 def page(item):
     image, share = picture(item)
     title = escape(item['title'])
@@ -89,6 +122,10 @@ def page(item):
     watch = (f'<a class="watch" href="{escape(video)}">Xem trên YouTube</a>\n'
              if YOUTUBE.match(video) else '')
     back = 'thoai-ban.html">← Thoại bản' if item['type'] == 'video' else 'ky-su.html">← Giang hồ ký sự'
+    match=VIDEO_ID.search(video)
+    if match and item['type']=='video':
+        play=f'data-play="{match[1]}" data-title="{title}" aria-haspopup="dialog"'
+        img=f'<a href="{escape(video)}" class="poster" {play} aria-label="Phát {title}">{img}<span>▶ Xem ngay</span></a><div class="film-facts"><strong data-progress="{match[1]}"></strong></div>'
     if item.get('series'):
         watch += '<a class="quiet" href="../tim-kiem.html?q='+quote(item['series'])+'">Cùng loạt '+escape(item['series'])+' →</a>'
     return f'''<!doctype html>
@@ -97,6 +134,7 @@ def page(item):
 <meta charset="utf-8">
 <link rel="alternate" type="application/rss+xml" title="Cái Bang Channel" href="https://minhtuan622.github.io/cai-bang-channel/feed.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="application/ld+json">{markup(item,url,share)}</script>
 <title>{title} · Cái Bang Channel</title>
 <link rel="canonical" href="{url}">
 <meta name="description" content="{description}">
@@ -119,6 +157,7 @@ def page(item):
 <script src="../le-hoi.js" defer></script>
 <script src="../hanh-tau.js" defer></script>
 <link rel="stylesheet" href="../channel.css">
+<script src="../phong-chieu.js" defer></script>
 <script src="../chia-se.js" defer></script>
 </head>
 <body id="top">
@@ -131,13 +170,14 @@ def page(item):
 <div class="row">
 {watch}<button class="quiet" id="share">Chia sẻ</button>
 </div>
-{related(item)}
+{related(item)}{recommend(item)}
 </article><a class="quiet" href="../{back}</a></main>
 {footer}
 </body></html>
 '''
 
 
+metrics=json.loads((root/'thong-ke.json').read_text())['videos']
 records = json.loads((root / 'content.json').read_text())
 items = [x for x in records
          if x.get('type') in ('post', 'friend', 'video') and re.fullmatch(r'[\w-]+', x.get('id', ''))]
