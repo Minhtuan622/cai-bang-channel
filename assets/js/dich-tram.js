@@ -68,8 +68,8 @@
        action.textContent=pending?'Chờ '+Math.round((item.due-midnight(iso(now)))/day)+' ngày':item.opened?'Đọc lại':'Bóc sáp'
        action.onclick=()=>openLetter(item.key)
        if(item.opened)row.querySelector('.wax').textContent='✓'
-       row.querySelector('.discard').onclick=()=>{
-         if(!confirm('Xóa vĩnh viễn lá thư ký tên '+item.alias+'?'))return
+       row.querySelector('.discard').onclick=async()=>{
+         if(!await hoiBang('Xóa vĩnh viễn lá thư ký tên '+item.alias+'?','Xóa'))return
          localStorage.removeItem(item.key)
          refresh()
        }

@@ -287,3 +287,30 @@
   }
   update()
 })()
+
+// Hộp hỏi lại và hộp chép tay theo giao diện của bang, thay cho confirm/prompt của trình duyệt.
+;(()=>{
+  function mo(tieuDe,noiDung,nut,chep){
+    const hop=document.createElement('dialog')
+    hop.className='hoi-bang'
+    hop.innerHTML='<h2></h2><form method="dialog"><div class="hang"></div></form>'
+    hop.querySelector('h2').textContent=tieuDe
+    const form=hop.querySelector('form'),hang=form.lastChild
+    const than=document.createElement(chep===undefined?'p':'textarea')
+    if(chep===undefined)than.textContent=noiDung
+    else{than.value=chep;than.readOnly=true;than.rows=3;than.setAttribute('aria-label',tieuDe)}
+    form.prepend(than)
+    for(const [chu,gia,lop] of nut){
+      const b=document.createElement('button')
+      b.value=gia;b.className=lop;b.textContent=chu
+      hang.append(b)
+    }
+    document.body.append(hop)
+    hop.showModal()
+    if(chep!==undefined){than.focus();than.select()}
+    else hang.firstChild.focus()
+    return new Promise(xong=>hop.addEventListener('close',()=>{hop.remove();xong(hop.returnValue==='co')},{once:true}))
+  }
+  window.hoiBang=(noiDung,dongY='Đồng ý')=>mo('Xin hỏi lại',noiDung,[['Thôi','khong','thoi'],[dongY,'co','dong-y']])
+  window.chepTay=(tieuDe,chu)=>mo(tieuDe,'',[['Đóng','co','dong-y']],chu)
+})()

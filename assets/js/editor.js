@@ -123,7 +123,7 @@
  }
  publish.onclick=async()=>{
   if(!token||busy||dirty||!changes().length)return
-  if(!confirm('Đăng công khai toàn bộ thay đổi sau lên Cái Bang Channel?\n\n'+changes().join('\n')))return
+  if(!await hoiBang('Đăng công khai toàn bộ thay đổi sau lên Cái Bang Channel?\n\n'+changes().join('\n'),'Đăng'))return
   lock(true)
   status('Đang kiểm tra bản trên GitHub…')
   let message
@@ -151,8 +151,8 @@
  findId('search').oninput=renderList
  findId('filter').onchange=renderList
  for(const [value,name] of Object.entries(types))node('option',findId('filter'),name).value=value
- findId('announce').onclick=()=>{if(canSwitch()){edit({},'news');form.parentElement.scrollIntoView()}}
- function canSwitch(){return !dirty||confirm('Bỏ phần đang gõ chưa lưu?')}
+ findId('announce').onclick=async()=>{if(await canSwitch()){edit({},'news');form.parentElement.scrollIntoView()}}
+ async function canSwitch(){return !dirty||await hoiBang('Bỏ phần đang gõ chưa lưu?','Bỏ')}
  form.addEventListener('input',()=>{dirty=true;refresh()})
  try{
   const draft=JSON.parse(localStorage.getItem(key))
@@ -200,7 +200,7 @@
      if(!warnings.length)continue
      n++
      const item=node('button',issues,warnings.join(' · ')+' — '+x.title)
-     item.onclick=()=>{if(canSwitch())edit(x)}
+     item.onclick=async()=>{if(await canSwitch())edit(x)}
    }
    heading.textContent=n?n+' video cần kiểm tra':'Không có cảnh báo video'
    if(!n)issues.hidden=true
@@ -241,7 +241,7 @@
    button.setAttribute('aria-pressed',String(x.id===selected))
    node('small',button,[types[x.type],x.date?.split('-').reverse().join('/')].filter(Boolean).join(' · '))
    node('span',button,x.title)
-   button.onclick=()=>{if(canSwitch())edit(x)}
+   button.onclick=async()=>{if(await canSwitch())edit(x)}
   }
   if(!list.children.length)node('p',list,'Không có mục phù hợp.')
  }
@@ -358,7 +358,7 @@
    const remove=node('button',form,'Gỡ khỏi bản nháp')
    remove.className='delete-item'
    remove.type='button'
-   remove.onclick=()=>{if(confirm('Gỡ mục này khỏi bản nháp?')){records=records.filter(x=>x.id!==old.id);persist();edit()}}
+   remove.onclick=async()=>{if(await hoiBang('Gỡ mục này khỏi bản nháp?','Gỡ')){records=records.filter(x=>x.id!==old.id);persist();edit()}}
   }
   form.onsubmit=e=>{
    e.preventDefault()
@@ -383,7 +383,7 @@
   }
   if(old.id&&(innerWidth<=950||form.getBoundingClientRect().top<0))form.parentElement.scrollIntoView({block:'start'})
  }
- findId('new').onclick=()=>{if(canSwitch()){edit({},findId('filter').value||'post');form.parentElement.scrollIntoView()}}
+ findId('new').onclick=async()=>{if(await canSwitch()){edit({},findId('filter').value||'post');form.parentElement.scrollIntoView()}}
  const json=()=>JSON.stringify(records,null,2)+'\n'
  findId('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(json());report('Đã sao chép. Mở GitHub để cập nhật content.json.')}
@@ -396,7 +396,7 @@
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),15000)
  }
- findId('reset').onclick=()=>{if(confirm('Bỏ toàn bộ thay đổi chưa đăng?')){localStorage.removeItem(key);dirty=false;location.reload()}}
+ findId('reset').onclick=async()=>{if(await hoiBang('Bỏ toàn bộ thay đổi chưa đăng?','Bỏ')){localStorage.removeItem(key);dirty=false;location.reload()}}
  renderList()
  edit()
 })().catch(()=>{findId('auth-status').textContent='Không mở được dữ liệu biên tập. Hãy tải lại trang.'})

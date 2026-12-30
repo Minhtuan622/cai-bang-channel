@@ -46,7 +46,7 @@ function showRecord(parent,item,detail=false){
    try{
     if(navigator.share)await navigator.share({title:item.title,url:location.href})
     else {await navigator.clipboard.writeText(location.href);share.textContent='Đã chép liên kết'}
-   }catch(e){if(e.name!=='AbortError')prompt('Liên kết bài viết',location.href)}
+   }catch(e){if(e.name!=='AbortError')chepTay('Liên kết bài viết',location.href)}
   }
  }
 }
@@ -384,7 +384,7 @@ if(findId('guest')){
   try{
    await navigator.clipboard.writeText(text)
    form.querySelector('p').textContent='Đã chép. Mở Messenger, dán rồi gửi để Cái Bang đọc nhé.'
-  }catch{prompt('Sao chép rồi gửi qua Messenger',text)}
+  }catch{chepTay('Sao chép rồi gửi qua Messenger',text)}
  }
 }
 window.addEventListener('DOMContentLoaded',()=>initChannel().catch(()=>{

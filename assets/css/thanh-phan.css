@@ -1,0 +1,78 @@
+/* Thành phần giao diện chất giang hồ. Nạp sau cùng để thay kiểu mặc định của trình duyệt. */
+:root{accent-color:var(--sunset-amber);--an:#9a3324}
+html{scrollbar-color:var(--wood-brown) transparent}
+::selection{background:var(--sunset-amber);color:var(--warm-black)}
+:root :is(input,textarea){caret-color:var(--sunset-amber)}
+
+/* Ô nhập: dòng kẻ mực trên giấy bản */
+:root :is(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=date],input[type=number],textarea){color:var(--text);background-color:var(--giay);border:1px solid color-mix(in srgb,var(--go) 35%,transparent);border-bottom:2px solid var(--go);border-radius:2px;padding:9px 12px}
+:root :is(input,textarea):focus{border-bottom-color:var(--sunset-amber)}
+:root input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;filter:sepia(1) saturate(2.5) hue-rotate(-15deg)}
+:root ::placeholder{color:var(--text-muted);font-style:italic;opacity:.75}
+
+/* Ô chọn: thẻ bài có mũi chỉ xuống */
+:root select:not([multiple]){appearance:none;color:var(--text);background-color:var(--giay);
+ background-image:linear-gradient(45deg,transparent 50%,var(--sunset-amber) 50%),linear-gradient(-45deg,transparent 50%,var(--sunset-amber) 50%)!important;
+ background-size:7px 7px!important;background-position:right 19px center,right 12px center!important;background-repeat:no-repeat!important;
+ border:1px solid var(--go);border-radius:2px;padding-right:38px;cursor:pointer}
+:root select option{background:var(--bg);color:var(--text)}
+
+/* Ô đánh dấu là con ấn son */
+:root input[type=checkbox]:not([role=switch]){appearance:none;flex:none;display:inline-grid;place-content:center;width:20px;height:20px;margin:0;border:1.5px solid var(--go);border-radius:3px;background:var(--giay);cursor:pointer}
+:root input[type=checkbox]:not([role=switch])::before{content:"";width:12px;height:12px;background:#fff6e6;clip-path:polygon(0 52%,14% 38%,38% 60%,86% 8%,100% 22%,38% 90%);scale:0;transition:scale .15s}
+:root input[type=checkbox]:not([role=switch]):checked{background:var(--an);border-color:var(--an)}
+:root input[type=checkbox]:not([role=switch]):checked::before{scale:1}
+/* Công tắc là then cửa gỗ */
+:root input[type=checkbox][role=switch]{appearance:none;flex:none;width:46px;height:24px;margin:0;border:1px solid var(--go);border-radius:3px;background:var(--giay);cursor:pointer;display:flex;align-items:center;padding:0 3px}
+:root input[type=checkbox][role=switch]::before{content:"";width:16px;height:16px;margin:0;rotate:45deg;scale:.85;background:var(--go);border-radius:2px;translate:0;transition:translate .18s,background .18s}
+:root input[type=checkbox][role=switch]:checked{background:var(--go);transform:none}
+:root input[type=checkbox][role=switch]:checked::before{translate:22px 0;transform:none;background:#f6d9a8}
+
+/* Thanh kéo: nét mực và đồng tiền xu lỗ vuông */
+:root input[type=range]{appearance:none;height:28px;background:transparent;border:0;padding:0;cursor:pointer}
+:root input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--go);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
+:root input[type=range]::-moz-range-track{height:4px;background:var(--go);border-radius:2px}
+:root input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border:2px solid var(--go);border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) center/6px 6px no-repeat,#d9a441}
+:root input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2px solid var(--go);border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) center/6px 6px no-repeat,#d9a441}
+/* WebKit cần vùng trượt đủ cao để đồng xu không bị nét mực che mất. */
+@supports selector(::-webkit-slider-thumb){
+ :root input[type=range]::-webkit-slider-runnable-track{height:22px;mask:none;background:url(../img/net-muc.svg) center/100% 6px no-repeat}
+ :root input[type=range]::-webkit-slider-thumb{margin-top:0}
+}
+
+/* Nút chọn tệp */
+:root input[type=file]{font:inherit;color:var(--text-muted);background:var(--giay);border:1px dashed var(--go);border-radius:2px;padding:7px}
+:root input[type=file]::file-selector-button{font:600 14px/1.4 var(--font-body);margin-right:12px;padding:8px 16px;color:var(--warm-black);background:var(--sunset-amber);border:0;border-radius:2px;cursor:pointer}
+
+/* Mục mở rộng: mũi thẻ xoay khi mở */
+:root summary{list-style:none;cursor:pointer}
+:root summary::-webkit-details-marker{display:none}
+:root summary::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.7em;background:var(--sunset-amber);rotate:45deg;transition:rotate .2s,border-radius .2s}
+:root details[open]>summary::before{rotate:225deg;border-radius:0 50% 50% 50%}
+
+/* Thẻ lọc video và lựa chọn giao diện là thẻ tre */
+:root #shelves button{border:1px solid color-mix(in srgb,var(--go) 60%,transparent);border-radius:2px;background:var(--giay);outline-offset:-4px;outline:1px solid color-mix(in srgb,var(--go) 30%,transparent)}
+:root #shelves button[aria-pressed=true]{background:var(--go);color:#fff6e6;border-color:var(--go)}
+:root #shelves button:focus-visible{outline:3px solid var(--olive-green);outline-offset:2px}
+:root .moods{background:none;border:1px solid var(--go);border-radius:2px}
+:root .moods span{border-radius:1px}
+:root .moods input:checked+span{background:var(--go);color:#fff6e6}
+
+/* Hộp thoại: cuộn giấy treo giữa hai thanh trục */
+:root dialog{border-block:8px solid #6e4b2e;box-shadow:0 0 0 1px var(--go),0 24px 60px #17130f80}
+:root dialog:is(.wide,:fullscreen){border:0}
+:root dialog::backdrop{background:radial-gradient(circle at 50% 40%,#3a2a1ecc,#120e0bf2)}
+:root :is(.close,.shut){border:1px solid var(--go);outline:1px solid color-mix(in srgb,var(--go) 45%,transparent);outline-offset:-5px;border-radius:3px;background:var(--giay,var(--bg));background-color:var(--bg);color:var(--text)}
+:root :is(.close,.shut):hover{background:var(--an);color:#fff6e6}
+
+/* Hộp hỏi lại, thay cho hộp thoại của trình duyệt */
+:root dialog.hoi-bang{width:min(92vw,460px);padding:24px;background:var(--bg);color:var(--text)}
+.hoi-bang h2{font:600 26px/1.3 var(--font-display);margin:0 0 8px}
+.hoi-bang h2::after{content:"";display:block;width:2.4em;height:.18em;margin-top:6px;background:var(--sunset-amber)}
+.hoi-bang p{white-space:pre-line;max-height:40dvh;overflow:auto;margin:0 0 18px}
+:root .hoi-bang textarea{width:100%;margin-bottom:18px;font:inherit}
+.hoi-bang .hang{display:flex;gap:20px;justify-content:flex-end;flex-wrap:wrap}
+.hoi-bang button{min-height:44px;padding:8px 20px;font:600 15px/1.4 var(--font-body);color:var(--text);border-radius:2px;cursor:pointer}
+.hoi-bang .thoi{border:1px solid var(--go);background:transparent}
+.hoi-bang .dong-y{border:1px solid var(--sunset-amber);background:var(--sunset-amber);color:var(--warm-black)}
+:root dialog iframe{display:block;margin-inline:auto}
