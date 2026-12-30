@@ -105,6 +105,43 @@ def covers(items):
                 print('Chưa lấy được ảnh bìa',match[1])
 
 
+def listing_times(channel, info):
+    # Use only visible duration labels from the channel's public video cards.
+    for path in ('videos','shorts'):
+        try:
+            text = fetch(f'{YT}/channel/{channel}/{path}?hl=en').decode(errors='replace')
+            match = re.search(r'var ytInitialData\s*=\s*',text)
+            if not match:
+                continue
+            page, _ = json.JSONDecoder().raw_decode(text[match.end():])
+        except (OSError, ValueError):
+            continue
+        stack = [page.get('contents',{})]
+        while stack:
+            obj=stack.pop()
+            if isinstance(obj,list):
+                stack.extend(obj)
+            if not isinstance(obj,dict):
+                continue
+            stack.extend(obj.values())
+            for kind in ('videoRenderer','lockupViewModel','shortsLockupViewModel','reelItemRenderer'):
+                card=obj.get(kind)
+                if not isinstance(card,dict):
+                    continue
+                raw=json.dumps(card)
+                key=re.search(r'"(?:videoId|contentId)": "([\w-]{11})"',raw)
+                if not key or key[1] not in info['videos']:
+                    continue
+                record=info['videos'][key[1]]
+                record['short']=path=='shorts'
+                duration=re.search(r'"(?:text|simpleText|content)": "(\d{1,3}:\d\d(?::\d\d)?)"',raw)
+                if duration:
+                    record['seconds']=sum(int(x)*60**i for i,x in enumerate(reversed(duration[1].split(':'))))
+                count=re.search(r'([\d,]+) views?\b',raw)
+                if count and record.get('asOf')!=info['updated']:
+                    record.update(views=int(count[1].replace(',','')),asOf=info['updated'])
+
+
 def statistics(xml, rows, channel):
     """Store public counters separately so that editor drafts never include them."""
     target = ROOT/'thong-ke.json'
@@ -131,6 +168,7 @@ def statistics(xml, rows, channel):
             info['subscribers'] = match[1]
     except OSError:
         print('Chưa có số đăng ký công khai')
+    listing_times(channel,info)
     for vid, record in info['videos'].items():
         if record.get('seconds') and record.get('asOf')==stamp:
             continue
@@ -144,6 +182,9 @@ def statistics(xml, rows, channel):
             seconds = sum(int(x or 0)*unit for x,unit in zip(length.groups(),(3600,60,1)))
             if seconds:
                 record['seconds'] = seconds
+        elif match := re.search(r'"lengthSeconds":"(\d+)"',page):
+            if f'"videoId":"{vid}"' in page and int(match[1]):
+                record['seconds']=int(match[1])
         views = re.search(r'itemprop="interactionCount" content="(\d+)"',page)
         if views and record.get('asOf')!=stamp:
             record.update(views=int(views[1]),asOf=stamp)
