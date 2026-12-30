@@ -2,6 +2,8 @@ document.querySelectorAll('.portals button').forEach(trigger=>{
   const dialog=document.getElementById(trigger.getAttribute('aria-controls'))
   trigger.onclick=()=>{
     trigger.focus({preventScroll:true})
+    // Yêu cầu cả ảnh ngoài vùng cuộn ngay khi mở bảng lần đầu.
+    dialog.querySelectorAll('img[loading="lazy"]').forEach(img=>img.loading='eager')
     dialog.showModal()
     dialog.scrollTop=0
   }

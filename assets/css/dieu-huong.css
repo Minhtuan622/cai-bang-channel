@@ -69,10 +69,10 @@ header.wrap .logo small{display:block;text-align:center;margin-top:4px;color:var
  text-align:center;font:500 14px/1.4 var(--font-body);text-wrap:balance;scroll-margin-block:76px 14px
 }
 .atlas .tiles :is(img,svg),.atlas #theme::before{
- content:"";display:block;width:54px;height:50px;object-fit:contain;margin:0;mask:none;fill:currentColor
+ display:block;width:54px;height:50px;object-fit:contain;margin:0;mask:none;fill:currentColor
 }
 .atlas .tiles svg{padding:8px;color:var(--go)}
-.atlas #theme::before{background:transparent url(../img/muc/crescent.webp) center/contain no-repeat}
+.atlas #theme::before{content:"";background:transparent url(../img/muc/crescent.webp) center/contain no-repeat}
 .night .atlas #theme::before{background-image:url(../img/muc/daylight.webp)}
 .night :is(.tiles,.portals) img{filter:drop-shadow(0 0 3px #ffdca462) brightness(1.12)}
 .atlas .tiles :is(a,button):is(:hover,:focus-visible,[aria-current]){
