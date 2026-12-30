@@ -9,7 +9,7 @@
     if(!art[scene]){
       const image=art[scene]=new Image()
       image.onload=render
-      image.src='assets/img/small/'+scene+'.webp'
+      window.bangLandscape('assets/img/small/'+scene+'.webp').then(src=>{if(image===art[scene])image.src=src})
     }
     const name=el('alias').value.trim()||'Vô Danh'
     const rank=el('rank').value.trim()||'Lãng khách'
@@ -46,6 +46,7 @@
     ctx.fillRect(82,481,104,3)
     line('DANH THIẾP GIANG HỒ',82,546,21,500,accent)
   }
+  document.addEventListener('bang-climate',()=>{for(const key of Object.keys(art))delete art[key];render()})
   logo.onload=render
   logo.src='assets/img/small/logo.webp'
   document.addEventListener('bang-theme',render)

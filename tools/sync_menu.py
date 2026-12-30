@@ -17,6 +17,7 @@ groups = {
         'ky-su.html': 'Giang hồ ký sự',
         'hau-truong.html': 'Hậu trường',
         've-que.html': 'Về quê ăn Tết',
+        'chuyen/du-ky.html': 'Tủ du ký',
         'so-nam.html': 'Sổ cuối năm',
     },
     'hoi-quan.html': {

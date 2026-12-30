@@ -94,13 +94,11 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 
 ## Tranh Tổng đàn
 
-- `weather.js` lưu riêng cảnh sáng và tối. Khi chọn tự động ở giao diện tối, cảnh dùng sương trước 5 giờ, đom đóm từ 18 đến trước 21 giờ và trăng sao ở các giờ còn lại theo đồng hồ thiết bị. Hiệu ứng dừng khi tranh ở ngoài màn hình, tab bị ẩn hoặc thiết bị yêu cầu giảm chuyển động.
+- Trong Cài đặt, chọn thời tiết riêng cho ngày và đêm. Tự động dùng Open-Meteo tại Bình Long, lưu 30 phút. Chế độ tiết kiệm và khi mất kết nối dùng mùa và giờ Việt Nam. Tháng 2–4 là xuân, 5–7 là hạ, 8–10 là thu, 11–1 là đông. Có thể tắt cây cỏ riêng.
 - `le-hoi.js` dùng giờ Việt Nam. Bảng ngày dương tương ứng bảy dịp âm lịch từ 2025 đến 2099 được tính ngoại tuyến bằng `getSolarDate` của `@dqcai/vn-lunar` 1.0.1 (mùng 1 tháng Giêng, 10/3, 5/5, 15/8, 15/1, 15/4 và 15/7). Mỗi dòng gồm bảy cặp tháng và ngày dạng MMDD.
 - Trang trí Tết từ 5 ngày trước mùng 1 đến hết mùng 7, Trung thu từ 13 đến 15 tháng 8 âm lịch, Tết Dương lịch từ 31/12 đến hết 1/1. Giáng sinh hiện ngày 24 và 25/12. Khi trùng dịp, ưu tiên mùng 1 Tết và Giỗ Tổ, sau đó là ngày lễ dương lịch, ngày âm lịch và các ngày trang trí lân cận.
 - Vào Hội quán → [Cài đặt](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
-- Trang trí khoác lên phần sẵn có, không chen khối mới: nền và riềm thanh menu (mỗi nhóm dịp một kiểu, trong `edges` của `le-hoi.js`), đường kẻ dưới đồng hồ kèm tên dịp, màu tiêu đề và viền thẻ, lời chúc trong chân trang.
-- Mỗi dịp có một tranh chân trang riêng trong `assets/img/holiday/footer/<mã lễ>.svg`, phủ lên tranh đồi gốc. Sửa hình trong `tao_canh.py` rồi chạy `python3 tools/tao_canh.py`.
-- Tranh thủy mặc trên trang được điểm thêm hình theo dịp: hình trong `assets/img/holiday/overlay/` (sửa ở `tao_tranh.py`), chỗ đặt trên từng bức ở `spots` trong `le-hoi.js`. Trình duyệt tự ghép, ảnh gốc không đổi. Thêm bức tranh mới thì thêm một dòng vào `spots`.
+- Nét vẽ nằm trong `assets/img/muc/`. Trong `assets/js/le-hoi.js`, chỉnh `spots` và `framing` cho từng cảnh, `motif` và `second` cho từng dịp. Ảnh nhật ký giữ nguyên. Các SVG cũ trong `holiday/` được giữ làm tư liệu.
 - Khi tạo trang mới, thêm `le-hoi.js` với thuộc tính defer sau `menu.js` (sau `weather.js` ở Tổng đàn). Trang trong `chuyen/` nhận script từ `tao_trang.py`.
 
 ### Giờ Việt Nam, dấu chân và âm cảnh
@@ -158,3 +156,8 @@ Chỉ làm sau khi đã mua tên miền, ví dụ `caibangchannel.vn`.
 2. Tại nơi bán tên miền, tạo bốn bản ghi A cho `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Tạo CNAME `www` trỏ tới `minhtuan622.github.io`.
 3. Trong kho → Settings → Pages, nhập tên miền ở Custom domain rồi bật Enforce HTTPS khi ô này sáng.
 4. Đổi mọi địa chỉ `https://minhtuan622.github.io/cai-bang-channel/` và đường dẫn `/cai-bang-channel/` (trang 404, `sitemap.xml`, `tao_trang.py`, `kiem_tra.py`) sang tên miền mới, chạy lại `tao_trang.py`, rồi khai báo lại trong Google Search Console.
+
+### Sổ cuối năm và Tủ du ký
+
+Mỗi lần dựng trang, `tools/du_ky.py` đọc nội dung, album địa danh và ngày chụp trong nhật ký. Trang `so-nam.html?nam=2023` mở một năm cụ thể. Chỉ tư liệu có ngày mới vào sổ.
+Trong quản trị, điền cùng tên ở ô **Tủ du ký** để gom bài, ảnh và video. Nội dung chung mã YouTube cũng đi cùng nhau. Các địa danh có ít nhất hai tư liệu được gom riêng, có thể trải qua nhiều năm. Mở `chuyen/du-ky.html` để xem các cuốn sau khi dựng.

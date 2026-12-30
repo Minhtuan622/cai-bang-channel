@@ -14,8 +14,8 @@
   hero.append(stage)
   const select=stage.querySelector('select')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const dayModes={auto:'Tự động',fog:'Sương sớm',light:'Nắng chiều',wind:'Lá bay',rain:'Mưa phùn',off:'Tắt hiệu ứng'}
-  const nightModes={auto:'Tự động',sky:'Trăng sao',meteor:'Sao băng',light:'Đom đóm',fog:'Sương đêm',wind:'Gió trúc',rain:'Mưa đêm',off:'Tắt hiệu ứng'}
+  const dayModes={auto:'Tự động',cloud:'Trời nhiều mây',fog:'Sương sớm',light:'Nắng chiều',wind:'Lá bay',rain:'Mưa phùn',off:'Tắt hiệu ứng'}
+  const nightModes={auto:'Tự động',cloud:'Trời nhiều mây',sky:'Trăng sao',meteor:'Sao băng',light:'Đom đóm',fog:'Sương đêm',wind:'Gió trúc',rain:'Mưa đêm',off:'Tắt hiệu ứng'}
   const chosen={day:'auto',night:'auto'}
   function loadWeather(){
     chosen.day=chosen.night='auto'
@@ -40,9 +40,7 @@
   function refresh(){
     const dark=document.documentElement.classList.contains('night')
     const modes=dark?nightModes:dayModes
-    const hour=new Date().getHours()
-    const auto=dark?(hour<5?'fog':hour>=18&&hour<21?'light':'sky')
-      :hour<9?'fog':hour<13?'wind':hour<15?'rain':'light'
+    const auto=window.bangClimate?.autoMode||(dark?'sky':'light')
     if(night!==dark){
       night=dark
       select.replaceChildren()
@@ -243,7 +241,7 @@
   }
   function paint(){
     ctx.clearRect(0,0,w,h)
-    if(mode==='off')return
+    if((mode==='off'||mode==='cloud'))return
     if(night)return moonlit()
     if(mode==='fog'){
       for(let i=0;i<7;i++){
@@ -310,7 +308,7 @@
     last=now
     paint()
     const slow=mode==='fog'||(night&&mode==='sky'&&(select.value!=='auto'||(t-epoch)%22>1.42))
-    if(mode!=='off'&&!reduced.matches)timer=setTimeout(frame,slow?90:42)
+    if(mode!=='off'&&mode!=='cloud'&&!reduced.matches)timer=setTimeout(frame,slow?90:42)
   }
   function resume(){
     clearTimeout(timer)
@@ -344,6 +342,7 @@
       localStorage.setItem('bang-weather-night',chosen.night)
       localStorage.setItem('bang-weather',chosen.day)
     }catch{}
+    document.dispatchEvent(new Event('bang-choice'))
     if(period===(night?'night':'day')){
       select.value=value
       refresh()
@@ -367,6 +366,7 @@
   })
   painting.addEventListener('load',resume)
   reduced.addEventListener('change',resume)
+  document.addEventListener('bang-climate',refresh)
   document.addEventListener('bang-theme',refresh)
   document.addEventListener('visibilitychange',refresh)
   setInterval(()=>{if(!document.hidden&&select.value==='auto')refresh()},60000)

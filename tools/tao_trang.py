@@ -36,7 +36,7 @@ def summary(text):
 def picture(item):
     """Trả về (địa chỉ ảnh trong trang, địa chỉ đầy đủ cho ảnh chia sẻ)."""
     photo = item.get('photo', '')
-    if photo.startswith('data:image/jpeg;base64,'):
+    if photo.startswith('data:image/jpeg;base64,') and re.fullmatch(r'[\w-]+',item['id']):
         name = item['id'] + '.jpg'
         (out / name).write_bytes(base64.b64decode(photo.split(',', 1)[1]))
         return name, SITE + 'chuyen/' + name
@@ -149,8 +149,9 @@ def page(item):
     if match and item['type']=='video':
         play=f'data-play="{match[1]}" data-title="{title}" aria-haspopup="dialog"'
         img=f'<a href="{escape(video)}" class="poster" {play} aria-label="Phát {title}">{img}<span>▶ Xem ngay</span></a><div class="film-facts"><strong data-progress="{match[1]}"></strong></div>'
-    if item.get('series'):
-        watch += '<a class="quiet" href="../tim-kiem.html?q='+quote(item['series'])+'">Cùng loạt '+escape(item['series'])+' →</a>'
+    for key,group in groups.items():
+        if item in group['rows']:
+            watch+=f'<a class="quiet" href="{key}.html">Du ký · {escape(group["name"])} →</a>'
     return f'''<!doctype html>
 <html lang="vi">
 <head>
@@ -207,16 +208,71 @@ metrics=json.loads((root/'data'/'thong-ke.json').read_text())['videos']
 records = json.loads((root / 'data'/'content.json').read_text())
 items = [x for x in records
          if x.get('type') in ('post', 'friend', 'video') and re.fullmatch(r'[\w-]+', x.get('id', ''))]
+import du_ky
+years,groups=du_ky.archive(root,records,items,VIDEO_ID)
+editions=set()
+
+def save_edition(key,title,description,body,lead):
+    if key in editions or any(x['id']==key for x in items):
+        raise ValueError('Trùng địa chỉ: '+key)
+    editions.add(key)
+    url=SITE+'chuyen/'+key+'.html'
+    share=picture(lead)[1] if lead else SITE+'assets/img/small/share/'+'chuyen-giang-ho'+'.jpg'
+    name=escape(title+' · Cái Bang Channel')
+    text=escape(summary(description))
+    html=f'''<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{name}</title>
+<meta name="description" content="{text}">
+<link rel="canonical" href="{url}">
+<meta property="og:url" content="{url}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{name}">
+<meta property="og:description" content="{text}">
+<meta property="og:image" content="{escape(share)}">
+{dimensions(share)}<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/small/icon.png">
+<script src="../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/channel.css">
+<link rel="stylesheet" href="../assets/css/thanh-phan.css">
+<link rel="stylesheet" href="../assets/css/du-ky.css">
+<script src="../assets/js/menu.js" defer></script>
+<script src="../assets/js/lu-khach.js" defer></script>
+<script src="../assets/js/le-hoi.js" defer></script>
+<script src="../assets/js/phong-chieu.js" defer></script>
+<script src="../assets/js/chia-se.js" defer></script>
+</head><body id="top">
+{icons}
+{header}
+<main class="wrap volumes"><article data-kind="volume">{body}</article>
+<div class="endpaper"><a href="../so-nam.html">Các năm</a><button id="share">Chia sẻ trang này ↗</button><a href="du-ky.html">Tủ du ký</a></div>
+</main>
+{footer}
+</body></html>'''
+    (out/(key+'.html')).write_text(html)
+
+
 out.mkdir(exist_ok=True)
 for old in out.iterdir():
     old.unlink()
+du_ky.render(years,groups,picture,VIDEO_ID,save_edition)
+annual={}
+for year,rows in years.items():
+    books=[dict(key=k,name=g['name']) for k,g in groups.items() if any(r in rows for r in g['rows'])]
+    annual[year]=dict(books=books,rows=rows,heading=du_ky.TITLES.get(year))
+(root/'data/so-nam.json').write_text(json.dumps(annual,ensure_ascii=False))
 for item in items:
     (out / (item['id'] + '.html')).write_text(page(item))
 (out / 'index.json').write_text(json.dumps(sorted(x['id'] for x in items)) + '\n')
 
 sitemap = root / 'sitemap.xml'
 text = re.sub(r'<url><loc>[^<]*/chuyen/[^<]*</loc></url>\n', '', sitemap.read_text())
-entries = ''.join(f'<url><loc>{SITE}chuyen/{i}.html</loc></url>\n' for i in sorted(x['id'] for x in items))
+entries = ''.join(f'<url><loc>{SITE}chuyen/{i}.html</loc></url>\n' for i in sorted(editions|{x['id'] for x in items}))
 sitemap.write_text(text.replace('</urlset>', entries + '</urlset>'))
 print(f'Đã tạo {len(items)} trang trong chuyen/')
 

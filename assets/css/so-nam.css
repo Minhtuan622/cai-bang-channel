@@ -22,8 +22,14 @@
 .do-nghe a{align-self:flex-start}
 @media(max-width:900px){.do-nghe{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.do-nghe{grid-template-columns:1fr}.nam-thang li{flex-direction:column;gap:10px}.nam-thang li>img{width:100%}}
-.do-nghe img.cat-may-anh{object-position:78% 80%}
-.do-hinh{display:block;aspect-ratio:4/3;background:var(--bg) url(../img/small/logo.webp) center/40% no-repeat;border:1px dashed var(--go)}
-.do-nhom{margin-top:32px}
-.do-nhom>h2{font:var(--text-title);margin:0}
-.do-nhom+.principles{margin-top:40px}
+
+.do-hinh{position:relative;aspect-ratio:3/2;isolation:isolate;background:radial-gradient(ellipse,#ffefd160,transparent 72%),var(--bg);overflow:hidden}
+.do-hinh img{position:absolute;inset:12% 10%;width:80%;height:76%;object-fit:contain;filter:drop-shadow(1px 5px 3px #34180830)}
+.do-hinh:before,.do-hinh:after{content:"";position:absolute;pointer-events:none}
+.do-hinh:before{inset:0;background:var(--grass) no-repeat right bottom/auto 48%,var(--air) no-repeat left top/42% auto;opacity:.35}
+.do-hinh:after{inset:0 auto auto 2%;width:17%;height:30%;background:var(--fest-mark,none) center/contain no-repeat}
+.night .do-hinh img{filter:brightness(.85) saturate(.8)}
+.nam-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.nam-tabs a{padding:9px 14px;border:1px solid var(--go);font:var(--text-small)}
+.nam-tabs a:is(:hover,[aria-current]){background:var(--wood-brown);color:var(--giay)}
+.nam-loi{white-space:pre-line}

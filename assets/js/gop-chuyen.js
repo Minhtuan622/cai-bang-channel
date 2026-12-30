@@ -7,9 +7,14 @@
   let picture=null, output=null, timer, revision=0, reading=0
   const background=new Image()
   background.onload=()=>{if(!picture)render()}
-  function setLandscape(night){
-    background.src=night?'assets/img/small/doi-dem.webp':'assets/img/small/doi.webp'
+  let change=0
+  async function setLandscape(night){
+    const token=++change
+    const src=night?'assets/img/small/doi-dem.webp':'assets/img/small/doi.webp'
+    const url=await window.bangLandscape(src)
+    if(token===change)background.src=url
   }
+  document.addEventListener('bang-climate',()=>setLandscape(document.documentElement.classList.contains('night')))
   setLandscape(document.documentElement.classList.contains('night'))
   document.addEventListener('bang-theme',e=>setLandscape(e.detail.night))
 

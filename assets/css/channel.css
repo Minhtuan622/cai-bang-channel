@@ -46,7 +46,7 @@ html.night{--bg:#171a23;--text:#f8eddc;--wood-brown:#e7b87c;--line:#655748;--oli
 .night .lead:before{display:none}
 .night .actions .watch,.night .community .watch{background:var(--sunset-amber);color:#201912}
 .night .community{background-image:var(--t-hoi-quan-dem,url(../img/hoi-quan-dem.webp));background-color:#081326}
-.night .mast{background-image:var(--t-doi-dem,url(../img/doi-dem.webp));background-color:#081326;background-position:right center}
+.night .mast{background-image:var(--t-doi-dem,var(--t-doi-dem,url(../img/doi-dem.webp)));background-color:#081326;background-position:right center}
 .night .compose input,.night .compose textarea{background:#29262a;color:var(--text)}
 .night .books article h3,.night .books .read,.night .quiet,.night .story-link{color:var(--text)}
 .night .books button:first-child span{background:#573d29;color:#fff6eb}
@@ -359,7 +359,7 @@ html.night[data-palette=bronze]{--festival:#302a27}
 [data-festival] body{overflow-x:clip}
 [data-festival] header.wrap{padding-bottom:18px}
 [data-festival] header.wrap::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--festival);box-shadow:0 0 0 100vmax var(--festival);clip-path:inset(0 -100vmax)}
-[data-festival] header.wrap::after{content:"";position:absolute;bottom:0;left:50%;width:100vw;height:18px;transform:translateX(-50%);background:var(--fest-edge) repeat-x center top;pointer-events:none}
+[data-festival] header.wrap::after{content:"";position:absolute;bottom:0;left:50%;width:100vw;height:18px;transform:translateX(-50%);background:var(--fest-edge) repeat-x center top/74px 18px;pointer-events:none}
 [data-festival] header.wrap .logo{background:radial-gradient(closest-side,#fff3d92e,transparent)}
 [data-festival] header.wrap .social>:is(a,button){color:var(--festival-ink)}
 [data-festival] header.wrap .social svg{fill:currentColor}
@@ -372,16 +372,13 @@ html.night[data-palette=bronze]{--festival:#302a27}
 }
 [data-festival] main h2{color:var(--festival)}
 html.night[data-festival] main h2{color:var(--thread)}
-[data-festival] .almanac{border-bottom:0;padding-bottom:26px;background:var(--fest-edge) repeat-x left bottom,linear-gradient(var(--festival),var(--festival)) left bottom/100% 18px no-repeat}
+[data-festival] .almanac{border-bottom:0;padding-bottom:26px;background:var(--fest-edge) repeat-x center bottom/74px 18px,linear-gradient(var(--festival),var(--festival)) left bottom/100% 18px no-repeat}
 .fest-chip:empty,.fest-end:empty{display:none}
 .fest-chip{font:600 13px/1.5 var(--font-body);color:var(--festival-ink);background:var(--festival);border:1px solid var(--thread);border-radius:99px;padding:5px 14px;margin-right:auto}
 [data-festival] :is(.paths a,#tin-moi article){border-top:4px solid var(--festival)}
 .farewell p.fest-end{order:-1;max-width:28ch;margin:0 0 12px;font:italic 500 clamp(19px,1.7vw,27px)/1.35 var(--font-display);color:var(--wood-brown)}
-[data-festival] footer.wrap::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--fest-scene) right bottom/auto 100% no-repeat}
-html.night[data-festival] footer.wrap::after{filter:brightness(.85) saturate(.9) drop-shadow(0 0 6px #ffc86a33)}
 @media(max-width:700px){
- [data-festival] footer.wrap::after{background-size:125% auto}
- .farewell p.fest-end{text-align:center}
+.farewell p.fest-end{text-align:center}
 }
 
 .almanac,.travel-links,#foot-places,.volume{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
@@ -691,11 +688,11 @@ footer.wrap{
 }
 footer.wrap::before{
  content:"";position:absolute;inset:0;z-index:-1;
- background:url(../img/doi.webp) right bottom/auto 100% no-repeat;
+ background:var(--t-doi,url(../img/doi.webp)) right bottom/auto 100% no-repeat;
  mask-image:linear-gradient(to left,#000 0 min(42%,660px),transparent min(60%,985px))
 }
 .night footer.wrap{--sky:#081326;color:var(--paper-white)}
-.night footer.wrap::before{background-image:url(../img/doi-dem.webp)}
+.night footer.wrap::before{background-image:var(--t-doi-dem,url(../img/doi-dem.webp))}
 .farewell{
  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
  min-height:clamp(198px,20vw,330px);padding-block:32px

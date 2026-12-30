@@ -50,6 +50,7 @@
 <a href="ky-su.html">Giang hồ ký sự</a>
 <a href="hau-truong.html">Hậu trường</a>
 <a href="ve-que.html">Về quê ăn Tết</a>
+<a href="chuyen/du-ky.html">Tủ du ký</a>
 <a href="so-nam.html">Sổ cuối năm</a>
 </div></div>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
@@ -95,6 +96,9 @@
   </fieldset>
   <fieldset>
    <legend>Thời tiết giang hồ</legend>
+   <p class="note">Tranh đổi mùa theo tháng ở Việt Nam. Chế độ tự động lấy thời tiết Bình Long từ <a href="https://open-meteo.com/">Open-Meteo</a>, không cần vị trí của bạn. Khi mất mạng, cảnh đổi theo mùa và giờ.</p>
+   <p class="note" id="weather-source" aria-live="polite"></p>
+   <label><input type="checkbox" id="season-on" checked> Vẽ thêm cỏ cây theo mùa</label>
    <div class="periods">
     <label>Ban ngày<select id="weather-day"></select></label>
     <label>Ban đêm<select id="weather-night"></select></label>

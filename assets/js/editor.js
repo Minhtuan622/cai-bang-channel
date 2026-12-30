@@ -274,7 +274,7 @@
   field('text',type==='member'?'Lời chào nhân vật':'Nội dung','textarea').required=true
   if(['post','video','photo'].includes(type)){
     if(type!=='photo')field('milestone','Bang sử · Lời dẫn cho cột mốc (nếu có)')
-    const series=field('series','Cùng câu chuyện · dùng chung tên để ghép video, ký sự và ảnh')
+    const series=field('series','Tủ du ký · dùng chung tên để ghép video, ký sự và ảnh')
     series.setAttribute('list','series-names')
     const names=node('datalist',form)
     names.id='series-names'

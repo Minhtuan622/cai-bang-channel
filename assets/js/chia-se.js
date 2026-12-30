@@ -5,4 +5,4 @@ document.getElementById('share').onclick=async e=>{
   else {await navigator.clipboard.writeText(location.href);button.textContent='Đã chép liên kết'}
  }catch(error){if(error.name!=='AbortError')chepTay('Liên kết',location.href)}
 }
-window.addEventListener('DOMContentLoaded',()=>{if(document.querySelector('article').dataset.kind!=='video')window.bangAward?.('story')})
+window.addEventListener('DOMContentLoaded',()=>{if(['post','friend'].includes(document.querySelector('article')?.dataset.kind))window.bangAward?.('story')})
