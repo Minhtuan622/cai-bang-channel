@@ -2,7 +2,7 @@
   const menu = document.querySelector('#menu')
   const toggle = document.querySelector('.toggle')
   const buttons = menu.querySelectorAll('.expand')
-  const mobile = matchMedia('(max-width: 760px)')
+  const mobile = matchMedia('(max-width: 960px)')
 
   function expand(selected) {
     buttons.forEach(button => {

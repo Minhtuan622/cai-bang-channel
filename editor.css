@@ -100,3 +100,9 @@ html .welcome .writing img{
 #health button{display:block;text-align:left;padding:8px 0;color:var(--wood-brown)}
 #review .cover{max-width:100%}
 @media(max-width:630px){.counts{grid-template-columns:1fr 1fr}}
+@media(max-width:950px){
+ #studio .tools :is(input,select),#edit :is(input,select,textarea){font-size:16px}
+ #studio .split{gap:24px;margin-block:24px}
+ #studio #list{max-height:min(40dvh,360px)}
+ .desk-title{flex-wrap:wrap;gap:8px 16px}
+}
