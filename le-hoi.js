@@ -128,6 +128,7 @@ function festival(date){
   return ''
 }
 const stage=document.querySelector('.weather')
+const root=new URL('.',document.currentScript.src)
 const select=document.querySelector('#festival-setting')||document.createElement('select')
 const choices={auto:'Theo lịch Việt Nam',off:'Tắt trang trí',...events}
 for(const [key,label] of Object.entries(choices))select.add(new Option(label,key))
@@ -295,6 +296,7 @@ function refreshFest(){
   html.removeAttribute('data-palette')
   html.style.removeProperty('--fest-edge')
   html.style.removeProperty('--fest-mark')
+  html.style.removeProperty('--fest-scene')
   chip.textContent=end.textContent=''
   if(!event)return
   const [name,icon,palette,date,line]=holidays[event]
@@ -304,6 +306,8 @@ function refreshFest(){
   const silk='<defs><radialGradient id="silk"><stop stop-color="#ffab38"/><stop offset=".65" stop-color="#de391c"/><stop offset="1" stop-color="#94161a"/></radialGradient></defs>'
   html.style.setProperty('--fest-edge',dataUrl(edges[event]))
   html.style.setProperty('--fest-mark',dataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-8 20 176 176">${silk}${icons[icon]}</svg>`))
+  // Tranh riêng của dịp lễ, phủ lên tranh đồi ở chân trang (vẽ bằng tao_canh.py).
+  html.style.setProperty('--fest-scene',`url("${new URL('canh/'+event+'.svg',root)}")`)
   chip.textContent=name+' · '+date
   end.textContent=line
 }
