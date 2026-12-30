@@ -242,7 +242,7 @@
       else{row.href=item.mail?mailURL:newsURL;row.onclick=()=>inbox.close()}
       body.append(row)
     }
-    if(!all.length)body.textContent='Túi thư còn trống. Thử tìm ba tín vật trên tranh Tổng đàn nhé.'
+    if(!all.length)baoTrong(body,'Túi thư còn trống. Thử tìm ba tín vật trên tranh Tổng đàn nhé.')
     inbox.querySelector('a.quiet').href=boardURL
     inbox.querySelector('a.quiet').onclick=()=>inbox.close()
     inbox.querySelector('button').onclick=()=>inbox.close()
@@ -313,4 +313,17 @@
   }
   window.hoiBang=(noiDung,dongY='Đồng ý')=>mo('Xin hỏi lại',noiDung,[['Thôi','khong','thoi'],[dongY,'co','dong-y']])
   window.chepTay=(tieuDe,chu)=>mo(tieuDe,'',[['Đóng','co','dong-y']],chu)
+})()
+
+// Lời nhắn khi chưa có gì: tay nải đặt xuống nghỉ chân.
+;(()=>{
+  const hinh=new URL('../img/small/logo.webp',document.currentScript.src).href
+  window.baoTrong=(cho,chu)=>{
+    const hop=document.createElement('div'),anh=new Image(),p=document.createElement('p')
+    hop.className='trong'
+    anh.src=hinh;anh.alt='';anh.width=72;anh.height=72
+    p.textContent=chu
+    hop.append(anh,p)
+    cho.replaceChildren(hop)
+  }
 })()

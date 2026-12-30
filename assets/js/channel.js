@@ -166,7 +166,7 @@ async function initChannel(){
    }
   }
   if(tales.length)findId('shelves').firstChild.click()
-  else node('p',findId('tales'),'Bang chủ còn đang dọn tay nải. Chưa có chuyện nào ở đây.')
+  else baoTrong(findId('tales'),'Bang chủ còn đang dọn tay nải. Chưa có chuyện nào ở đây.')
  }
  const board=findId('tin-moi')
  if(board){
@@ -287,7 +287,7 @@ async function initChannel(){
   }
   const first=findId('pins').firstChild
   if(first)first.click()
-  else findId('pins').textContent='Chưa có dấu chân nào.'
+  else baoTrong(findId('pins'),'Chưa có dấu chân nào.')
  }
  if(findId('news')||findId('notes')||findId('friends')){
   for(const [id,type,empty] of [['news','news','Chưa có tin mới.'],['notes','note','Chưa có lưu bút nào được đăng.'],['friends','friend','Chuyện đầu tiên đang chờ người kể.']]){
@@ -308,7 +308,7 @@ async function initChannel(){
      past.sort((a,b)=>b.date.localeCompare(a.date)).forEach(item=>showRecord(archive,item))
     }
    }else rows(type).forEach(x=>showRecord(target,x))
-   if(!target.children.length)node('p',target,empty)
+   if(!target.children.length)baoTrong(target,empty)
   }
  }
  if(typeof entries!=='undefined'&&document.querySelector('dialog')){
@@ -389,5 +389,6 @@ if(findId('guest')){
 }
 window.addEventListener('DOMContentLoaded',()=>initChannel().catch(()=>{
  if(findId("chuyen-moi"))findId("chuyen-moi").hidden=true
+ document.querySelectorAll('.cho').forEach(x=>x.classList.remove('cho'))
  node('p',document.querySelector('main'),'Không tải được nội dung mới. Hãy tải lại trang.','wrap')
 }))

@@ -103,3 +103,19 @@ html{scrollbar-color:var(--wood-brown) transparent}
 :root #menu .subnav a:is(:hover,:focus-visible){background:color-mix(in srgb,var(--sunset-amber) 24%,var(--bg))}
 :root #menu .subnav a[aria-current]{background:var(--giay);font-weight:700}
 :root #menu .subnav a[aria-current]::before{content:"";width:7px;height:7px;margin-right:10px;background:var(--sunset-amber);rotate:45deg}
+
+/* Chưa có gì: tay nải nghỉ chân giữa hai nét mực */
+.trong{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;margin:18px 0;padding:28px 20px;text-align:center;border:1px dashed var(--go);border-radius:3px;background:color-mix(in srgb,var(--sunset-amber) 6%,var(--bg))}
+.trong img{width:72px;height:auto;opacity:.9}
+.trong p{max-width:34ch;margin:0;font:600 20px/1.4 var(--font-display);color:var(--text)}
+.trong::after{content:"";width:90px;height:5px;background:var(--go);opacity:.55;mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
+:root #friends:has(.trong)+p{background:none;border:0;padding:0}
+
+/* Đang tải: một nét mực đang được quét */
+.cho:empty{min-height:96px;display:grid;place-content:center;justify-items:center;gap:10px}
+.cho:empty::before{content:"";width:150px;height:8px;background:var(--sunset-amber);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
+.cho:empty::after{content:"Đang mở tay nải…";font:italic 500 18px/1.4 var(--font-display);color:var(--text-muted)}
+@media(prefers-reduced-motion:no-preference){
+ .cho:empty::before{animation:quet-muc 1.1s ease-in-out infinite}
+ @keyframes quet-muc{from{clip-path:inset(0 100% 0 0)}60%{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+}
