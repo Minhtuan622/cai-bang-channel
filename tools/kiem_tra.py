@@ -1,4 +1,5 @@
 """Tìm liên kết hỏng và ảnh lỗi. Thoát mã 1 khi có lỗi để GitHub báo cho chủ kênh."""
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
@@ -51,6 +52,41 @@ def broken_image(file):
     return not head
 
 
+LOAI = {'video', 'post', 'event', 'member', 'place', 'photo', 'news', 'note', 'friend', 'gift', 'quote', 'behind'}
+
+
+def check_content(records):
+    """Lỗi dữ liệu làm trang hiện sai hoặc hai mục đè lên nhau."""
+    errors, seen = [], set()
+    places = {r.get('id') for r in records if r.get('type') == 'place'}
+    for row in records:
+        name = 'content.json: ' + str(row.get('id'))
+        if not re.fullmatch(r'[\w-]+', str(row.get('id', ''))):
+            errors.append(name + ' có mã không hợp lệ')
+        elif row['id'] in seen:
+            errors.append(name + ' trùng mã')
+        seen.add(row.get('id'))
+        if row.get('type') not in LOAI:
+            errors.append(name + ' sai loại')
+        if not row.get('title') or not row.get('text'):
+            errors.append(name + ' thiếu tiêu đề hoặc nội dung')
+        if row.get('date'):
+            try:
+                date.fromisoformat(row['date'])
+            except ValueError:
+                errors.append(name + ' sai ngày ' + row['date'])
+        elif row.get('type') in ('video', 'event'):
+            errors.append(name + ' thiếu ngày')
+        if row.get('place') and row['place'] not in places:
+            errors.append(name + ' gắn địa điểm không còn nữa')
+        if row.get('type') == 'place':
+            try:
+                float(row['lat']), float(row['lon'])
+            except (KeyError, ValueError):
+                errors.append(name + ' thiếu tọa độ')
+    return errors
+
+
 def check_local():
     errors, outside = [], {}
     for page in sorted([*ROOT.glob('*.html'), *(ROOT / 'chuyen').glob('*.html')]):
@@ -66,7 +102,9 @@ def check_local():
                 target = local_target(page, ref)
                 if target and not target.exists():
                     errors.append(f'{page.relative_to(ROOT)}: thiếu {ref}')
-    for item in json.loads((ROOT / 'data'/'content.json').read_text()):
+    records = json.loads((ROOT / 'data'/'content.json').read_text())
+    errors += check_content(records)
+    for item in records:
         photo = item.get('photo', '')
         if re.fullmatch('[a-z]+', photo) and not (ROOT / 'assets' / 'img' / 'photos' / (photo + '.jpg')).exists():
             errors.append(f'content.json: {item["id"]} thiếu ảnh {photo}')

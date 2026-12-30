@@ -19,12 +19,19 @@ jobs:
       - run: python3 -B -m unittest discover -s tools
       - name: Cài công cụ đọc danh sách video công khai
         run: echo 'yt-dlp==2026.12.12 --hash=sha256:76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974' | python3 -m pip install --require-hashes --no-deps -r /dev/stdin
-      - run: python3 tools/dong_bo.py
-      - name: Xuất bản khi có thay đổi
+      # Chủ kênh có thể đăng bài đúng lúc đang đồng bộ. Đẩy không được thì lấy bản mới rồi đồng bộ lại.
+      - name: Đồng bộ và xuất bản khi có thay đổi
         run: |
-          git add data assets/img/small/video
-          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Đồng bộ video và trang chia sẻ"
-          git push
+          for lan in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 tools/dong_bo.py
+            git add data assets/img/small/video
+            git diff --cached --quiet && exit 0
+            git commit -m "Đồng bộ video và trang chia sẻ"
+            git push origin HEAD:main && exit 0
+          done
+          echo "::error::Không đẩy được bản đồng bộ sau 3 lần"
+          exit 1

@@ -186,6 +186,9 @@ def statistics(xml, rows, channel):
     prior = json.loads(target.read_text()) if target.exists() else {}
     stamp = datetime.now(TZ).isoformat(timespec='seconds')
     info = {'updated':stamp, 'videos':{}}
+    # Hôm nào YouTube không trả số người đăng ký thì giữ số lần trước.
+    if prior.get('subscribers'):
+        info['subscribers'] = prior['subscribers']
     for row in rows:
         m = ID.search(row.get('video',''))
         if row['type']=='video' and m:

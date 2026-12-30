@@ -453,7 +453,11 @@
    const remove=node('button',form,'Gỡ khỏi bản nháp')
    remove.className='delete-item'
    remove.type='button'
-   remove.onclick=async()=>{if(await hoiBang('Gỡ mục này khỏi bản nháp?','Gỡ')){records=records.filter(x=>x.id!==old.id);persist();edit()}}
+   remove.onclick=async()=>{if(await hoiBang('Gỡ mục này khỏi bản nháp?','Gỡ')){
+      // Mục từng gắn với địa điểm này được gỡ ghim, khỏi trỏ vào chỗ không còn.
+      records=records.filter(x=>x.id!==old.id).map(x=>{if(x.place!==old.id)return x;const {place,...rest}=x;return rest})
+      persist();edit()
+     }}
   }
   form.onsubmit=e=>{
    e.preventDefault()
