@@ -98,7 +98,17 @@
      connected.forEach(v=>sections.get(id).videos.add(v))
    }
    const target=new URLSearchParams(location.search).get('nhom')
-   numbers.textContent=sections.size+' câu chuyện'
+   const told=data.filter(x=>x.type==='behind')
+   numbers.textContent=told.length+sections.size+' câu chuyện'
+   for(const x of told){
+     const article=node('article',behind)
+     if(x.photo){const pic=node('img',node('div',article,'','negatives'));pic.alt=x.title;pic.loading='lazy';pic.src=photoURL(x.photo)}
+     const copy=node('div',article)
+     node('p',copy,date(x)||'Chuyện sau ống kính','eyebrow')
+     node('h2',copy,x.title)
+     node('p',copy,x.text).style.whiteSpace='pre-line'
+     videoLink(copy,x.video)
+   }
    for(const [key,group] of [...sections].sort(([a],[b])=>Number(b===target)-Number(a===target))){
      const article=node('article',behind)
      const images=node('div',article,'','negatives')

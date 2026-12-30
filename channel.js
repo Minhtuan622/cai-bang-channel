@@ -261,9 +261,16 @@ async function initChannel(){
      }
      strip.children[item.album.findIndex(x=>x.photo===item.photo)]?.click()
     }
-    const related=rows('post').filter(x=>x.photo&&(x.photo===item.photo||item.album?.some(s=>s.photo===x.photo)))
+    const here=x=>x.place===item.id||Boolean(x.photo&&(x.photo===item.photo||item.album?.some(s=>s.photo===x.photo)))
+    const related=rows('post').filter(here)
     for(const post of related){
      node('a',findId('place'),'Đọc ký sự · '+post.title+' →','quiet').href='bai-viet.html?id='+encodeURIComponent(post.id)
+    }
+    for(const video of rows('video').filter(v=>v.place===item.id||related.some(p=>p.series&&p.series===v.series))){
+     playLink(node('a',findId('place'),'▶ Xem video · '+video.title,'quiet'),video)
+    }
+    for(const shot of rows('photo').filter(x=>x.place===item.id)){
+     node('a',findId('place'),'Xem ảnh · '+shot.title+' →','quiet').href='nhat-ky-anh.html?anh='+encodeURIComponent(shot.id)
     }
     const controls=node('div',findId('place'),'','row')
     if(stops.length>1){
