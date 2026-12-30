@@ -302,13 +302,17 @@
       }
     }
   }
+  let scrolled=-1000
+  addEventListener('scroll',()=>{scrolled=performance.now()},{passive:true})
   function frame(){
     const now=performance.now()
+    // Đang cuộn thì nhường máy cho việc cuộn, tranh trời đứng yên trong chốc lát.
+    if(now-scrolled<150){last=now;timer=setTimeout(frame,150);return}
     t+=Math.min(.12,(now-last)/1000)
     last=now
     paint()
     const slow=mode==='fog'||(night&&mode==='sky'&&(select.value!=='auto'||(t-epoch)%22>1.42))
-    if(mode!=='off'&&mode!=='cloud'&&!reduced.matches)timer=setTimeout(frame,slow?90:42)
+    if(mode!=='off'&&mode!=='cloud'&&!reduced.matches)timer=setTimeout(frame,slow?90:mode==='light'?66:42)
   }
   function resume(){
     clearTimeout(timer)

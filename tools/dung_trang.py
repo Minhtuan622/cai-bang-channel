@@ -15,6 +15,12 @@ REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / '_site'
 
 
+# Trình duyệt tải trước trang khi khách rê chuột hoặc chạm vào liên kết, nên bấm là hiện ngay.
+TAI_TRUOC = ('<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},'
+             '{"not":{"href_matches":"/*quan-tri*"}},{"not":{"selector_matches":"[download]"}}]},'
+             '"eagerness":"moderate"}]}</script>\n')
+
+
 def version_assets():
     # Ghép những nhóm stylesheet liền nhau, giữ thứ tự CSS riêng của từng trang.
     css = SITE / 'assets/css'
@@ -36,6 +42,8 @@ def version_assets():
         for links, bundle in bundles.items():
             updated = updated.replace(links, bundle)
         updated = pattern.sub(lambda m: m[1]+'?v='+versions[m[1]], updated)
+        if page.name != 'quan-tri.html':
+            updated = updated.replace('</head>', TAI_TRUOC + '</head>', 1)
         if updated != html:
             page.write_text(updated)
 

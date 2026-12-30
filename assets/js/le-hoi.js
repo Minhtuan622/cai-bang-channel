@@ -381,7 +381,7 @@ function paint(url,event,original){
     if(!hangs&&ids[3]!==ids[4])draw(fest,name==='doi'?.71:x-.09,1,.18,1,false,1)
    }
   }
-  const blob=await new Promise(done=>layer.toBlob(done,'image/jpeg',.96))
+  const blob=await new Promise(done=>layer.toBlob(done,'image/jpeg',.9))
   return URL.createObjectURL(blob)
  })())
  return painted.get(key)
