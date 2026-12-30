@@ -150,6 +150,7 @@ if(typeof document!=='undefined'){
     get('dem').textContent=history.length-1
   }
   function stop(){
+    for(const cell of cells)for(const animation of cell.getAnimations())animation.cancel()
     worker?.terminate()
     worker=null
     busy=false
@@ -183,6 +184,15 @@ if(typeof document!=='undefined'){
     const note=color(side)+' · '+names[Math.abs(b[i])]+' '+square(i)+(b[j]?' × '+names[Math.abs(b[j])]+' ':' → ')+square(j)
     history.push({b:after(b,move),side:-side,move,note})
     refresh()
+    if(!document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const dx=(i%9-j%9)*100,dy=(rank(i)-rank(j))*100
+      cells[j].animate([
+        {transform:'translate('+dx+'%,'+dy+'%) scale(1.06)',zIndex:3},
+        {transform:'translate(0,-5%) scale(1.06)',offset:.78,zIndex:3},
+        {transform:'none',zIndex:3}
+      ],{duration:260,easing:'ease-out'})
+      if(b[j])cells[j].animate([{filter:'brightness(1.5)'},{filter:'none'}],{delay:210,duration:190})
+    }
   }
   get('lui').onclick=()=>{
     stop()

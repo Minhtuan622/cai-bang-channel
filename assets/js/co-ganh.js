@@ -1,0 +1,124 @@
+// Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
+const directions=[-5,5,-1,1,-6,6,-4,4]
+const links=Array.from({length:25},(_,i)=>directions.slice(0,i%2?4:8).map(d=>i+d)
+  .filter(j=>j>=0&&j<25&&Math.abs(i%5-j%5)<=1))
+export function start(){
+  return {b:[-1,-1,-1,-1,-1, -1,0,0,0,-1, -1,0,0,0,1, 1,0,0,0,1, 1,1,1,1,1],side:1,trap:null}
+}
+function pairs(b,i,side){
+  return links[i].filter(j=>b[j]===-side&&links[i].includes(2*i-j)&&b[2*i-j]===-side)
+}
+export function legal({b,side,trap}){
+  const moves=[]
+  b.forEach((p,i)=>{
+    if(p===side)for(const j of links[i])if(!b[j]&&(trap===null||trap===j))moves.push([i,j])
+  })
+  return moves
+}
+export function move(state,[i,j]){
+  const {side}=state,b=state.b.slice()
+  b[i]=0
+  b[j]=side
+  const ganh=pairs(b,j,side)
+  for(const k of ganh)b[k]=side
+  // Tìm tất cả nhóm còn đường thoát từ các điểm trống.
+  const free=new Set(b.flatMap((p,k)=>p?[]:[k]))
+  for(const k of free)for(const v of links[k])if(b[v]===-side)free.add(v)
+  const vay=[]
+  b.forEach((p,k)=>{
+    if(p===-side&&!free.has(k)){b[k]=side;vay.push(k)}
+  })
+  const bay=!ganh.length&&!vay.length&&pairs(b,i,-side).length&&links[i].some(k=>b[k]===-side)
+  return {b,side:-side,trap:bay?i:null,ganh,vay,last:[i,j]}
+}
+export function choose(state){
+  let best=-Infinity,choice
+  for(const m of legal(state)){
+    const s=move(state,m)
+    let value=100
+    for(const reply of legal(s)){
+      const t=move(s,reply)
+      value=Math.min(value,state.side*t.b.reduce((a,p)=>a+p,0)+(t.trap===null?0:2))
+    }
+    value+=Math.random()
+    if(value>best){best=value;choice=m}
+  }
+  return choice
+}
+
+if(typeof document!=='undefined'){
+  const get=id=>document.getElementById(id)
+  const board=get('ky-ban'),mode=get('kieu'),color=p=>p>0?'Đỏ':'Chàm'
+  const coord=i=>'ABCDE'[i%5]+(5-Math.floor(i/5))
+  let history=[],duo=false,selected=null,timer=null,end=''
+  const current=()=>history.at(-1)
+  const cells=links.map((_,i)=>{
+    const c=document.createElement('button')
+    board.append(c)
+    c.onclick=()=>{
+      if(timer||end)return
+      if(current().b[i]===current().side){
+        selected=selected===i?null:i
+        draw()
+      }else if(legal(current()).some(([a,z])=>selected===a&&i===z))play([selected,i])
+    }
+    return c
+  })
+  function draw(){
+    const s=current(),{b,side,trap,last}=s,moves=legal(s)
+    const count=b.filter(p=>p===1).length
+    get('do').textContent='Đỏ · '+count
+    get('cham').textContent='Chàm · '+(16-count)
+    get('bao').textContent=end||(timer?'Máy đang tính…':'Lượt '+color(side))
+    get('goi-y').textContent=end?'Chọn Ván mới để chơi tiếp.':trap!==null?'Bẫy mở! Phải gánh ở '+coord(trap)+'.':selected===null?'Chọn quân rồi chọn điểm đến.':'Đi từ '+coord(selected)+' đến một chấm xanh.'
+    cells.forEach((c,i)=>{
+      const valid=moves.some(([a,z])=>a===selected&&z===i)
+      c.disabled=!!timer||!!end||(!valid&&!moves.some(m=>m[0]===i))
+      c.className=[b[i]?'piece':'',b[i]>0?'red':'',selected===i?'picked':'',valid?'target':'',last?.includes(i)?'recent':'',trap===i?'bay':''].join(' ')
+      c.setAttribute('aria-label',coord(i)+' · '+(b[i]?color(b[i]):valid?'Đi đến':'Trống'))
+    })
+    get('lui').disabled=history.length===1
+    get('dem').textContent=history.length-1
+    const log=get('so-nuoc')
+    log.replaceChildren()
+    for(const t of history.slice(1)){
+      const li=document.createElement('li')
+      li.textContent=color(-t.side)+' · '+t.last.map(coord).join(' → ')+(t.ganh.length?' · Gánh '+t.ganh.length:'')+(t.vay.length?' · Vây '+t.vay.length:'')
+      log.append(li)
+    }
+    log.scrollTop=log.scrollHeight
+  }
+  function refresh(){
+    clearTimeout(timer)
+    timer=null
+    selected=null
+    const s=current()
+    const repeat=history.filter(t=>t.side===s.side&&t.trap===s.trap&&t.b.join()===s.b.join()).length>=3
+    end=!legal(s).length?color(-s.side)+' thắng!':repeat?'Hòa · Lặp thế ba lần':''
+    if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s)),640)
+    draw()
+  }
+  function play(m){
+    const s=move(current(),m)
+    history.push(s)
+    refresh()
+    if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      for(const i of [...s.ganh,...s.vay])cells[i].animate([{transform:'rotateY(90deg)'},{transform:'none'}],{duration:340})
+  }
+  get('lui').onclick=()=>{
+    history.pop()
+    if(!duo&&current().side<0)history.pop()
+    refresh()
+  }
+  async function reset(){
+    if(history.length>1&&!end&&!await window.hoiBang('Bỏ ván đang chơi để bắt đầu lại?','Ván mới')){
+      mode.value=duo?'two':'cpu'
+      return
+    }
+    history=[start()]
+    duo=mode.value==='two'
+    refresh()
+  }
+  get('van-moi').onclick=mode.onchange=reset
+  reset()
+}

@@ -16,3 +16,12 @@
  .dinh h1{top:48px;font-size:44px}
  .dinh :is(a,button),.chon button{font-size:14px}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) #ky-ban .picked{scale:1.08;translate:0 -4%;z-index:2;transition:scale .14s,translate .14s}
+ html:not(.still) #ky-ban .danger::before{animation:canh-chieu .44s ease-out 2}
+ html:not(.still) #ky-ban .piece.target::before{animation:diem-den .24s ease-out}
+ html:not(.still) #ky-ban .target:not(.piece)::after{animation:diem-den .24s ease-out}
+}
+@keyframes canh-chieu{50%{box-shadow:0 0 0 6px #dc481957;scale:1.08}}
+@keyframes diem-den{from{scale:.5;opacity:.1}}

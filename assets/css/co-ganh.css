@@ -1,0 +1,13 @@
+.ganh #ky-ban{aspect-ratio:1;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+.ganh #ky-ban svg{stroke-width:1.25}
+.ganh #ky-ban .piece::before{inset:15%;background:radial-gradient(ellipse at 35% 23%,#53657a,#203044 76%);border-color:#1d2634;box-shadow:inset 0 0 0 2px #fde3aaab,0 3px 3px #34200e66}
+.ganh #ky-ban .piece.red::before{background:radial-gradient(ellipse at 35% 23%,#d25b3d,#891f0f 76%);border-color:#891f0f}
+.ganh #ky-ban .piece::after{inset:17%;background:#ffe7bb}
+.ganh #ky-ban .recent.piece::before{outline:3px solid #d89833}
+.ganh #ky-ban .piece:is(.picked,:enabled:hover)::before{outline:4px solid #478869}
+.ganh #ky-ban .bay::before{inset:24%;mask:url(../img/vong-but.svg) center/contain no-repeat;background:#da4a23}
+.ganh #ky-ban .target:not(.piece)::after{inset:38%}
+.ganh #do{color:#a63820}
+.ganh #cham{color:#304d71}
+.night .ganh #do{color:#ff997c}
+.night .ganh #cham{color:#a9ccfa}

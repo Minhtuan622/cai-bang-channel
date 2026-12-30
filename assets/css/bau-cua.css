@@ -1,0 +1,32 @@
+.chieu{width:min(93%,1020px);margin:10px auto 56px;display:grid;grid-template-columns:1.7fr 1fr;align-items:center;gap:5%}
+#mat{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(#f8ebcff0,#ead7b5ee),var(--tho) #ffeccc;border:6px double #865e37;box-shadow:0 7px 22px #46250424}
+#mat button{font:700 clamp(20px,3vw,29px)/1.2 var(--font-display);color:#472715;border:1px solid #88613b88;position:relative;padding:6% 0;opacity:1}
+#mat button:enabled:hover{background:#ffde9680}
+#mat button.trung{background:#ffda89;box-shadow:inset 0 0 0 3px #943719}
+#mat b:not(:empty){display:grid;place-items:center;position:absolute;top:4%;right:4%;width:1.9em;height:1.9em;background:#96280f;color:#fff0cb;font:700 clamp(14px,2vw,19px) var(--font-body);border-radius:48%;border:2px double #f7d89c}
+.chieu .hinh{display:block;background-image:url(../img/muc/bau-cua.webp);background-size:300% 200%;aspect-ratio:1}
+.h1{background-position:50% 0}
+.h2{background-position:100% 0}
+.h3{background-position:0 100%}
+.h4{background-position:50% 100%}
+.h5{background-position:100% 100%}
+#mat i{width:85%;margin:auto}
+.bat{text-align:center}
+#vi{font:700 24px var(--font-display);color:var(--go)}
+#dia{display:flex;gap:5%;justify-content:center;padding:8% 0;border-block:1px solid var(--rim);margin:10px 0 14px}
+#dia i{width:24%;aspect-ratio:1;display:grid;place-items:center;background-color:#ffedcd;border:3px double #a2774d;box-shadow:0 3px #805532;border-radius:14%;color:#93361c;font:700 34px var(--font-display)}
+#dia i:first-child{rotate:-7deg}
+#dia i:last-child{rotate:6deg}
+#lac{background:#96341d;color:#fff2d6;padding:10px 26px;font:700 23px var(--font-display);margin:12px auto;border:3px double #ffe4b2}
+.bat button:disabled{opacity:.5;cursor:default}
+.bat small{color:var(--go)}
+#dia.lac i{animation:xoc .16s 4 alternate ease-in-out}
+#dia.lac i:nth-child(2){animation-direction:alternate-reverse}
+@keyframes xoc{from{transform:translateY(8%) rotate(-20deg)}to{transform:translateY(-16%) rotate(22deg)}}
+@media(max-width:760px){
+ .chieu{display:block;max-width:480px}
+ #dia{padding:10px 0;margin:2px 0 6px}
+ #dia i{width:17%}
+ #lac{margin:5px auto}
+ .bat{margin-top:8px}
+}
