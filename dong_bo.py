@@ -105,6 +105,51 @@ def covers(items):
                 print('Chưa lấy được ảnh bìa',match[1])
 
 
+def statistics(xml, rows, channel):
+    """Store public counters separately so that editor drafts never include them."""
+    target = ROOT/'thong-ke.json'
+    prior = json.loads(target.read_text()) if target.exists() else {}
+    stamp = datetime.now(TZ).isoformat(timespec='seconds')
+    info = {'updated':stamp, 'videos':{}}
+    for row in rows:
+        m = ID.search(row.get('video',''))
+        if row['type']=='video' and m:
+            info['videos'][m[1]] = prior.get('videos',{}).get(m[1],{})
+    for entry in ET.fromstring(xml).findall('a:entry',NS):
+        vid = entry.findtext('yt:videoId', namespaces=NS)
+        if vid not in info['videos']:
+            continue
+        record = info['videos'][vid]
+        stats = entry.find('m:group/m:community/m:statistics',NS)
+        if stats is not None and stats.get('views','').isdigit():
+            record.update(views=int(stats.get('views')),asOf=stamp)
+        record['published'] = entry.findtext('a:published', namespaces=NS)
+    try:
+        html = fetch(f'{YT}/channel/{channel}?hl=en').decode(errors='replace')
+        match = re.search(r'([0-9][0-9.,]*[KMB]?) subscribers?\b',html)
+        if match:
+            info['subscribers'] = match[1]
+    except OSError:
+        print('Chưa có số đăng ký công khai')
+    for vid, record in info['videos'].items():
+        if record.get('seconds') and record.get('asOf')==stamp:
+            continue
+        try:
+            with urlopen(f'{YT}/watch?v={vid}', timeout=7) as response:
+                page = response.read(3500000).decode(errors='replace')
+        except OSError:
+            continue
+        length = re.search(r'itemprop="duration" content="PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?"',page)
+        if length:
+            seconds = sum(int(x or 0)*unit for x,unit in zip(length.groups(),(3600,60,1)))
+            if seconds:
+                record['seconds'] = seconds
+        views = re.search(r'itemprop="interactionCount" content="(\d+)"',page)
+        if views and record.get('asOf')!=stamp:
+            record.update(views=int(views[1]),asOf=stamp)
+    target.write_text(json.dumps(info,indent=2,sort_keys=True)+'\n')
+
+
 def run():
     source, state = ROOT/'content.json', ROOT/'youtube.json'
     data = json.loads(source.read_text())
@@ -120,6 +165,7 @@ def run():
     merged = merge(data, seen, entries)
     print(f'{channel} · Thêm {len(merged)-len(data)} video')
     covers(merged)
+    statistics(xml,merged,channel)
     if merged != data:
         source.write_text(json.dumps(merged, ensure_ascii=False, indent=2)+'\n')
     state.write_text(json.dumps(dict(channel=channel,seen=sorted(seen)),indent=2)+'\n')

@@ -24,7 +24,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add fast/video content.json youtube.json chuyen sitemap.xml feed.xml
+          git add thong-ke.json fast/video content.json youtube.json chuyen sitemap.xml feed.xml
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
