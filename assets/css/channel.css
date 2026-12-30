@@ -698,6 +698,9 @@ html.js footer.wrap:not(.near)::before{background-image:none}
 .farewell small span{color:var(--sunset-amber)}
 .farewell img{margin-right:-6px}
 .night .farewell img{filter:drop-shadow(0 0 4px #f7e1bc66)}
+/* Lối vào cho người trong bang: chữ nhỏ, vùng chạm đủ lớn cho ngón tay */
+.farewell .loi-quan-tri{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font:500 13px/1.4 var(--font-body);color:var(--wood-brown);text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.night .farewell .loi-quan-tri{color:var(--paper-white)}
 @media(max-width:700px){
  footer.wrap::before{
   background-size:125% auto;background-position:right bottom;
