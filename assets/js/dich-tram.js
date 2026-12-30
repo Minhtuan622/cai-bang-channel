@@ -54,7 +54,7 @@
    list.replaceChildren()
    try{
      const items=Object.keys(localStorage).filter(k=>k.startsWith('cb-envelope-')).map(key=>({key,...read(key)}))
-     if(!items.length)list.textContent='Chưa có thư. Viết vài dòng cho mình ở trên nhé.'
+     if(!items.length)baoTrong(list,'Chưa có thư. Viết vài dòng cho mình ở trên nhé.')
      const now=Date.now()
      const rank=l=>l.opened?2:l.due>now?1:0
      for(const item of items.sort((a,b)=>rank(a)-rank(b)||a.due-b.due)){
