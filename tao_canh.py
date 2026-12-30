@@ -186,9 +186,10 @@ GRAIN = ('<filter id="in" x="0" y="0" width="2172" height="724" filterUnits="use
          '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.3" result="hat"/>'
          '<feComposite in="net" in2="hat" operator="in"/></filter>')
 
-folder = Path(__file__).parent / 'canh'
-folder.mkdir(exist_ok=True)
-for name, body in SCENES.items():
-    (folder / f'{name}.svg').write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="2172" height="724" viewBox="0 0 2172 724"><defs>{GRAIN}</defs><g filter="url(#in)">{body}</g></svg>\n')
-print(len(SCENES), 'tranh')
+if __name__ == '__main__':
+    folder = Path(__file__).parent / 'canh'
+    folder.mkdir(exist_ok=True)
+    for name, body in SCENES.items():
+        (folder / f'{name}.svg').write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="2172" height="724" viewBox="0 0 2172 724"><defs>{GRAIN}</defs><g filter="url(#in)">{body}</g></svg>\n')
+    print(len(SCENES), 'tranh')

@@ -298,7 +298,7 @@ function refreshFest(){
   html.style.removeProperty('--fest-mark')
   html.style.removeProperty('--fest-scene')
   chip.textContent=end.textContent=''
-  if(!event)return
+  if(!event){queueMicrotask(dressAll);return}
   const [name,icon,palette,date,line]=holidays[event]
   html.dataset.festival=event
   html.dataset.palette=palette
@@ -310,7 +310,118 @@ function refreshFest(){
   html.style.setProperty('--fest-scene',`url("${new URL('canh/'+event+'.svg',root)}")`)
   chip.textContent=name+' · '+date
   end.textContent=line
+  queueMicrotask(dressAll)
 }
+// Điểm thêm vào tranh thủy mặc. Mỗi bức: [chỗ treo...], [chỗ đặt...], mỗi chỗ là [ngang, dọc, cỡ] theo tỉ lệ tranh.
+const spots={
+ 'giang-ho':[[[.45,0,1],[.95,0,.75]],[[.52,1,.8]]],
+ 'hoi-quan':[[[.41,0,1.1],[.55,0,.8]],[[.43,1,1]]],
+ 'hoi-du-ky':[[[.42,0,1],[.9,0,.9]],[[.9,1,.9]]],
+ 'hoi-doi-thuong':[[[.86,0,.95]],[[.9,1,.9]]],
+ 'hoi-tam-su':[[[.64,0,.9],[.9,0,1]],[[.89,1,.85]]],
+ 'len-duong':[[[.37,0,1],[.52,0,.75]],[[.45,1,.85]]],
+ 'quan-nuoc':[[[.5,0,.6],[.84,0,.65]],[[.9,1,.55]]],
+ 'the-chuyen':[[[.45,0,.85],[.9,0,.9]],[[.1,1,.85]]],
+ 'the-hoi-quan':[[[.57,0,.85],[.85,0,.8]],[[.92,1,.8]]],
+ 'the-nhat-ky':[[[.3,0,.65],[.66,0,.65]],[[.93,1,.7]]],
+ 'doi':[[[.34,0,1],[.92,0,.8]],[[.56,1,.9]]],
+}
+const painting=url=>{
+ const m=url&&url.match(/(?:^|\/)([a-z-]+?)(-dem)?\.webp$/)
+ return m&&Object.hasOwn(spots,m[1])?{name:m[1],night:Boolean(m[2])}:null
+}
+const load=src=>new Promise((done,fail)=>{const i=new Image();i.onload=()=>done(i);i.onerror=fail;i.src=src})
+const painted=new Map()
+function paint(url,event){
+ const key=event+' '+url
+ if(!painted.has(key))painted.set(key,(async()=>{
+  const {name,night}=painting(url)
+  const [base,hang,ground]=await Promise.all([load(url),...['treo','dat'].map(k=>load(new URL(`tranh/${event}-${k}.svg`,root).href))])
+  const w=base.naturalWidth,h=base.naturalHeight
+  const layer=document.createElement('canvas')
+  layer.width=w;layer.height=h
+  const pen=layer.getContext('2d')
+  const [top,bottom]=spots[name]
+  top.forEach(([x,,s],i)=>{
+   const size=h/724*s*(i?.8:1)*(h<800&&w/h<2.5?1.15:1)
+   pen.drawImage(hang,x*w-200*size,0,400*size,320*size)
+  })
+  for(const [x,y,s] of bottom){const size=h/724*s*.8;pen.drawImage(ground,x*w-200*size,y*h-400*size,400*size,400*size)}
+  if(night){pen.globalCompositeOperation='source-atop';pen.fillStyle='#08142c73';pen.fillRect(0,0,w,h)}
+  const out=document.createElement('canvas')
+  out.width=w;out.height=h
+  const ink=out.getContext('2d')
+  ink.drawImage(base,0,0)
+  ink.drawImage(layer,0,0)
+  const blob=await new Promise(done=>out.toBlob(done,'image/jpeg',.9))
+  return URL.createObjectURL(blob)
+ })())
+ return painted.get(key)
+}
+const absolute=src=>new URL(src,location.href).href
+async function dress(img){
+ const src=img.getAttribute('src')
+ if(!src)return
+ if(!src.startsWith('blob:')){
+  if(!painting(src))return
+  img.dataset.goc=src
+  img.dataset.gocSet=img.getAttribute('srcset')||''
+ }else if(img.dataset.phu===current)return
+ const goc=img.dataset.goc
+ if(!goc)return
+ if(!current){
+  if(!src.startsWith('blob:'))return
+  if(img.dataset.gocSet)img.srcset=img.dataset.gocSet
+  img.src=goc
+  return
+ }
+ // Bức lớn nhất trong srcset để tranh ghép không bị mờ trên màn hình nét.
+ const big=img.dataset.gocSet.split(',').map(s=>s.trim().split(' ')[0]).filter(Boolean).pop()||goc
+ const event=current
+ try{
+  const url=await paint(absolute(window.bangSaver?goc:big),event)
+  if(event!==current||img.dataset.goc!==goc)return
+  img.dataset.phu=event
+  img.removeAttribute('srcset')
+  img.src=url
+ }catch{}
+}
+const watched=new WeakSet()
+function dressImage(img){
+ if(watched.has(img))return dress(img)
+ watched.add(img)
+ new MutationObserver(()=>{if(!img.getAttribute('src')?.startsWith('blob:'))dress(img)}).observe(img,{attributes:true,attributeFilter:['src','srcset']})
+ // Ảnh tải lười chỉ ghép khi sắp hiện ra.
+ if(img.loading==='lazy'&&!img.complete)img.addEventListener('load',()=>dress(img),{once:true})
+ else dress(img)
+}
+// Tranh làm nền bằng CSS: ghép rồi đưa lại qua biến --t-<tên tranh>.
+const grounds=[['.community,.lead','hoi-quan'],['.lead','giang-ho'],['.mast','doi']]
+async function dressGrounds(){
+ const night=document.documentElement.classList.contains('night')
+ const event=current
+ for(const [where,name] of grounds){
+  const variable=`--t-${name}${night?'-dem':''}`
+  for(const v of [`--t-${name}`,`--t-${name}-dem`])document.documentElement.style.removeProperty(v)
+  if(!event||!document.querySelector(where))continue
+  try{
+   const url=await paint(new URL(name+(night?'-dem':'')+'.webp',root).href,event)
+   if(event===current)document.documentElement.style.setProperty(variable,`url("${url}")`)
+  }catch{}
+ }
+}
+function dressAll(){
+ document.querySelectorAll('img').forEach(dressImage)
+ dressGrounds()
+}
+new MutationObserver(list=>{
+ for(const change of list)for(const node of change.addedNodes){
+  if(node.nodeName==='IMG')dressImage(node)
+  else node.querySelectorAll?.('img').forEach(dressImage)
+ }
+}).observe(document.body,{childList:true,subtree:true})
+document.addEventListener('bang-theme',dressGrounds)
+
 function choose(value){
  select.value=value
  try{
