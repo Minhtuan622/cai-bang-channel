@@ -22,6 +22,7 @@
  try{saver=saver||localStorage.getItem('cb-saver')==='1'}catch{}
  window.bangSaver=saver
  root.classList.toggle('saver',saver)
+ try{root.classList.toggle('still',saver||localStorage.getItem('cb-motion')==='off')}catch{}
  const compact=saver
  const original=src=>compact?src:src.replace(/^assets\/img\/small\//,'assets/img/')
  // Start just the selected cover before the parser reaches the gallery.

@@ -560,7 +560,7 @@ header.wrap .social>:is(a,button){width:40px;min-width:40px;min-height:44px;just
 #chuyen-moi .film-facts{margin:14px 0 22px}
 .poster{display:block;position:relative}
 .poster span,.frame::after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 20px;background:#211c17e8;color:#fff8ee;border-radius:4px;font:600 16px/1.6 var(--font-body);white-space:nowrap}
-.frame::after{content:'▶';border-radius:50%;padding:9px 13px 9px 16px}
+.frame::after{content:'▶︎';border-radius:50%;padding:9px 13px 9px 16px}
 .poster:hover span,.frame:hover::after{background:var(--sunset-amber);color:var(--warm-black)}
 #screen{width:min(96vw,1000px);max-height:96dvh;border-radius:7px;padding:0 0 12px}
 #screen .stage-film{background:#090909;aspect-ratio:16/9;max-height:68dvh}

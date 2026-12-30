@@ -223,6 +223,7 @@ function climate(){
  const season=Math.floor(((month+10)%12)/3)
  ;[branch,grass]=read('cb-season')==='off'?[]:seasons[season]
  const style=document.documentElement.style
+ style.setProperty('--canh',branch?mark(branch):'none')
  style.setProperty('--grass',grass?mark(grass):'none')
  style.setProperty('--air',['fog','sun','wisps','cloud','rain'].includes(sky)?mark(sky):'none')
  window.bangClimate={period,autoMode,live:!!real}

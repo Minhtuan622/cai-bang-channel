@@ -101,7 +101,7 @@ def render(years,groups,picture,video_id,save):
     def film(r):
         title=esc(r['title'])
         m=video_id.search(r.get('video',''))
-        play=f'<a class="poster" href="{link(r)}" data-play="{m[1]}" data-title="{title}" aria-label="Xem {title}" aria-haspopup="dialog"><img loading="lazy" src="{esc(image(r))}" alt=""><span>▶ Xem</span></a>' if m else ''
+        play=f'<a class="poster" href="{link(r)}" data-play="{m[1]}" data-title="{title}" aria-label="Xem {title}" aria-haspopup="dialog"><img loading="lazy" src="{esc(image(r))}" alt=""><span>▶︎ Xem</span></a>' if m else ''
         return f'<div>{play}<small>{date(r)}</small><a href="{link(r)}">{title} →</a></div>'
     def section(title,content,cls=''):
         return f'<section class="volume-part"><h2>{esc(title)}</h2><div class="{cls}">{content}</div></section>' if content else ''

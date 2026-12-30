@@ -148,7 +148,7 @@ def page(item):
     match=VIDEO_ID.search(video)
     if match and item['type']=='video':
         play=f'data-play="{match[1]}" data-title="{title}" aria-haspopup="dialog"'
-        img=f'<a href="{escape(video)}" class="poster" {play} aria-label="Phát {title}">{img}<span>▶ Xem ngay</span></a><div class="film-facts"><strong data-progress="{match[1]}"></strong></div>'
+        img=f'<a href="{escape(video)}" class="poster" {play} aria-label="Phát {title}">{img}<span>▶︎ Xem ngay</span></a><div class="film-facts"><strong data-progress="{match[1]}"></strong></div>'
     for key,group in groups.items():
         if item in group['rows']:
             watch+=f'<a class="quiet" href="{key}.html">Du ký · {escape(group["name"])} →</a>'
@@ -186,6 +186,7 @@ def page(item):
 <link rel="stylesheet" href="../assets/css/thanh-phan.css">
 <script src="../assets/js/phong-chieu.js" defer></script>
 <script src="../assets/js/chia-se.js" defer></script>
+<link rel="stylesheet" href="../assets/css/net-ve.css">
 </head>
 <body id="top">
 {icons}
@@ -246,6 +247,7 @@ def save_edition(key,title,description,body,lead):
 <script src="../assets/js/le-hoi.js" defer></script>
 <script src="../assets/js/phong-chieu.js" defer></script>
 <script src="../assets/js/chia-se.js" defer></script>
+<link rel="stylesheet" href="../assets/css/net-ve.css">
 </head><body id="top">
 {icons}
 {header}

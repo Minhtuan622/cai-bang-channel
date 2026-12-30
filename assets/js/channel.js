@@ -118,7 +118,7 @@ function showLatestTale(parent,item){
  node('p',copy,item.text)
  facts(copy,item)
  const links=node('div',copy,'','row')
- playLink(node('a',links,'▶  Xem ngay','watch'),item)
+ playLink(node('a',links,'▶︎  Xem ngay','watch'),item)
  node('a',links,'Xem câu chuyện →','quiet').href='chuyen/'+item.id+'.html'
  node('a',links,'Tất cả video →','quiet').href='thoai-ban.html'
  parent.hidden=false
@@ -138,7 +138,7 @@ function showTale(parent,item){
  facts(copy,item)
  node('p',copy,item.text)
  pages.then(ids=>{if(ids.includes(item.id))node('a',copy,item.series?'Cùng loạt · '+item.series+' →':'Trang riêng để chia sẻ →','quiet').href='chuyen/'+item.id+'.html'})
- const link=node('a',row,'▶ Xem','quiet')
+ const link=node('a',row,'▶︎ Xem','quiet')
  playLink(link,item)
  window.bangPlayer.badges()
  link.setAttribute('aria-label','Phát: '+item.title)
@@ -268,7 +268,7 @@ async function initChannel(){
      node('a',findId('place'),'Đọc ký sự · '+post.title+' →','quiet').href='bai-viet.html?id='+encodeURIComponent(post.id)
     }
     for(const video of rows('video').filter(v=>v.place===item.id||related.some(p=>p.series&&p.series===v.series))){
-     playLink(node('a',findId('place'),'▶ Xem video · '+video.title,'quiet'),video)
+     playLink(node('a',findId('place'),'▶︎ Xem video · '+video.title,'quiet'),video)
     }
     for(const shot of rows('photo').filter(x=>x.place===item.id)){
      node('a',findId('place'),'Xem ảnh · '+shot.title+' →','quiet').href='nhat-ky-anh.html?anh='+encodeURIComponent(shot.id)
@@ -284,6 +284,23 @@ async function initChannel(){
     if(visited.size===stops.length)window.bangAward?.('map')
     if(event.isTrusted&&innerWidth<761)pins.scrollIntoView({block:'start'})
    }
+  }
+  // Nối các ghim sau khi đã tính cả độ giãn để dễ chạm.
+  const map=findId('atlas')
+  if(stops.length>1){
+   const ns='http://www.w3.org/2000/svg'
+   const path=document.createElementNS(ns,'svg')
+   const line=document.createElementNS(ns,'polyline')
+   path.setAttribute('aria-hidden','true')
+   path.append(line)
+   map.querySelector('.pin').before(path)
+   new ResizeObserver(()=>{
+    const points=Array.from(map.querySelectorAll('.pin'),pin=>{
+     const dx=parseFloat(pin.style.getPropertyValue('--offset'))||0
+     return [pin.offsetLeft+dx,pin.offsetTop].join(',')
+    })
+    line.setAttribute('points',points.join(' '))
+   }).observe(map)
   }
   const first=findId('pins').firstChild
   if(first)first.click()

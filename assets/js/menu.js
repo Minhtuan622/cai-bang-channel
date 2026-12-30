@@ -317,13 +317,31 @@
 
 // Lời nhắn khi chưa có gì: tay nải đặt xuống nghỉ chân.
 ;(()=>{
-  const hinh=new URL('../img/small/logo.webp',document.currentScript.src).href
+  const hinh=new URL('../img/muc/',document.currentScript.src)
   window.baoTrong=(cho,chu)=>{
     const hop=document.createElement('div'),anh=new Image(),p=document.createElement('p')
     hop.className='trong'
-    anh.src=hinh;anh.alt='';anh.width=72;anh.height=72
+    const icon=cho.closest('#inbox')?'letter':({pins:'lost',news:'stall',friends:'tea',notes:'brush',tales:'river','nam-so':'book'})[cho.id]||'bundle'
+    anh.src=new URL(icon+'.webp',hinh);anh.alt='';anh.width=72;anh.height=72
     p.textContent=chu
     hop.append(anh,p)
     cho.replaceChildren(hop)
   }
+})()
+
+// Về đầu trang chỉ xuất hiện khi đầu trang đã khuất.
+;(()=>{
+  const header=document.querySelector('header.wrap')
+  if(!header||!window.IntersectionObserver||document.querySelector('#studio'))return
+  const back=document.createElement('a')
+  back.className='ve-dau'
+  back.href='#top'
+  if(!document.getElementById('top'))document.body.id='top'
+  back.title='Về đầu trang'
+  back.setAttribute('aria-label',back.title)
+  back.hidden=true
+  document.body.append(back)
+  new IntersectionObserver(([entry])=>{
+    back.hidden=entry.isIntersecting||entry.boundingClientRect.bottom>=0
+  },{rootMargin:'280px 0px 0px'}).observe(header)
 })()

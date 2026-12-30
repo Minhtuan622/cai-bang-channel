@@ -10,7 +10,7 @@
   const sky=document.createElement('div')
   sky.className='tu-thoi'
   sky.setAttribute('aria-hidden','true')
-  sky.innerHTML='<i class="may"></i><i class="may"></i><i class="nuoc"></i><svg class="den" viewBox="0 0 40 90"><path d="M20 0v24" stroke="currentColor" stroke-width="1.5"/><ellipse cx="20" cy="46" rx="16" ry="20" fill="#c4452d"/><path d="M11 29q-7 17 0 34M29 29q7 17 0 34M20 27v38" fill="none" stroke="#f0b25a" stroke-width="1.2"/><path d="M12 26h16M12 66h16" stroke="#5a2c14" stroke-width="5"/><path d="M20 69v18m-4-14v11m8-11v11" stroke="#c97a2b" stroke-width="1.5"/></svg>'
+  sky.innerHTML='<i class="may"></i><i class="may"></i><i class="nuoc"></i><i class="den"></i>'
   hero.querySelector('img').after(sky)
   // Sáng sớm, trưa, hoàng hôn, đêm theo đồng hồ của khách.
   const paint=()=>{const h=new Date().getHours();hero.dataset.period=h<5||h>=19?'dem':h<10?'som':h<16?'trua':'chieu'}

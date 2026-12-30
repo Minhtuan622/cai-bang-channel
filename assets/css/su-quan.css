@@ -71,7 +71,7 @@
 @media(max-width:550px){.chop{font-size:17px;width:60px;height:60px}}
 #team{min-height:365px}
 #numbers{min-height:26px}
-#team .portrait{background-image:url(../img/small/ngu-hiep.webp);background-repeat:no-repeat;background-size:500% 100%;aspect-ratio:3/5;margin:-22px -8px 20px}
+#team .portrait{background:no-repeat center bottom/contain;aspect-ratio:1;margin:-22px -8px 20px}
 #team article{min-width:0}
 @media(max-width:550px){
  #team .portrait{float:left;width:34%;margin:0 16px 4px 0}

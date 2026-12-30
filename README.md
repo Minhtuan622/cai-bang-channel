@@ -161,3 +161,9 @@ Chỉ làm sau khi đã mua tên miền, ví dụ `caibangchannel.vn`.
 
 Mỗi lần dựng trang, `tools/du_ky.py` đọc nội dung, album địa danh và ngày chụp trong nhật ký. Trang `so-nam.html?nam=2023` mở một năm cụ thể. Chỉ tư liệu có ngày mới vào sổ.
 Trong quản trị, điền cùng tên ở ô **Tủ du ký** để gom bài, ảnh và video. Nội dung chung mã YouTube cũng đi cùng nhau. Các địa danh có ít nhất hai tư liệu được gom riêng, có thể trải qua nhiều năm. Mở `chuyen/du-ky.html` để xem các cuốn sau khi dựng.
+
+### Nét vẽ giao diện
+
+`assets/css/net-ve.css` nạp sau các kiểu dùng chung. Hình nền giấy, nhân vật, vật dụng và phong cảnh nhỏ dùng WebP trong `assets/img/muc/`. Chân dung minh họa gắn theo mã thành viên, ảnh do ban biên tập cung cấp được ưu tiên. Dùng lại biến `--canh`, `--air` và `--fest-mark` của lịch và thời tiết để tránh tạo lịch riêng cho từng trang.
+
+Khi thêm trang, đặt liên kết đến `net-ve.css` cuối phần head. Kiểm tra cả hai giao diện, cỡ nhỏ 320 px, thao tác bàn phím và chế độ giảm chuyển động. Để thử dịp lễ có thể mở `?le=tet` trong tab riêng.

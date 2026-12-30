@@ -35,7 +35,7 @@
        pic.alt=x.title
      }else if(/^member-(26|27|28|29|30)$/.test(x.id)){
        const portrait=node('div',card,'','portrait')
-       portrait.style.backgroundPosition=((Number(x.id.slice(7))-26)*25)+'% center'
+       portrait.style.backgroundImage='url("assets/img/muc/'+x.id+'.webp")'
        portrait.setAttribute('role','img')
        portrait.setAttribute('aria-label','Minh họa '+x.role)
      }else{
