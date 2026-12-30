@@ -259,6 +259,8 @@
    input.name=name
    if(options)for(const [value,text] of Object.entries(options))node('option',input,text).value=value
    else if(input.tagName==='INPUT')input.type=kind
+   // Khóa kiểu số ('0', '1') đứng trước khóa rỗng, nên phải chọn lại mục mặc định.
+   if(options&&Object.hasOwn(options,''))input.value=''
    if(old[name]!=null&&kind!=='file'&&(!options||Object.hasOwn(options,old[name])))input.value=old[name]
    return input
   }

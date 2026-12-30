@@ -257,3 +257,5 @@ html:not([data-festival]) #menu .expand:is(:hover,[aria-expanded=true],.parent-a
  #menu .subnav::after{aspect-ratio:3.7;background-position:6% 32%,center 65%}
 }
 @media(max-height:640px){#menu .subnav::after{aspect-ratio:5}}
+/* Gạch mực dưới năm ở Bang sử: ban đêm mực đen chìm vào nền nên đổi sang nét gỗ. */
+.night #history-list h2{background-image:linear-gradient(var(--go),var(--go));background-size:77% 3px}
