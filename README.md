@@ -79,6 +79,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Vào Hội quán → [Cài đặt](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
 - Trang trí khoác lên phần sẵn có, không chen khối mới: nền và riềm thanh menu (mỗi nhóm dịp một kiểu, trong `edges` của `le-hoi.js`), đường kẻ dưới đồng hồ kèm tên dịp, màu tiêu đề và viền thẻ, lời chúc trong chân trang.
 - Mỗi dịp có một tranh chân trang riêng trong `canh/<mã lễ>.svg`, phủ lên tranh đồi gốc. Sửa hình trong `tao_canh.py` rồi chạy `python3 tao_canh.py`.
+- Tranh thủy mặc trên trang được điểm thêm hình theo dịp: hình trong `tranh/` (sửa ở `tao_tranh.py`), chỗ đặt trên từng bức ở `spots` trong `le-hoi.js`. Trình duyệt tự ghép, ảnh gốc không đổi. Thêm bức tranh mới thì thêm một dòng vào `spots`.
 - Khi tạo trang mới, thêm `le-hoi.js` với thuộc tính defer sau `menu.js` (sau `weather.js` ở Tổng đàn). Trang trong `chuyen/` nhận script từ `tao_trang.py`.
 
 ### Giờ Việt Nam, dấu chân và âm cảnh
