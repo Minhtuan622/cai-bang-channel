@@ -37,11 +37,12 @@ vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'dau-chan.html', 'tu
 root = Path(__file__).parent
 header = re.compile(r'<header class="wrap">.*?</header>', re.S)
 template = header.search((root / 'index.html').read_text()).group()
-footer = """<footer class="wrap"><a class="wordmark" href="./">Cái Bang Channel</a>
-<a href="ve-cai-bang.html">Về Cái Bang</a>
-<a href="so-tay.html">Sổ tay thương hiệu</a>
-<a href="goc-vui.html">Góc vui</a>
-<a href="#top">Về đầu trang ↑</a></footer>"""
+footer = """<footer class="wrap">
+<div class="wrap farewell">
+<p>Giang hồ tái ngộ!</p>
+<small><img src="fast/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small>
+</div>
+</footer>"""
 
 for path in root.glob('*.html'):
     if path.name.startswith('google'):
