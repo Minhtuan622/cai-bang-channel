@@ -376,7 +376,13 @@ html.night[data-festival] main h2{color:var(--thread)}
 .fest-chip:empty,.fest-end:empty{display:none}
 .fest-chip{font:600 13px/1.5 var(--font-body);color:var(--festival-ink);background:var(--festival);border:1px solid var(--thread);border-radius:99px;padding:5px 14px;margin-right:auto}
 [data-festival] :is(.paths a,#tin-moi article){border-top:4px solid var(--festival)}
-.fest-end{order:-1;width:100%;max-width:40ch;margin:0 0 14px;padding-top:28px;font:italic 500 clamp(20px,1.8vw,28px)/1.3 var(--font-display);background:var(--fest-edge) repeat-x center top,linear-gradient(var(--festival),var(--festival)) top/100% 18px no-repeat}
+.farewell p.fest-end{order:-1;max-width:28ch;margin:0 0 12px;font:italic 500 clamp(19px,1.7vw,27px)/1.35 var(--font-display);color:var(--wood-brown)}
+[data-festival] footer.wrap::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--fest-scene) right bottom/auto 100% no-repeat}
+html.night[data-festival] footer.wrap::after{filter:brightness(.85) saturate(.9) drop-shadow(0 0 6px #ffc86a33)}
+@media(max-width:700px){
+ [data-festival] footer.wrap::after{background-size:125% auto}
+ .farewell p.fest-end{text-align:center}
+}
 
 .almanac,.travel-links,#foot-places,.volume{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
 .almanac{justify-content:space-between;padding-block:16px;border-bottom:1px solid var(--rim)}
