@@ -67,6 +67,8 @@ def check_local():
         photo = item.get('photo', '')
         if re.fullmatch('[a-z]+', photo) and not (ROOT / 'assets' / 'img' / 'photos' / (photo + '.jpg')).exists():
             errors.append(f'content.json: {item["id"]} thiếu ảnh {photo}')
+        if photo.startswith('tai-len/') and not (ROOT / 'assets' / 'img' / photo).is_file():
+            errors.append(f'content.json: {item["id"]} thiếu ảnh {photo}')
         if item.get('video'):
             outside.setdefault(item['video'], 'content.json')
     for folder in ('assets/img',):

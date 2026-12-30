@@ -57,7 +57,7 @@
     const li=tao('li',ds)
     const id=x.video?.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([\w-]{11})/)?.[1]
     const href=x.type==='photo'?'nhat-ky-anh.html?anh='+encodeURIComponent(x.id):trang.includes(x.id)?'chuyen/'+x.id+'.html':x.type==='post'?'bai-viet.html?id='+encodeURIComponent(x.id):x.video||''
-    const anh=id?'assets/img/small/video/'+id+(x.published?'.jpg':'.webp'):x.photo?.startsWith('data:image/jpeg;')?x.photo:x.photo?'assets/img/small/thumb/'+x.photo+'.webp':''
+    const anh=id?'assets/img/small/video/'+id+(x.published?'.jpg':'.webp'):x.photo?.startsWith('data:image/jpeg;')?x.photo:x.photo?.startsWith('tai-len/')?'assets/img/'+x.photo:x.photo?'assets/img/small/thumb/'+x.photo+'.webp':''
     if(anh){
       const img=tao('img',li)
       img.alt='';img.loading='lazy';img.src=anh
