@@ -38,11 +38,11 @@ def resolve():
 def classify(title):
     text = title.casefold()
     details = {'category':'YouTube'}
-    if re.search(r'rubik|speedcub|master cube|vietnam championship',text):
+    if re.search(r'rubik|speedcub|\bwca\b|master cube|vietnam championship',text):
         details.update(category='Du lịch',rubik='1')
     elif re.search(r'du lịch|về quê|đi dạo|đi phượt|du ký',text):
         details.update(category='Du lịch')
-    elif re.search(r'nấu|cà phê|ăn gì|mì gói|phòng trọ|góc làm việc|bữa |dọn phòng',text):
+    elif re.search(r'nấu|gói bánh|cúp tiết|cà phê|ăn gì|mì gói|phòng trọ|góc làm việc|bữa |dọn phòng',text):
         details.update(category='Đời thường')
     elif re.search(r'tâm sự|tản mạn',text):
         details.update(category='Tâm sự')
@@ -235,7 +235,6 @@ def archive_date(vid, channel):
             continue
         if date:=public_date(text,vid,channel):
             return date
-        print(vid,len(text), 'player', 'ytInitialPlayerResponse' in text, 'meta', 'datePublished' in text,'channel',channel in text,'date label', 'dateText' in text)
         match=re.search(r'var ytInitialPlayerResponse\s*=\s*',text)
         if not match:
             continue
@@ -269,7 +268,6 @@ def history(channel, known):
         title=card.get('title')
         if not title or card.get('availability') in ('private','subscriber_only','premium_only','needs_auth','unlisted') or card.get('live_status') in ('is_upcoming','is_live'):
             continue
-        print(vid,title,card.get('upload_date'),card.get('timestamp'))
         date=archive_date(vid,channel)
         if not date:
             print('::warning::Chưa xác nhận ngày phát hành '+vid)

@@ -49,3 +49,12 @@ class ImportTest(unittest.TestCase):
             self.assertEqual(item['date'],'2019-08-09')
             date.assert_called_once_with(ids[1],self.channel)
             api.extract_info.assert_called_once_with('https://www.youtube.com/playlist?list=UU'+self.channel[2:],download=False)
+
+    def test_archive_dates(self):
+        from dong_bo import public_date
+        vid='early_vid01'
+        page='<meta itemprop="videoId" content="'+vid+'"><meta itemprop="datePublished" content="2020-12-31T20:00:00Z">'
+        self.assertEqual(public_date(page,vid,self.channel)[:10],'2021-01-01')
+        self.assertIsNone(public_date(page,'other_vid01',self.channel))
+        self.assertEqual(public_date('"dateText":{"simpleText":"May 8, 2018"}',vid,self.channel),'2018-05-08')
+        self.assertIsNone(public_date('"dateText":{"simpleText":"6 years ago"}',vid,self.channel))
