@@ -31,6 +31,7 @@ groups = {
         'do-nghe.html': 'Đồ nghề hành tẩu',
         'so-tay.html': 'Sổ tay thương hiệu',
         'thu-vien.html': 'Thư viện truyền thông',
+        'hoi-dap.html': 'Hỏi đáp',
     },
 
 }
