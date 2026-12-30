@@ -31,3 +31,12 @@ html:not(.night) .hero[data-period=dem] .tu-thoi{background:linear-gradient(180d
 .moc{display:grid;place-content:center;width:74px;height:74px;margin:28px 0 8px auto;rotate:-5deg;color:#a8321f;border:3px solid;border-radius:6px;outline:1px solid;outline-offset:-7px;font:700 19px/1.1 var(--font-display);text-transform:uppercase;text-align:center;opacity:.88}
 .night .moc{color:#e2735c}
 .preferences .switches label{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px}
+
+/* Xem tiếp và Giang hồ năm ấy */
+.ke-lai{padding-block:28px 8px}
+.ke-lai h2{margin-bottom:16px}
+.day-phim{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px}
+.thuoc-phim{display:block}
+.thuoc-phim img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;padding:6px;border:1px solid color-mix(in srgb,var(--wood-brown) 55%,transparent);margin-bottom:10px}
+.thuoc-phim small{display:block;margin:0 0 4px}
+.thuoc-phim strong{font:600 22px/1.25 var(--font-display)}

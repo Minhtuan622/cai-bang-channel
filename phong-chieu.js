@@ -51,7 +51,7 @@
      const t=Math.floor(player.getCurrentTime()||0)
      share.textContent='Chia sẻ tại '+fmt(t)
      if(!played)return
-     try{localStorage.setItem(key(id),JSON.stringify({time:ended?0:t,done:ended}))}catch{}
+     try{localStorage.setItem(key(id),JSON.stringify({time:ended?0:t,done:ended,at:Date.now()}))}catch{}
    }
    const fail=()=>{status.textContent='Nếu video không phát tại đây, bạn có thể mở trực tiếp trên YouTube.'}
    const timeout=setTimeout(fail,8000)

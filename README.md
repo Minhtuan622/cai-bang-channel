@@ -113,3 +113,5 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 ## Cái hồn của trang
 
 `hon.js` và `hon.css` lo tranh Tổng đàn đổi theo bốn buổi, mây, nước, đèn lồng, lời đề từ và dấu mộc. Lời đề từ là loại nội dung "Lời đề từ" trong Tổng quản đường, chỉ nhập câu anh em đã nói thật; chưa có câu nào thì khối này ẩn. Cài đặt cho tắt chuyển động và bật tiết kiệm dữ liệu.
+
+`xem-lai.js` thêm "Xem tiếp hành trình" (tiến độ lưu trên máy khách) và "Giang hồ năm ấy" (video, ảnh, ký sự cách hôm nay không quá ba ngày ở các năm trước) lên Tổng đàn. Chọn "Địa điểm trên bản đồ" cho video, ký sự, ảnh để chúng hiện ở ghim tương ứng. Loại "Chuyện sau ống kính" hiện ở trang Hậu trường.
