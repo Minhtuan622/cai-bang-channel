@@ -1,3 +1,46 @@
+/* Cùng một nền giấy và tranh sông núi cho thanh đầu trang và cuộn Giang hồ. */
+:root{
+ --song-nui:url(../img/muc/menu-song.webp);
+ --giay-dieu-huong:color-mix(in srgb,var(--giay) 95%,transparent)
+}
+:root.night{--song-nui:url(../img/muc/menu-song-dem.webp)}
+header.wrap::before,header.wrap::after{
+ content:"";position:absolute;pointer-events:none;z-index:-1
+}
+header.wrap::before{
+ inset:0;background:linear-gradient(var(--giay-dieu-huong),var(--giay-dieu-huong)),var(--tho) var(--giay);
+}
+header.wrap::after{
+ inset:0 calc(310px + var(--le-dau)) 0 calc(94px + var(--le-dau));
+ background:var(--song-nui) center 65%/cover no-repeat;
+ mask-image:linear-gradient(90deg,transparent,#000 24% 73%,transparent);
+ opacity:.82
+}
+header.wrap{
+ --le-dau:max(3%,50% - 800px);
+ width:100%;padding-inline:var(--le-dau);border-bottom:1px solid var(--rim)
+}
+@media(max-width:960px){header.wrap{--le-dau:var(--gutter)}}
+/* Khi khoảng giữa thu hẹp, phủ màu giấy sau nhãn để chữ vẫn rõ. */
+@media(max-width:960px){header.wrap::after{inset-inline:calc(78px + var(--le-dau)) calc(265px + var(--le-dau))}}
+@media(max-width:720px){header.wrap::after{inset-inline:calc(56px + var(--le-dau)) calc(182px + var(--le-dau))}}
+@media(max-width:520px){
+ header.wrap::after{inset-inline:0;background-position:center 60%;opacity:.55;
+  mask-image:linear-gradient(90deg,transparent 5%,#000 32%,#0003 52%,transparent)}
+}
+[data-festival] header.wrap{padding-bottom:18px;border:0}
+[data-festival] header.wrap::before{
+ background:var(--fest-edge) repeat-x center bottom/74px 18px,
+ linear-gradient(var(--festival),var(--festival)) bottom/100% 18px no-repeat,
+ linear-gradient(var(--giay-dieu-huong),var(--giay-dieu-huong)),var(--tho) var(--giay)
+}
+[data-festival] header.wrap::after{bottom:18px}
+@media(min-width:1100px){
+ [data-festival] header.wrap::after{
+  background:var(--fest-mark) no-repeat 22% center/40px,var(--fest-mark) no-repeat 78% center/40px,
+  var(--song-nui) center 65%/cover no-repeat
+ }
+}
 /* Hai lối vào luôn có tên, cả trên điện thoại. */
 header.wrap:has(.portals){display:flex;align-items:center;justify-content:space-between}
 .portals{display:flex;gap:clamp(10px,2.5vw,40px)}
@@ -11,14 +54,13 @@ header.wrap:has(.portals){display:flex;align-items:center;justify-content:space-
 #phi-thu span{left:calc(50% + 12px);padding:2px 5px;min-width:20px;font:600 12px/16px var(--font-body)}
 /* La bàn và tay nải mở hai cuốn khác nhau. */
 :root dialog.atlas:is(#giang-ho,#hanh-trang){
- --tranh:url(../img/muc/menu-song.webp);
- --nen:color-mix(in srgb,var(--giay) 95%,transparent);
+ --tranh:var(--song-nui);
+ --nen:var(--giay-dieu-huong);
  width:min(94vw,850px);max-width:96vw;max-height:92dvh;padding:0 0 18px;
  background:linear-gradient(var(--nen),var(--nen)),var(--tho) var(--giay);
  color:var(--text);border-radius:5px;overscroll-behavior:contain
 }
 :root dialog.atlas#hanh-trang{width:min(94vw,470px);--tranh:url(../img/muc/menu-quan.webp)}
-:root.night dialog.atlas#giang-ho{--tranh:url(../img/muc/menu-song-dem.webp)}
 :root.night dialog.atlas#hanh-trang{--tranh:url(../img/muc/menu-quan-dem.webp)}
 .atlas-top{
  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;
@@ -73,6 +115,3 @@ header.wrap:has(.portals){display:flex;align-items:center;justify-content:space-
  .portals img{width:25px;height:25px}
  .atlas .tiles :is(a,button),.atlas #theme{font-size:13px}
 }
-[data-festival] .portals button{color:var(--festival-ink)}
-[data-festival] .portals button:hover{text-decoration:underline;text-underline-offset:5px}
-[data-festival] .portals [data-unread]::after{box-shadow:0 0 0 2px var(--festival-ink)}

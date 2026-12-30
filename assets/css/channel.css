@@ -357,19 +357,6 @@ html.night[data-palette=gold]{--festival:#45301f}
 html.night[data-palette=rose]{--festival:#512737}
 html.night[data-palette=bronze]{--festival:#302a27}
 [data-festival] body{overflow-x:clip}
-[data-festival] header.wrap{padding-bottom:18px}
-[data-festival] header.wrap::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--festival);box-shadow:0 0 0 100vmax var(--festival);clip-path:inset(0 -100vmax)}
-[data-festival] header.wrap::after{content:"";position:absolute;bottom:0;left:50%;width:100vw;height:18px;transform:translateX(-50%);background:var(--fest-edge) repeat-x center top/74px 18px;pointer-events:none}
-[data-festival] header.wrap .logo{background:radial-gradient(closest-side,#fff3d92e,transparent)}
-[data-festival] header.wrap .social>:is(a,button){color:var(--festival-ink)}
-[data-festival] header.wrap .social svg{fill:currentColor}
-[data-festival] header.wrap .social :is(.find,.toggle) svg{fill:none;stroke:currentColor}
-@media(min-width:961px){
- [data-festival] header.wrap #menu>a,[data-festival] header.wrap .nav-group>:is(a,button){color:var(--festival-ink)}
-}
-@media(min-width:1280px){
- [data-festival] header.wrap::before{background:var(--fest-mark) no-repeat left 116px center/46px,var(--fest-mark) no-repeat right 232px center/46px,var(--festival)}
-}
 [data-festival] main h2{color:var(--festival)}
 html.night[data-festival] main h2{color:var(--thread)}
 [data-festival] .almanac{border-bottom:0;padding-bottom:26px;background:var(--fest-edge) repeat-x center bottom/74px 18px,linear-gradient(var(--festival),var(--festival)) left bottom/100% 18px no-repeat}
