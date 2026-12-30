@@ -128,7 +128,7 @@ function festival(date){
   return ''
 }
 const stage=document.querySelector('.weather')
-const root=new URL('../',document.currentScript.src)
+const root=new URL('../../',document.currentScript.src)
 const select=document.querySelector('#festival-setting')||document.createElement('select')
 const choices={auto:'Theo lịch Việt Nam',off:'Tắt trang trí',...events}
 for(const [key,label] of Object.entries(choices))select.add(new Option(label,key))
@@ -307,7 +307,7 @@ function refreshFest(){
   html.style.setProperty('--fest-edge',dataUrl(edges[event]))
   html.style.setProperty('--fest-mark',dataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-8 20 176 176">${silk}${icons[icon]}</svg>`))
   // Tranh riêng của dịp lễ, phủ lên tranh đồi ở chân trang (vẽ bằng tao_canh.py).
-  html.style.setProperty('--fest-scene',`url("${new URL('canh/'+event+'.svg',root)}")`)
+  html.style.setProperty('--fest-scene',`url("${new URL('assets/img/holiday/footer/'+event+'.svg',root)}")`)
   chip.textContent=name+' · '+date
   end.textContent=line
   queueMicrotask(dressAll)
@@ -336,7 +336,7 @@ function paint(url,event){
  const key=event+' '+url
  if(!painted.has(key))painted.set(key,(async()=>{
   const {name,night}=painting(url)
-  const [base,hang,ground]=await Promise.all([load(url),...['treo','dat'].map(k=>load(new URL(`tranh/${event}-${k}.svg`,root).href))])
+  const [base,hang,ground]=await Promise.all([load(url),...['treo','dat'].map(k=>load(new URL(`assets/img/holiday/overlay/${event}-${k}.svg`,root).href))])
   const w=base.naturalWidth,h=base.naturalHeight
   const layer=document.createElement('canvas')
   layer.width=w;layer.height=h
@@ -405,7 +405,7 @@ async function dressGrounds(){
   for(const v of [`--t-${name}`,`--t-${name}-dem`])document.documentElement.style.removeProperty(v)
   if(!event||!document.querySelector(where))continue
   try{
-   const url=await paint(new URL('img/'+name+(night?'-dem':'')+'.webp',root).href,event)
+   const url=await paint(new URL('assets/img/'+name+(night?'-dem':'')+'.webp',root).href,event)
    if(event===current)document.documentElement.style.setProperty(variable,`url("${url}")`)
   }catch{}
  }

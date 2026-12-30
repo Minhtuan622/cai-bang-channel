@@ -11,10 +11,10 @@ function node(tag,parent,text,cls){
  return n
 }
 function photoURL(value){
- return value.startsWith('data:image/jpeg;base64,')?value:'photos/'+value+'.jpg'
+ return value.startsWith('data:image/jpeg;base64,')?value:'assets/img/photos/'+value+'.jpg'
 }
 function thumbnail(value){
- return /^[a-z]+$/.test(value)?'fast/thumb/'+value+'.webp':photoURL(value)
+ return /^[a-z]+$/.test(value)?'assets/img/small/thumb/'+value+'.webp':photoURL(value)
 }
 const youtubeLink=/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//
 function videoLink(parent,url){
@@ -52,7 +52,7 @@ function showRecord(parent,item,detail=false){
 }
 // Each chapter keeps its own painting, in daylight and under the moon.
 const chapterArt={'Du lịch':'hoi-du-ky','Đời thường':'hoi-doi-thuong','Tâm sự':'hoi-tam-su'}
-// New videos fall back to YouTube until their cover is added to fast/video.
+// New videos fall back to YouTube until their cover is added to assets/img/small/video.
 let metrics={}
 const statsReady=fetch('data/thong-ke.json').then(r=>r.ok?r.json():{}).then(info=>{
  metrics=info.videos||{}
@@ -84,10 +84,10 @@ function videoCover(parent,item){
  pic.loading='lazy'
  pic.decoding='async'
  pic.onerror=()=>{
-  pic.onerror=()=>{pic.onerror=null;pic.src='fast/chia-se.jpg'}
+  pic.onerror=()=>{pic.onerror=null;pic.src='assets/img/small/chia-se.jpg'}
   pic.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'
  }
- pic.src='fast/video/'+id+(item.published?'.jpg':'.webp')
+ pic.src='assets/img/small/video/'+id+(item.published?'.jpg':'.webp')
 }
 function showLatestTale(parent,item){
  const art=chapterArt[item.category]||'len-duong'
@@ -106,9 +106,9 @@ function showLatestTale(parent,item){
    const full=wide?(file.endsWith('-dem.webp')?1254:2172):1024
    if(!window.bangSaver){
      pic.sizes=wide?'(max-width:760px) 175vw, min(86vw, 1290px)':'(max-width:760px) 118vw, min(57vw, 865px)'
-     pic.srcset=full>fast?'fast/'+file+' '+fast+'w, img/'+file+' '+full+'w':'img/'+file+' '+full+'w'
+     pic.srcset=full>fast?'assets/img/small/'+file+' '+fast+'w, assets/img/'+file+' '+full+'w':'assets/img/'+file+' '+full+'w'
    }
-   pic.src='fast/'+file
+   pic.src='assets/img/small/'+file
  }
  paint()
  document.addEventListener('bang-theme',paint)

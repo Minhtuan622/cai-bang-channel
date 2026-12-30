@@ -40,15 +40,15 @@ def picture(item):
         (out / name).write_bytes(base64.b64decode(photo.split(',', 1)[1]))
         return name, SITE + 'chuyen/' + name
     if re.fullmatch(r'[a-z]+', photo):
-        return f'../photos/{photo}.jpg', f'{SITE}photos/{photo}.jpg'
+        return f'../assets/img/photos/{photo}.jpg', f'{SITE}assets/img/photos/{photo}.jpg'
     video = VIDEO_ID.search(item.get('video', ''))
     if video:
-        cover = f'fast/video/{video[1]}.jpg'
+        cover = f'assets/img/small/video/{video[1]}.jpg'
         if (root / cover).exists():
             return '../' + cover, SITE + cover
         url = f'https://i.ytimg.com/vi/{video[1]}/hqdefault.jpg'
         return url, url
-    return '', SITE + 'fast/chia-se.jpg'
+    return '', SITE + 'assets/img/small/chia-se.jpg'
 
 
 def dimensions(share):
@@ -83,7 +83,7 @@ def related(item):
                 continue
             photo = shot['photo']
             if re.fullmatch('[a-z]+',photo):
-                href = f'../photos/{photo}.jpg'
+                href = f'../assets/img/photos/{photo}.jpg'
             elif shot['type']=='post':
                 href = f'{shot["id"]}.jpg'
             else:
@@ -129,7 +129,7 @@ def page(item):
     image, share = picture(item)
     if item['type']=='video' and not item.get('photo') and (code:=VIDEO_ID.search(item.get('video',''))):
         for size in ('hd','sd'):
-            poster = f'fast/video/{code[1]}-{size}.jpg'
+            poster = f'assets/img/small/video/{code[1]}-{size}.jpg'
             if (root / poster).is_file():
                 image, share = '../'+poster, SITE+poster
                 break
@@ -170,19 +170,19 @@ def page(item):
 {dimensions(share)}<meta property="og:image:alt" content="{title}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f3ee">
-<link rel="icon" href="../fast/icon.png">
-<script src="../js/theme.js"></script>
-<link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="../css/tokens.css">
-<link rel="stylesheet" href="../css/site.css">
-<script src="../js/menu.js" defer></script>
-<script src="../js/lu-khach.js" defer></script>
-<script src="../js/le-hoi.js" defer></script>
-<script src="../js/hanh-tau.js" defer></script>
-<link rel="stylesheet" href="../css/channel.css">
-<link rel="stylesheet" href="../css/hon.css">
-<script src="../js/phong-chieu.js" defer></script>
-<script src="../js/chia-se.js" defer></script>
+<link rel="icon" href="../assets/img/small/icon.png">
+<script src="../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/menu.js" defer></script>
+<script src="../assets/js/lu-khach.js" defer></script>
+<script src="../assets/js/le-hoi.js" defer></script>
+<script src="../assets/js/hanh-tau.js" defer></script>
+<link rel="stylesheet" href="../assets/css/channel.css">
+<link rel="stylesheet" href="../assets/css/hon.css">
+<script src="../assets/js/phong-chieu.js" defer></script>
+<script src="../assets/js/chia-se.js" defer></script>
 </head>
 <body id="top">
 {icons}

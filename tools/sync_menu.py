@@ -40,7 +40,7 @@ template = header.search((root / 'index.html').read_text()).group()
 footer = """<footer class="wrap">
 <div class="wrap farewell">
 <p>Giang hồ tái ngộ!</p>
-<small><img src="fast/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small>
+<small><img src="assets/img/small/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small>
 </div>
 </footer>"""
 

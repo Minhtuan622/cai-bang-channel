@@ -67,7 +67,7 @@
     ['card','Danh chấn giang hồ','Tải hoặc chia sẻ danh thiếp','danh-thiep.html'],
     ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','luu-but.html']
   ]
-  const root=new URL('../',document.currentScript.src)
+  const root=new URL('../../',document.currentScript.src)
   const boardURL=new URL('thanh-tuu.html',root).href
   const newsURL=new URL('cao-thi.html',root).href
   const memory=new Map()
@@ -174,7 +174,7 @@
     notice.innerHTML=`<div class="stamp" aria-hidden="true"><img alt=""></div>
       <div><small></small><strong role="status" aria-live="polite"></strong><a></a></div>
       <button aria-label="Đóng thông báo">×</button>`
-    notice.querySelector('img').src=new URL('fast/logo.webp',root)
+    notice.querySelector('img').src=new URL('assets/img/small/logo.webp',root)
     const label=item.mail?'Dịch trạm báo tin':item.key?'Cái Bang phong tặng':'Cáo thị mới'
     notice.querySelector('small').textContent=label
     const link=notice.querySelector('a')

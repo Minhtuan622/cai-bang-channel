@@ -65,11 +65,11 @@ def check_local():
                     errors.append(f'{page.relative_to(ROOT)}: thiếu {ref}')
     for item in json.loads((ROOT / 'data'/'content.json').read_text()):
         photo = item.get('photo', '')
-        if re.fullmatch('[a-z]+', photo) and not (ROOT / 'photos' / (photo + '.jpg')).exists():
+        if re.fullmatch('[a-z]+', photo) and not (ROOT / 'assets' / 'img' / 'photos' / (photo + '.jpg')).exists():
             errors.append(f'content.json: {item["id"]} thiếu ảnh {photo}')
         if item.get('video'):
             outside.setdefault(item['video'], 'content.json')
-    for folder in ('fast', 'photos'):
+    for folder in ('assets/img',):
         for file in (ROOT / folder).rglob('*'):
             if file.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp') and broken_image(file):
                 errors.append(f'Ảnh hỏng: {file.relative_to(ROOT)}')

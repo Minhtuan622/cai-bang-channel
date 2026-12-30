@@ -5,7 +5,7 @@
  const number=n=>String(n).padStart(2,'0')
  const list=findId('history-list'),team=findId('team'),behind=findId('behind')
  if(findId('palette')){
-   const tokens=await fetch('nhan-dien/tokens.json').then(r=>r.json())
+   const tokens=await fetch('assets/brand/tokens.json').then(r=>r.json())
    for(const {name,value} of tokens.color.tokens.slice(0,6)){
      const b=node('button',findId('palette'))
      node('i',b).style.backgroundColor=value

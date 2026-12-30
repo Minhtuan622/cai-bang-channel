@@ -1,4 +1,4 @@
-"""Vẽ tranh chân trang cho từng dịp lễ: canh/<mã lễ>.svg.
+"""Vẽ tranh chân trang cho từng dịp lễ: assets/img/holiday/footer/<mã lễ>.svg.
 
 Mỗi tranh là một lớp phủ cùng khổ với doi.webp (2172x724), đặt chồng lên tranh đồi
 gốc nên giữ được nét in mộc của chân trang. Sửa ở đây rồi chạy: python3 tao_canh.py
@@ -187,8 +187,8 @@ GRAIN = ('<filter id="in" x="0" y="0" width="2172" height="724" filterUnits="use
          '<feComposite in="net" in2="hat" operator="in"/></filter>')
 
 if __name__ == '__main__':
-    folder = Path(__file__).resolve().parent.parent / 'canh'
-    folder.mkdir(exist_ok=True)
+    folder = Path(__file__).resolve().parent.parent / 'assets' / 'img' / 'holiday' / 'footer'
+    folder.mkdir(parents=True, exist_ok=True)
     for name, body in SCENES.items():
         (folder / f'{name}.svg').write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="2172" height="724" viewBox="0 0 2172 724"><defs>{GRAIN}</defs><g filter="url(#in)">{body}</g></svg>\n')

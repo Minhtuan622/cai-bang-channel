@@ -1,6 +1,6 @@
 """Vẽ hình điểm thêm vào tranh thủy mặc theo từng dịp lễ.
 
-Mỗi dịp có hai hình: tranh/<mã>-treo.svg (treo từ mép trên) và tranh/<mã>-dat.svg
+Mỗi dịp có hai hình: assets/img/holiday/overlay/<mã>-treo.svg (treo từ mép trên) và assets/img/holiday/overlay/<mã>-dat.svg
 (đặt ở chân tranh). le-hoi.js ghép chúng vào các chỗ trống của từng bức tranh.
 Sửa hình ở đây rồi chạy: python3 tao_tranh.py
 """
@@ -128,7 +128,7 @@ def ink(w, h):
             '<feMerge><feMergeNode in="vien"/><feMergeNode in="net"/><feMergeNode in="bong"/></feMerge></filter>')
 
 
-folder = Path(__file__).resolve().parent.parent / 'tranh'
+folder = Path(__file__).resolve().parent.parent / 'assets' / 'img' / 'holiday' / 'overlay'
 folder.mkdir(exist_ok=True)
 for kind, scenes, h in (('treo', HANG, 320), ('dat', GROUND_ART, 400)):
     for name, body in scenes.items():
