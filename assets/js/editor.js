@@ -40,22 +40,52 @@
   publish.textContent=list.length?'Xuất bản '+list.length+' thay đổi':'Xuất bản lên GitHub'
   status(dirty?'Hãy lưu mục đang sửa vào bản nháp trước.':!token?'Kết nối GitHub ở đầu trang để đăng trực tiếp.':!list.length?'Chưa có thay đổi để đăng.':'Kiểm tra danh sách trên trước khi đăng công khai.')
  }
- async function request(credential,url,body){
+ async function request(credential,url,body,method=body?'PUT':'GET'){
   const r=await fetch(api+url,{
-   method:body?'PUT':'GET',cache:'no-store',redirect:'error',credentials:'omit',
+   method,cache:'no-store',redirect:'error',credentials:'omit',
    headers:{Authorization:'Bearer '+credential,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},
    body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)
   })
   if(!r.ok)throw Object.assign(new Error(),{status:r.status})
   return r.json()
  }
- async function latest(credential){
-  const file=await request(credential,path+'?ref=main')
+ async function latest(credential,ref='main'){
+  const file=await request(credential,path+'?ref='+ref)
   const data=file.encoding==='base64'?file:await request(credential,repo+'/git/blobs/'+file.sha)
   const bytes=Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))
   const items=JSON.parse(new TextDecoder().decode(bytes))
   if(!Array.isArray(items)||!file.sha)throw Error()
   return {items,sha:file.sha}
+ }
+ // Ảnh trong bản nháp (data URL) thành tệp riêng, content.json chỉ giữ đường dẫn.
+ async function separatePhotos(rows){
+  const files=new Map(),previews={}
+  const out=[]
+  for(const x of rows){
+   if(!x.photo?.startsWith('data:image/jpeg;base64,')){out.push(x);continue}
+   const content=x.photo.split(',')[1]
+   const hash=await crypto.subtle.digest('SHA-256',Uint8Array.from(atob(content),c=>c.charCodeAt(0)))
+   const name='tai-len/'+[...new Uint8Array(hash).slice(0,8)].map(b=>b.toString(16).padStart(2,'0')).join('')+'.jpg'
+   files.set(name,content);previews[name]=x.photo
+   out.push({...x,photo:name})
+  }
+  return {rows:out,files,previews}
+ }
+ // Một commit duy nhất: thêm ảnh mới, bỏ ảnh không còn ai dùng, ghi content.json.
+ async function commit(credential,head,rows,files,message){
+  const base=await request(credential,repo+'/git/commits/'+head)
+  const used=JSON.stringify(rows)
+  const tree=[{path:'data/content.json',mode:'100644',type:'blob',content:JSON.stringify(rows,null,2)+'\n'}]
+  for(const [name,content] of files){
+   const blob=await request(credential,repo+'/git/blobs',{content,encoding:'base64'},'POST')
+   tree.push({path:'assets/img/'+name,mode:'100644',type:'blob',sha:blob.sha})
+  }
+  const unused=new Set(initial.map(x=>x.photo).filter(p=>/^tai-len\/[0-9a-f]{16}\.jpg$/.test(p)&&!used.includes(p)))
+  for(const name of unused)tree.push({path:'assets/img/'+name,mode:'100644',type:'blob',sha:null})
+  const next=await request(credential,repo+'/git/trees',{base_tree:base.tree.sha,tree},'POST')
+  const made=await request(credential,repo+'/git/commits',{message,tree:next.sha,parents:[head]},'POST')
+  try{await request(credential,repo+'/git/refs/heads/main',{sha:made.sha,force:false},'PATCH')}
+  catch(err){if(err.status===422)err.status=409;throw err}
  }
  function failure(error){
   return ({
@@ -128,19 +158,20 @@
   status('Đang kiểm tra bản trên GitHub…')
   let message
   try{
-   const {items,sha}=await latest(token)
-   if(JSON.stringify(items)!==JSON.stringify(records)){
+   const head=(await request(token,repo+'/git/ref/heads/main')).object.sha
+   const {items}=await latest(token,head)
+   const {rows,files,previews}=await separatePhotos(records)
+   if(JSON.stringify(items)!==JSON.stringify(rows)){
     if(JSON.stringify(items)!==JSON.stringify(initial))throw {status:409}
-    const bytes=new TextEncoder().encode(json())
-    let binary=''
-    for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384))
-    status('Đang xuất bản…')
-    await request(token,path,{branch:'main',message:'Tổng quản đường · '+changes().length+' thay đổi nội dung',content:btoa(binary),sha})
+    status(files.size?'Đang tải ảnh lên và xuất bản…':'Đang xuất bản…')
+    await commit(token,head,rows,files,'Tổng quản đường · '+changes().length+' thay đổi nội dung')
    }
+   window.anhVuaDang={...window.anhVuaDang,...previews}
+   records=rows
    initial=structuredClone(records)
    try{localStorage.removeItem(key)}catch{}
    report('')
-   findId('review').replaceChildren()
+   edit(records.find(x=>x.id===selected))
    message='Đã lưu lên GitHub. GitHub Pages cần ít phút để cập nhật.'
   }catch(err){
    if(err.status===401)logout()
@@ -152,6 +183,25 @@
  findId('filter').onchange=renderList
  for(const [value,name] of Object.entries(types))node('option',findId('filter'),name).value=value
  findId('announce').onclick=async()=>{if(await canSwitch()){edit({},'news');form.parentElement.scrollIntoView()}}
+ // Cạnh dài tối đa 1600 điểm ảnh và khoảng 250 KB. Vẽ lại qua canvas cũng bỏ luôn tọa độ GPS trong ảnh.
+ async function shrink(file){
+  const pic=await createImageBitmap(file)
+  const c=document.createElement('canvas'),pen=c.getContext('2d')
+  let side=Math.min(1600,Math.max(pic.width,pic.height)),quality=.82,out
+  try{
+   for(;;){
+    const scale=side/Math.max(pic.width,pic.height)
+    c.width=Math.max(1,Math.round(pic.width*scale));c.height=Math.max(1,Math.round(pic.height*scale))
+    pen.fillStyle='#fff';pen.fillRect(0,0,c.width,c.height)
+    pen.imageSmoothingQuality='high'
+    pen.drawImage(pic,0,0,c.width,c.height)
+    out=c.toDataURL('image/jpeg',quality)
+    if(out.length*.75<=256000||side<=640)return out
+    if(quality>.66)quality-=.08
+    else side=Math.round(side*.85)
+   }
+  }finally{pic.close()}
+ }
  async function canSwitch(){return !dirty||await hoiBang('Bỏ phần đang gõ chưa lưu?','Bỏ')}
  form.addEventListener('input',()=>{dirty=true;refresh()})
  try{
@@ -316,7 +366,7 @@
   const picker=field('choice','Ảnh có sẵn',null,{'':'Không dùng ảnh',...photos})
   picker.value=image
   picker.onchange=()=>{image=picker.value;update()}
-  const upload=field('upload','Hoặc chọn ảnh mới (tối đa 8 MB)','file')
+  const upload=field('upload','Hoặc chọn ảnh mới (ảnh lớn sẽ tự thu nhỏ)','file')
   upload.accept='image/jpeg,image/png,image/webp'
   const msg=node('p',form)
   const inspect=node('button',form,'Xem trước')
@@ -343,17 +393,12 @@
    if(!f)return
    save.disabled=true
    try{
-    if(f.size>8388608)throw Error()
-    const pic=await createImageBitmap(f)
-    const c=document.createElement('canvas'),scale=Math.min(1,1440/Math.max(pic.width,pic.height))
-    c.width=pic.width*scale;c.height=pic.height*scale
-    c.getContext('2d').drawImage(pic,0,0,c.width,c.height)
-    pic.close()
-    image=c.toDataURL('image/jpeg',.81)
+    if(f.size>41943040)throw Error()
+    image=await shrink(f)
     picker.selectedIndex=-1
     update()
-    msg.textContent='Đã xử lý ảnh trên máy.'
-   }catch{msg.textContent='Không đọc được ảnh. Thử ảnh khác dưới 8 MB.'}
+    msg.textContent='Đã thu nhỏ ảnh còn khoảng '+Math.round(image.length*.75/1024)+' KB.'
+   }catch{msg.textContent='Không đọc được ảnh. Thử ảnh JPG, PNG hoặc WebP dưới 40 MB.'}
    finally{save.disabled=false}
   }
   if(old.id){

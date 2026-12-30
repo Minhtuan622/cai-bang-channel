@@ -11,7 +11,10 @@ function node(tag,parent,text,cls){
  return n
 }
 function photoURL(value){
- return value.startsWith('data:image/jpeg;base64,')?value:'assets/img/photos/'+value+'.jpg'
+ if(value.startsWith('data:image/jpeg;base64,'))return value
+ // Ảnh tải lên từ Tổng quản đường nằm thành tệp riêng trong assets/img/tai-len/.
+ if(value.startsWith('tai-len/'))return window.anhVuaDang?.[value]||'assets/img/'+value
+ return 'assets/img/photos/'+value+'.jpg'
 }
 function thumbnail(value){
  return /^[a-z]+$/.test(value)?'assets/img/small/thumb/'+value+'.webp':photoURL(value)

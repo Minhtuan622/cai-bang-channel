@@ -27,6 +27,8 @@ icons = re.search(r'<svg xmlns.*?</svg>', shell, re.S).group()
 header = local(re.search(r'<header class="wrap">.*?</header>', shell, re.S).group())
 footer = local(re.search(r'<footer class="wrap">.*?</footer>', shell, re.S).group())
 
+TAI_LEN = re.compile(r'tai-len/[0-9a-f]{16}\.jpg')
+
 
 def summary(text):
     line = ' '.join(text.split())
@@ -40,6 +42,8 @@ def picture(item):
         name = item['id'] + '.jpg'
         (out / name).write_bytes(base64.b64decode(photo.split(',', 1)[1]))
         return name, SITE + 'chuyen/' + name
+    if TAI_LEN.fullmatch(photo):
+        return f'../assets/img/{photo}', f'{SITE}assets/img/{photo}'
     if re.fullmatch(r'[a-z]+', photo):
         return f'../assets/img/photos/{photo}.jpg', f'{SITE}assets/img/photos/{photo}.jpg'
     video = VIDEO_ID.search(item.get('video', ''))
@@ -83,7 +87,9 @@ def related(item):
             if shot['type'] not in ('photo','post') or not shot.get('photo') or not match(shot):
                 continue
             photo = shot['photo']
-            if re.fullmatch('[a-z]+',photo):
+            if TAI_LEN.fullmatch(photo):
+                href = f'../assets/img/{photo}'
+            elif re.fullmatch('[a-z]+',photo):
                 href = f'../assets/img/photos/{photo}.jpg'
             elif shot['type']=='post':
                 href = f'{shot["id"]}.jpg'
