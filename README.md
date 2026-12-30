@@ -121,3 +121,16 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Đồng bộ YouTube tự thêm cáo thị "Video mới" cho video đăng trong ba ngày gần nhất, và ghi số liệu mỗi ngày vào `history` của `thong-ke.json`. Tổng quản đường so với một tuần và một tháng trước.
 - `python3 kiem_tra.py` tìm liên kết hỏng, ảnh thiếu hoặc lỗi. GitHub Actions chạy mỗi thứ Hai và sau mỗi lần đẩy (lần đẩy chỉ kiểm tra trong kho). Khi lỗi, GitHub gửi thư cho chủ kho.
 - `anh-quang-ba.html` vẽ ảnh đăng Facebook theo bộ nhận diện, mở từ Tổng quản đường.
+
+## Cài lên điện thoại
+
+`manifest.webmanifest`, `sw.js` và các ảnh `fast/app-*.png` cho phép thêm trang vào màn hình chính (Chrome: menu → Cài đặt ứng dụng; Safari: Chia sẻ → Thêm vào MH chính). `sw.js` luôn ưu tiên bản trên mạng, chỉ dùng bản đã lưu khi mất mạng. `theme.js` gắn các thẻ này cho mọi trang.
+
+## Tên miền riêng (chưa bật)
+
+Chỉ làm sau khi đã mua tên miền, ví dụ `caibangchannel.vn`.
+
+1. Trong GitHub → Settings (tài khoản) → Pages, bấm Add a domain và thêm bản ghi TXT theo hướng dẫn để xác minh.
+2. Tại nơi bán tên miền, tạo bốn bản ghi A cho `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Tạo CNAME `www` trỏ tới `minhtuan622.github.io`.
+3. Trong kho → Settings → Pages, nhập tên miền ở Custom domain rồi bật Enforce HTTPS khi ô này sáng.
+4. Đổi mọi địa chỉ `https://minhtuan622.github.io/cai-bang-channel/` và đường dẫn `/cai-bang-channel/` (trang 404, `sitemap.xml`, `tao_trang.py`, `kiem_tra.py`) sang tên miền mới, chạy lại `tao_trang.py`, rồi khai báo lại trong Google Search Console.

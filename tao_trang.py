@@ -51,6 +51,20 @@ def picture(item):
     return '', SITE + 'fast/chia-se.jpg'
 
 
+def dimensions(share):
+    """Khai kích thước để Facebook, Zalo hiện ảnh ngay lần chia sẻ đầu."""
+    file = root / share[len(SITE):] if share.startswith(SITE) else None
+    if not file or not file.is_file():
+        return ''
+    data = file.read_bytes()
+    frame = re.search(rb'\xff[\xc0-\xc2]..\x08(.{2})(.{2})', data, re.S)
+    if not frame:
+        return ''
+    height, width = (int.from_bytes(x, 'big') for x in frame.groups())
+    return (f'<meta property="og:image:width" content="{width}">\n'
+            f'<meta property="og:image:height" content="{height}">\n')
+
+
 def related(item):
     def code(record):
         video = VIDEO_ID.search(record.get('video',''))
@@ -153,6 +167,7 @@ def page(item):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="{escape(share)}">
+{dimensions(share)}<meta property="og:image:alt" content="{title}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="icon" href="../fast/icon.png">
