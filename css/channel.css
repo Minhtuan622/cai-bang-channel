@@ -39,14 +39,14 @@ dialog:is(.wide,:fullscreen) figure img{height:72dvh}
 .social{gap:10px}
 }
 html.night{--bg:#171a23;--text:#f8eddc;--wood-brown:#e7b87c;--line:#655748;--olive-green:#bdc68d;color-scheme:dark}
-.night body{background:radial-gradient(ellipse at 78% 85%,#59391d55,transparent 55%),url(stars.svg) repeat,var(--bg)}
+.night body{background:radial-gradient(ellipse at 78% 85%,#59391d55,transparent 55%),url(../img/stars.svg) repeat,var(--bg)}
 .night .logo,.night .symbol img{filter:drop-shadow(0 0 4px #f7e1bc66)}
 .night .hero,.night .lead:before,.night nav.open,.night .grid strong,.night .preview{background:var(--bg)}
 .night .lead,.night .mast .wrap,.night .community .wrap{position:relative;z-index:1}
 .night .lead:before{display:none}
 .night .actions .watch,.night .community .watch{background:var(--sunset-amber);color:#201912}
-.night .community{background-image:var(--t-hoi-quan-dem,url(hoi-quan-dem.webp));background-color:#081326}
-.night .mast{background-image:var(--t-doi-dem,url(doi-dem.webp));background-color:#081326;background-position:right center}
+.night .community{background-image:var(--t-hoi-quan-dem,url(../img/hoi-quan-dem.webp));background-color:#081326}
+.night .mast{background-image:var(--t-doi-dem,url(../img/doi-dem.webp));background-color:#081326;background-position:right center}
 .night .compose input,.night .compose textarea{background:#29262a;color:var(--text)}
 .night .books article h3,.night .books .read,.night .quiet,.night .story-link{color:var(--text)}
 .night .books button:first-child span{background:#573d29;color:#fff6eb}
@@ -441,7 +441,7 @@ h1.page-title::after{content:"";display:block;width:min(3.6em,70%);height:.2em;m
 
 /* Nút quét mực */
 .watch{position:relative;isolation:isolate;background:none;border-radius:0}
-.watch::before{content:"";position:absolute;inset:-3px -9px;z-index:-1;background:var(--sunset-amber);mask:url(net-muc.svg) center/100% 100% no-repeat}
+.watch::before{content:"";position:absolute;inset:-3px -9px;z-index:-1;background:var(--sunset-amber);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
 .watch:hover{background:none}.watch:hover::before{background:var(--warm-black)}
 .actions .watch{background:none}.actions .watch::before{background:var(--warm-black)}
 .actions .watch:hover{background:none}.actions .watch:hover::before{background:var(--sunset-amber)}
@@ -480,7 +480,7 @@ h1.page-title::after{content:"";display:block;width:min(3.6em,70%);height:.2em;m
 
 /* Nét cọ ngăn các phần */
 .leaf,.wrap.principles{position:relative;border-top:0}
-.wrap.leaf+.wrap.leaf::before,.wrap.principles::before,.chapters+.leaf::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--go);opacity:.45;mask:url(net-muc.svg) center/100% 100% no-repeat}
+.wrap.leaf+.wrap.leaf::before,.wrap.principles::before,.chapters+.leaf::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--go);opacity:.45;mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
 
 /* Giấy bản cho biểu mẫu, ô nhập và lời nhắn trống */
 .paper,.preferences-list fieldset{background:var(--giay);border:1px solid var(--go);outline:1px solid color-mix(in srgb,var(--go) 45%,transparent);outline-offset:-6px;border-radius:2px}
@@ -691,11 +691,11 @@ footer.wrap{
 }
 footer.wrap::before{
  content:"";position:absolute;inset:0;z-index:-1;
- background:url(doi.webp) right bottom/auto 100% no-repeat;
+ background:url(../img/doi.webp) right bottom/auto 100% no-repeat;
  mask-image:linear-gradient(to left,#000 0 min(42%,660px),transparent min(60%,985px))
 }
 .night footer.wrap{--sky:#081326;color:var(--paper-white)}
-.night footer.wrap::before{background-image:url(doi-dem.webp)}
+.night footer.wrap::before{background-image:url(../img/doi-dem.webp)}
 .farewell{
  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
  min-height:clamp(198px,20vw,330px);padding-block:32px

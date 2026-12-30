@@ -2,7 +2,7 @@ name: Tạo trang chia sẻ
 on:
   push:
     branches: [main]
-    paths: [content.json, tao_trang.py, bai-viet.html]
+    paths: [data/content.json, tools/tao_trang.py, bai-viet.html]
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - run: python3 tao_trang.py
+      - run: python3 tools/tao_trang.py
       - name: Lưu trang mới và dựng lại GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}

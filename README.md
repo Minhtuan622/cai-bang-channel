@@ -2,6 +2,20 @@
 
 Website tĩnh tiếng Việt của Cái Bang Channel. Trang dùng HTML, CSS, JavaScript và phông chữ cục bộ. Không cần biên dịch.
 
+## Cấu trúc thư mục
+
+| Chỗ | Chứa gì |
+| --- | --- |
+| `*.html`, `sw.js`, `manifest.webmanifest`, `sitemap.xml`, `feed.xml` | Các trang và tệp phải nằm ở gốc để giữ nguyên địa chỉ |
+| `css/`, `js/` | Kiểu dáng và mã chạy trên trình duyệt |
+| `img/` | Tranh gốc khổ lớn, hình SVG, logo |
+| `fast/`, `photos/` | Ảnh cỡ nhỏ, ảnh bìa video, ảnh chụp |
+| `canh/`, `tranh/` | Hình trang trí theo dịp lễ |
+| `data/` | `content.json`, `youtube.json`, `thong-ke.json` |
+| `tools/` | Công cụ Python, chạy từ thư mục gốc, ví dụ `python3 tools/tao_trang.py` |
+| `fonts/`, `vendor/`, `nhan-dien/` | Phông gốc, thư viện ngoài, bộ nhận diện |
+| `chuyen/` | Trang chia sẻ do `tools/tao_trang.py` tạo, không sửa tay |
+
 ## Chạy thử
 
 Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang chủ](http://localhost:8080/).
@@ -10,7 +24,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 - `index.html` là Tổng đàn, có nút Mở tay nải và lối vào các trang chính.
 - `chuyen-giang-ho.html` chứa ba hồi chuyện ảnh và lối vào Thoại bản, Giang hồ ký sự, Về quê ăn Tết.
-- Video khai báo trong `content.json` với `type` là `video`. Video có ngày mới nhất tự hiện ở Tổng đàn. Ảnh bìa đặt tại `fast/video/<mã video>.webp`; nếu chưa có, trang lấy ảnh từ YouTube.
+- Video khai báo trong `data/content.json` với `type` là `video`. Video có ngày mới nhất tự hiện ở Tổng đàn. Ảnh bìa đặt tại `fast/video/<mã video>.webp`; nếu chưa có, trang lấy ảnh từ YouTube.
 - `fast/chia-se.jpg` là ảnh xem trước khi chia sẻ liên kết lên Facebook hay Messenger.
 - `ve-cai-bang.html` giới thiệu kênh và chuyện sau ống kính.
 - `nhat-ky-anh.html` hiển thị bộ lọc và thư viện ảnh.
@@ -22,7 +36,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 ## Trang chia sẻ và Về quê ăn Tết
 
-`python3 tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `fast/video/<mã video>.jpg` để chia sẻ.
+`python3 tools/tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `data/content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `fast/video/<mã video>.jpg` để chia sẻ.
 
 `ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Tổng quản đường.
 
@@ -30,7 +44,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 `hoi-quan.html` và `chuyen-giang-ho.html` là trang dẫn lối. Từng tính năng nằm ở trang riêng: `xin-que`, `danh-thiep`, `thanh-tuu`, `dau-chan`, `cao-thi`, `luu-but`, `bang-huu`, `thoai-ban`, `ky-su`. Khi thêm tính năng, tạo trang mới, thêm vào `sync_menu.py`, thẻ lối vào ở trang dẫn, `lu-khach.js` và `sitemap.xml`. `redirects.js` chuyển các liên kết dạng `#` cũ sang trang mới.
 
-`tim-kiem.html` tìm trong video và ký sự của `content.json`, không phân biệt dấu. Nút kính lúp trên thanh đầu trang dẫn tới đó.
+`tim-kiem.html` tìm trong video và ký sự của `data/content.json`, không phân biệt dấu. Nút kính lúp trên thanh đầu trang dẫn tới đó.
 
 `goc-vui.html` gom các phần bên lề: xin quẻ, danh thiếp, bí cảnh (mở bằng `?bi-canh`), tửu quán, dịch trạm, thành tựu, dấu chân, khách điếm, góp chuyện, bằng hữu. Menu và trang chính chỉ dẫn tới nội dung của kênh.
 
@@ -38,7 +52,7 @@ Tổng đàn hiện cáo thị mới nhất và lịch hẹn gần nhất chưa 
 
 ## Quản lý menu
 
-Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
+Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 tools/sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
 
 Khi thêm trang, sao chép bố cục từ một trang tương tự và giữ phần header. Với trang con, thêm liên kết vào nhóm tương ứng trong `groups` như cách làm cho trang Góp chuyện. Tệp `redirects.js` chuyển các liên kết có dấu # của trang cũ sang địa chỉ mới.
 
@@ -58,10 +72,10 @@ Mở [Tổng quản đường](https://minhtuan622.github.io/cai-bang-channel/qu
 
 1. Chọn **Soạn nháp trên máy** để viết trước hoặc kết nối GitHub bằng fine-grained token ngắn hạn cho riêng kho `Minhtuan622/cai-bang-channel` với quyền **Contents → Read and write**. Mã này có thể sửa cả kho. Chỉ nhập trên trang quản trị chính chủ, không gửi qua chat hay lưu trong mã nguồn. Trang dùng mã trong bộ nhớ tab và gửi trực tiếp tới API GitHub. Đăng xuất hoặc tải lại trang để ngắt kết nối.
 2. Chọn **+ Đăng cáo thị** hoặc **+ Thêm mục**, nhập nội dung rồi **Lưu vào bản nháp**. Với video YouTube, chọn Thoại bản, nhập ngày đăng và đánh dấu Đại hội Rubik hoặc Về quê ăn Tết khi phù hợp.
-3. Kiểm tra **tất cả** thay đổi trong phần Xuất bản. Chỉ đưa lên nội dung đã được phép chia sẻ. Bấm Xuất bản và xác nhận để cập nhật `content.json` trên `main`. GitHub kiểm tra quyền ghi, GitHub Pages và quy trình tạo trang chia sẻ chạy sau khi tệp thay đổi.
+3. Kiểm tra **tất cả** thay đổi trong phần Xuất bản. Chỉ đưa lên nội dung đã được phép chia sẻ. Bấm Xuất bản và xác nhận để cập nhật `data/content.json` trên `main`. GitHub kiểm tra quyền ghi, GitHub Pages và quy trình tạo trang chia sẻ chạy sau khi tệp thay đổi.
 4. Nháp được lưu trên trình duyệt. Nếu GitHub vừa có bản khác, dùng **Sao lưu và đăng thủ công** để tải nháp dự phòng, sau đó bỏ nháp, kết nối lại và nhập những thay đổi cần giữ. Tránh thay thế toàn bộ dữ liệu mới bằng bản cũ.
 
-Giao diện quản trị là trang tĩnh công khai. Người có quyền đọc chỉ có thể soạn nháp trên thiết bị của họ. Ảnh mới được thu nhỏ và nhúng trong content.json, nên giữ tệp gọn. Tệp này được tải trên các trang của kênh. 28 ảnh ban đầu và lời kể nằm trong journal.js, các mục thêm bằng trình biên tập nằm trong content.json.
+Giao diện quản trị là trang tĩnh công khai. Người có quyền đọc chỉ có thể soạn nháp trên thiết bị của họ. Ảnh mới được thu nhỏ và nhúng trong data/content.json, nên giữ tệp gọn. Tệp này được tải trên các trang của kênh. 28 ảnh ban đầu và lời kể nằm trong journal.js, các mục thêm bằng trình biên tập nằm trong data/content.json.
 
 Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain). Ghim hiển thị cụm ảnh, được dịch nhẹ để dễ chọn. Ảnh không có đủ tọa độ không được tự gán địa điểm. Ngày trong album là ngày chụp.
 
@@ -78,7 +92,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Trang trí Tết từ 5 ngày trước mùng 1 đến hết mùng 7, Trung thu từ 13 đến 15 tháng 8 âm lịch, Tết Dương lịch từ 31/12 đến hết 1/1. Giáng sinh hiện ngày 24 và 25/12. Khi trùng dịp, ưu tiên mùng 1 Tết và Giỗ Tổ, sau đó là ngày lễ dương lịch, ngày âm lịch và các ngày trang trí lân cận.
 - Vào Hội quán → [Cài đặt](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
 - Trang trí khoác lên phần sẵn có, không chen khối mới: nền và riềm thanh menu (mỗi nhóm dịp một kiểu, trong `edges` của `le-hoi.js`), đường kẻ dưới đồng hồ kèm tên dịp, màu tiêu đề và viền thẻ, lời chúc trong chân trang.
-- Mỗi dịp có một tranh chân trang riêng trong `canh/<mã lễ>.svg`, phủ lên tranh đồi gốc. Sửa hình trong `tao_canh.py` rồi chạy `python3 tao_canh.py`.
+- Mỗi dịp có một tranh chân trang riêng trong `canh/<mã lễ>.svg`, phủ lên tranh đồi gốc. Sửa hình trong `tao_canh.py` rồi chạy `python3 tools/tao_canh.py`.
 - Tranh thủy mặc trên trang được điểm thêm hình theo dịp: hình trong `tranh/` (sửa ở `tao_tranh.py`), chỗ đặt trên từng bức ở `spots` trong `le-hoi.js`. Trình duyệt tự ghép, ảnh gốc không đổi. Thêm bức tranh mới thì thêm một dòng vào `spots`.
 - Khi tạo trang mới, thêm `le-hoi.js` với thuộc tính defer sau `menu.js` (sau `weather.js` ở Tổng đàn). Trang trong `chuyen/` nhận script từ `tao_trang.py`.
 
@@ -99,19 +113,19 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 
 - GitHub Actions → **Đồng bộ YouTube** chạy ở phút 23 mỗi 6 giờ theo UTC, có thể chạy sớm bằng Run workflow. GitHub có thể xếp hàng trễ hoặc tạm ngưng lịch sau 60 ngày kho công khai không hoạt động.
 - RSS của @caibangvlog thường chỉ có 15 video gần nhất. Mỗi lần chạy, chương trình còn đối chiếu danh sách tải lên công khai của kênh qua yt-dlp (chỉ đọc thông tin, không tải video). Danh sách này được đọc qua nhiều trang khi cần.
-- Video cũ chưa xác nhận được ngày phát hành sẽ được thử lại lần sau. Nếu không truy cập được danh sách, chương trình vẫn nhập RSS và ghi cảnh báo trong GitHub Actions. Những mã từng thấy được lưu trong youtube.json để tránh nhập lại video đã gỡ. Dùng Tổng quản đường để chỉnh sửa hoặc gỡ bài trên web.
+- Video cũ chưa xác nhận được ngày phát hành sẽ được thử lại lần sau. Nếu không truy cập được danh sách, chương trình vẫn nhập RSS và ghi cảnh báo trong GitHub Actions. Những mã từng thấy được lưu trong data/youtube.json để tránh nhập lại video đã gỡ. Dùng Tổng quản đường để chỉnh sửa hoặc gỡ bài trên web.
 - Tên và mô tả ngắn, ngày đăng theo giờ Việt Nam, nhóm nội dung theo từ khóa, ảnh bìa và trang chia sẻ được lấy hoặc tạo khi nhập. Không ghi đè bản đã sửa. Bộ lọc Shorts nhận diện thẻ #shorts trong tiêu đề.
 - **Cùng câu chuyện** trong trang quản trị ghép video, ký sự và ảnh có cùng tên nhóm. Ký sự dùng đúng đường dẫn của video cũng được liên kết. Các ảnh có sẵn trong Nhật ký có thể chọn làm ảnh ký sự. Một số giải có tên rõ trong tiêu đề sẽ được nhóm tự động.
 - **Bang sử** gom video và ký sự có ngày theo năm. Lời dẫn cột mốc là tùy chọn. **Quần hùng** dùng loại nội dung thành viên, cho phép sửa tên, danh xưng, lời chào và ảnh.
 - **Thư viện truyền thông** dùng logo chính thức và gói nhan-dien/cai-bang.zip. Khi thay tài nguyên gốc, cập nhật cả tệp ZIP.
-- feed.xml gồm tối đa 50 bài và video mới nhất. tao_trang.py tạo lại feed, trang chia sẻ và sitemap. Kiểm tra bằng python3 -B -m unittest test_dong_bo.
+- feed.xml gồm tối đa 50 bài và video mới nhất. tao_trang.py tạo lại feed, trang chia sẻ và sitemap. Kiểm tra bằng python3 -B -m unittest discover -s tools.
 
 ### Video và Bang sử
 
-- GitHub Actions cập nhật số liệu công khai trong `thong-ke.json` mỗi 6 giờ. Khi thiếu thời lượng, trang bỏ trống thông tin đó. Có thể chạy thủ công quy trình trong `.github/workflows/youtube.yml`.
+- GitHub Actions cập nhật số liệu công khai trong `data/thong-ke.json` mỗi 6 giờ. Khi thiếu thời lượng, trang bỏ trống thông tin đó. Có thể chạy thủ công quy trình trong `.github/workflows/youtube.yml`.
 - Trong [Quản trị](quan-tri.html), xem tổng quan và các mục cần kiểm tra sau khi mở bản thảo. Chọn loại mốc Bang sử để thêm sự kiện độc lập. Nút **Xem trước** không lưu hoặc xuất bản.
 - Trình phát chỉ kết nối YouTube khi khách bấm xem. Tiến độ lưu trong trình duyệt theo từng video với tiền tố `cb-watch-`. Liên kết chia sẻ mở YouTube ở giây đã chọn.
-- Sau khi đổi menu hoặc mẫu bài, chạy `python3 sync_menu.py` và `python3 tao_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `fast/share/`.
+- Sau khi đổi menu hoặc mẫu bài, chạy `python3 tools/sync_menu.py` và `python3 tools/tao_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `fast/share/`.
 
 ## Cái hồn của trang
 
@@ -121,8 +135,8 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 
 ## Tự động và quản trị thêm
 
-- Đồng bộ YouTube tự thêm cáo thị "Video mới" cho video đăng trong ba ngày gần nhất, và ghi số liệu mỗi ngày vào `history` của `thong-ke.json`. Tổng quản đường so với một tuần và một tháng trước.
-- `python3 kiem_tra.py` tìm liên kết hỏng, ảnh thiếu hoặc lỗi. GitHub Actions chạy mỗi thứ Hai và sau mỗi lần đẩy (lần đẩy chỉ kiểm tra trong kho). Khi lỗi, GitHub gửi thư cho chủ kho.
+- Đồng bộ YouTube tự thêm cáo thị "Video mới" cho video đăng trong ba ngày gần nhất, và ghi số liệu mỗi ngày vào `history` của `data/thong-ke.json`. Tổng quản đường so với một tuần và một tháng trước.
+- `python3 tools/kiem_tra.py` tìm liên kết hỏng, ảnh thiếu hoặc lỗi. GitHub Actions chạy mỗi thứ Hai và sau mỗi lần đẩy (lần đẩy chỉ kiểm tra trong kho). Khi lỗi, GitHub gửi thư cho chủ kho.
 - `anh-quang-ba.html` vẽ ảnh đăng Facebook theo bộ nhận diện, mở từ Tổng quản đường.
 
 ## Cài lên điện thoại

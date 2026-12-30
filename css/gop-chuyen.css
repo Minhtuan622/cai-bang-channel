@@ -1,4 +1,4 @@
-.mast{padding:42px 0 56px;background:#f8efe0 var(--t-doi,url(doi.webp)) 64% bottom/cover no-repeat}
+.mast{padding:42px 0 56px;background:#f8efe0 var(--t-doi,url(../img/doi.webp)) 64% bottom/cover no-repeat}
 .mast h1{font-size:clamp(46px,5.4vw,90px);margin:20px 0 14px;max-width:60%}
 .mast p{max-width:min(47%,46ch)}
 .studio{display:grid;grid-template-columns:1fr .94fr;gap:7%;padding-block:48px 64px;align-items:start}

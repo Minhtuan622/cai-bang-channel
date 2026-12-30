@@ -27,7 +27,7 @@
   document.getElementById('restore')?.addEventListener('click',()=>{save('cb-motion');save('cb-saver');show()})
  }
  const quote=document.getElementById('loi-de-tu')
- if(quote)fetch('content.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
+ if(quote)fetch('data/content.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
   const all=data.filter(x=>x.type==='quote')
   if(!all.length)return
   const day=Math.floor((Date.now()+7*3600000)/86400000)

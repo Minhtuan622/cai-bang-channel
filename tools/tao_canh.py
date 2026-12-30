@@ -187,7 +187,7 @@ GRAIN = ('<filter id="in" x="0" y="0" width="2172" height="724" filterUnits="use
          '<feComposite in="net" in2="hat" operator="in"/></filter>')
 
 if __name__ == '__main__':
-    folder = Path(__file__).parent / 'canh'
+    folder = Path(__file__).resolve().parent.parent / 'canh'
     folder.mkdir(exist_ok=True)
     for name, body in SCENES.items():
         (folder / f'{name}.svg').write_text(

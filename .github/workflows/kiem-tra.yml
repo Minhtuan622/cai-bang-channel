@@ -13,4 +13,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -B kiem_tra.py ${{ github.event_name == 'push' && '--offline' || '' }}
+      - run: python3 -B tools/kiem_tra.py ${{ github.event_name == 'push' && '--offline' || '' }}

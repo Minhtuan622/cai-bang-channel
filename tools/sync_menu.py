@@ -34,7 +34,7 @@ groups = {
 # Các trang trong Góc vui không nằm trên menu nhưng vẫn thuộc Hội quán.
 vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'dau-chan.html', 'tuu-quan.html',
        'dich-tram.html', 'luu-but.html', 'gop-chuyen.html', 'bang-huu.html'}
-root = Path(__file__).parent
+root = Path(__file__).resolve().parent.parent
 header = re.compile(r'<header class="wrap">.*?</header>', re.S)
 template = header.search((root / 'index.html').read_text()).group()
 footer = """<footer class="wrap">

@@ -8,7 +8,7 @@ import json
 import re
 import sys
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 SITE_PATH = '/cai-bang-channel/'
 
 
@@ -63,7 +63,7 @@ def check_local():
                 target = local_target(page, ref)
                 if target and not target.exists():
                     errors.append(f'{page.relative_to(ROOT)}: thiếu {ref}')
-    for item in json.loads((ROOT / 'content.json').read_text()):
+    for item in json.loads((ROOT / 'data'/'content.json').read_text()):
         photo = item.get('photo', '')
         if re.fullmatch('[a-z]+', photo) and not (ROOT / 'photos' / (photo + '.jpg')).exists():
             errors.append(f'content.json: {item["id"]} thiếu ảnh {photo}')

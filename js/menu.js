@@ -67,7 +67,7 @@
     ['card','Danh chấn giang hồ','Tải hoặc chia sẻ danh thiếp','danh-thiep.html'],
     ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','luu-but.html']
   ]
-  const root=new URL('.',document.currentScript.src)
+  const root=new URL('../',document.currentScript.src)
   const boardURL=new URL('thanh-tuu.html',root).href
   const newsURL=new URL('cao-thi.html',root).href
   const memory=new Map()

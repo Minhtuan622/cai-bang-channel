@@ -23,7 +23,7 @@
  window.bangSaver=saver
  root.classList.toggle('saver',saver)
  const compact=saver
- const original=src=>compact?src:src.replace(/^fast\//,'')
+ const original=src=>compact?src:src.replace(/^fast\//,'img/')
  // Start just the selected cover before the parser reaches the gallery.
  if(document.currentScript.dataset.hero){
    const cover=document.createElement('link')
@@ -110,7 +110,7 @@
 
 // Cho phép cài trang lên màn hình chính và mở lại khi mất mạng.
 {
- const base=document.currentScript.src
+ const base=new URL('../',document.currentScript.src)
  for(const [rel,file] of [['manifest','manifest.webmanifest'],['apple-touch-icon','fast/app-apple.png']]){
   const link=document.createElement('link')
   link.rel=rel
