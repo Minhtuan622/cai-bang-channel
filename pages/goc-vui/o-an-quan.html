@@ -28,6 +28,7 @@
 <script src="assets/js/menu.js" defer></script>
 <script src="assets/js/lu-khach.js" defer></script>
 <script src="assets/js/le-hoi.js" defer></script>
+<link rel="stylesheet" href="assets/css/ban-choi.css">
 <link rel="stylesheet" href="assets/css/o-an-quan.css">
 <script type="module" src="assets/js/o-an-quan.js"></script>
 </head>
@@ -38,7 +39,7 @@
 </svg>
 <header class="wrap"></header>
 <main class="san">
-<div class="dinh"><a href="goc-vui.html">← Góc vui</a><h1>Ô ăn quan</h1><a href="#luat" onclick="document.getElementById('luat').open=true">Luật chơi ↓</a></div>
+<div class="dinh"><a href="goc-vui.html">← Góc vui</a><h1>Ô ăn quan</h1><button aria-haspopup="dialog" aria-controls="luat" onclick="document.getElementById('luat').showModal()">Luật chơi</button></div>
 <div class="van">
 <div class="chon"><select id="kieu" aria-label="Cách chơi"><option value="cpu">Đấu với máy</option><option value="two">Hai người</option></select><button id="van-moi">↻ Ván mới</button></div>
 <div class="diem">
@@ -51,13 +52,14 @@
 <div id="huong" hidden><button id="trai">← Rải trái</button><button id="huy">Chọn lại</button><button id="phai">Rải phải →</button></div>
 <p id="ket-qua"></p>
 </div>
-<details id="luat"><summary>Luật chơi Ô ăn quan</summary>
+<dialog id="luat" aria-labelledby="ten-luat" closedby="any">
+<div><h2 id="ten-luat">Luật chơi Ô ăn quan</h2><button aria-label="Đóng luật chơi" onclick="this.closest('dialog').close()" autofocus>×</button></div>
 <p><b>Bày quân.</b> Mỗi người giữ năm ô nhỏ, mỗi ô có năm viên sỏi gọi là dân. Hai ô lớn ở hai đầu, mỗi ô có một quan màu son. Một dân được một điểm, một quan được năm điểm. Số dưới mỗi ô là tổng điểm trong ô đó.</p>
 <p><b>Rải.</b> Chọn một ô có dân bên mình rồi chọn trái hoặc phải theo hướng nhìn trên màn hình. Rải lần lượt mỗi ô một dân, kể cả ô quan. Nếu ô kế tiếp là ô dân có quân, nhấc lên rải tiếp. Gặp ô quan có quân thì dừng.</p>
 <p><b>Ăn.</b> Nếu ô kế tiếp trống, ăn hết quân ở ô ngay sau nó. Cứ cách một ô trống lại có quân thì được ăn tiếp, kể cả quan đứng một mình. Hai ô trống liền nhau thì hết lượt.</p>
 <p><b>Hết dân.</b> Đến lượt mà cả hàng trống, bạn mất năm điểm để rải mỗi ô một dân. Thiếu điểm thì ghi nợ.</p>
 <p><b>Hết ván.</b> Khi cả hai ô quan đều sạch quân, ai còn dân bên mình thì thu về. Bên nhiều điểm hơn thắng.</p>
-</details>
+</dialog>
 </div>
 </main>
 <footer class="wrap">

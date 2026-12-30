@@ -1,12 +1,7 @@
-.san{--canh:url(../img/muc/menu-song.webp);--nen:#edcf9f;--vien:#68472c;--da:#302721;--sang:#908579;--mau:#963c22}
-.night .san{--canh:url(../img/muc/menu-song-dem.webp);--nen:#46382e;--vien:#b69569;--da:#c3ad89;--sang:#fff6d9;--mau:#ffbf81}
-.dinh{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gutter);height:clamp(110px,14vw,175px);isolation:isolate}
-.dinh::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--canh) center 64%/cover;mask-image:linear-gradient(#0009,#0000)}
-.dinh h1{font:600 clamp(35px,6vw,76px)/1.1 var(--font-display);position:absolute;left:50%;translate:-50%;white-space:nowrap;text-shadow:0 1px 9px var(--giay)}
-.dinh a,.chon button{font:600 15px/44px var(--font-body);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--go)}
+.san{--nen:#edcf9f;--vien:#68472c;--da:#302721;--sang:#908579;--mau:#963c22}
+.night .san{--nen:#46382e;--vien:#b69569;--da:#c3ad89;--sang:#fff6d9;--mau:#ffbf81}
 .van{width:min(92%,910px);margin:auto;padding-bottom:54px}
-.chon,.diem,.diem>div{display:flex;align-items:center;justify-content:space-between}
-:root .chon select{width:auto;min-height:42px;font-size:15px}
+.diem,.diem>div{display:flex;align-items:center;justify-content:space-between}
 .diem{margin:15px 0 10px}
 .diem>div{gap:12px;border-bottom:2px solid transparent;padding:0 6px 4px;font-weight:600}
 .diem>div:last-child{flex-direction:row-reverse}
@@ -38,15 +33,9 @@
 #huong button{padding:0 16px;min-height:44px;border-radius:4px;font-weight:600}
 #huong button:not(#huy){background:#91391e;color:#fff2d5}
 #huong button:hover{box-shadow:inset 0 0 0 2px var(--go)}
-#luat{border-block:1px solid var(--rim);padding:14px 0}
-#luat summary{cursor:pointer;font:600 24px/1.5 var(--font-display)}
-#luat p{margin:14px auto;max-width:70ch}
 @media(max-width:650px){
- .dinh{align-items:flex-start;height:112px}
- .dinh h1{top:48px;font-size:44px}
- .dinh a,.chon button{font-size:14px}
  .van{width:96%}
- .chon,#luat{margin-inline:8px}
+ .chon{margin-inline:8px}
  .diem>div{gap:5px;font-size:12px;padding-inline:0}
  .diem img{width:32px;height:39px}
  .diem b{font-size:23px}

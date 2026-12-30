@@ -1,0 +1,54 @@
+.ky .dinh{height:clamp(90px,13vh,136px)}
+.ky .dinh h1{font-size:clamp(40px,6vw,66px)}
+.the-co{width:min(94%,1020px);display:grid;grid-template-columns:minmax(0,clamp(430px,68vh,620px)) minmax(270px,340px);justify-content:center;gap:clamp(24px,4vw,60px);margin:0 auto 56px}
+#ky-ban{
+ display:grid;position:relative;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:9/10;
+ width:100%;align-self:start;container-type:inline-size;
+ background:repeating-linear-gradient(3deg,#6738060c 0 1px,transparent 1px 5px),radial-gradient(ellipse,#ffedc3,#e6b872 90%);
+ border:6px solid #754020;border-radius:7px;box-shadow:inset 0 0 12px #723e1a99,0 3px 0 #482413,0 12px 20px #36190433
+}
+.night #ky-ban{filter:brightness(.85)}
+#ky-ban svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#67401d;stroke-width:2;pointer-events:none}
+#ky-ban text{font:600 54px serif;text-anchor:middle;stroke:none;fill:#764624}
+#ky-ban button{position:relative;padding:0;display:grid;place-items:center;opacity:1;isolation:isolate;touch-action:manipulation}
+#ky-ban button:disabled{cursor:default}
+#ky-ban button::before,#ky-ban button::after{content:"";position:absolute;border-radius:50%;z-index:-1}
+#ky-ban .piece{font:700 6cqw/1 "Noto Serif CJK TC",serif;color:#222322;text-shadow:0 1px #fff3cc}
+#ky-ban.viet .piece{font:800 2.45cqw/1 var(--font-body)}
+#ky-ban .red{color:#a11f10}
+#ky-ban .piece::before{inset:5%;background:radial-gradient(ellipse at 40% 30%,#fff3cf,#f4cd88 74%);box-shadow:inset 0 0 0 1px #92602f,inset 0 0 0 3px #fce5ab,0 2px 0 #82512c,0 3px 4px #492409aa}
+#ky-ban .piece::after{inset:12%;border:1px solid}
+#ky-ban .recent{background:#dd83256b;border-radius:30%}
+#ky-ban .picked::before,#ky-ban .piece:enabled:hover::before{background:#ffdc76;outline:3px solid #365549}
+#ky-ban .target:not(.piece)::after{inset:34%;background:#225648;box-shadow:0 0 0 2px #ffefd4}
+#ky-ban .piece.target::before{outline:3px solid #24604f}
+#ky-ban .danger::before{outline:3px solid #ce2512}
+.so{align-self:center;min-width:0}
+.luot-co{margin:20px 0 0;border-block:1px solid var(--rim);padding:20px 0}
+#bao{font:600 34px/1.25 var(--font-display);color:var(--go)}
+#goi-y,.tuy,#so-nuoc{font-size:14px}
+.tuy,.tuy label,.ky-luc h3{display:flex;align-items:center;gap:8px}
+.tuy,.ky-luc h3{justify-content:space-between}
+.tuy button{min-height:46px;font-weight:700}
+.tuy button:disabled{opacity:.5;cursor:default}
+.ky-luc{margin-top:12px}
+.ky-luc h3{font:600 26px/1.4 var(--font-display)}
+#dem{font:600 16px var(--font-body)}
+#so-nuoc{margin:8px 0;padding-left:32px;height:min(21vh,180px);overflow:auto;font-variant-numeric:tabular-nums}
+#so-nuoc:empty{background:url(../img/muc/menu-khach.webp) center/cover;mask-image:linear-gradient(transparent,#0008)}
+.night #so-nuoc:empty{background-image:url(../img/muc/menu-khach-dem.webp)}
+#so-nuoc li:last-child{font-weight:700;color:var(--go)}
+@media(max-width:760px){
+ .the-co{display:flex;flex-direction:column;gap:10px;max-width:520px}
+ .so{display:contents}
+ .chon{order:-2}
+ .luot-co{order:-1;text-align:center;border:none;padding:0;margin:0}
+ #bao{font-size:24px}
+ #ky-ban{border-width:4px}
+ .ky-luc{margin:0}
+ #so-nuoc{height:110px}
+}
+@media(max-width:650px){
+ .ky .dinh{height:103px}
+ .ky .dinh h1{top:42px}
+}
