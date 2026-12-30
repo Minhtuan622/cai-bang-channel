@@ -172,7 +172,8 @@ async function initChannel(){
  if(board){
   const today=new Date().toLocaleDateString('sv-SE')
   const scheduled=x=>['Lịch lên sóng','Chuyến đi'].includes(x.category)&&x.date
-  const news=rows('news').filter(x=>x.home!=='0')
+  // Video đang ở khối "Mới trên kênh" thì không nhắc lại trong cáo thị.
+  const news=rows('news').filter(x=>x.home!=='0'&&!(tales[0]&&videoId(x.video)===videoId(tales[0].video)))
   // Mục mới thêm nằm đầu danh sách; lịch hẹn chỉ hiện khi ngày chưa qua.
   const latest=news.find(x=>!scheduled(x))
   const next=news.filter(x=>scheduled(x)&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]
