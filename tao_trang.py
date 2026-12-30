@@ -113,6 +113,10 @@ def recommend(item):
 
 def page(item):
     image, share = picture(item)
+    if item['type']=='video' and not item.get('photo') and (code:=VIDEO_ID.search(item.get('video',''))):
+        hd = f'fast/video/{code[1]}-hd.jpg'
+        if (root / hd).is_file():
+            image, share = '../'+hd, SITE+hd
     title = escape(item['title'])
     description = escape(summary(item.get('text', '')))
     url = f'{SITE}chuyen/{item["id"]}.html'

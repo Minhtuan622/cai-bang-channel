@@ -88,6 +88,23 @@ def merge(records, seen, entries):
     return sorted(new, key=lambda r:r['published'], reverse=True) + records
 
 
+def large_cover(vid):
+    # YouTube returns a small placeholder for videos without a large poster.
+    dest = ROOT/'fast'/'video'/(vid+'-hd.jpg')
+    if dest.exists():
+        return
+    try:
+        with urlopen(f'https://i.ytimg.com/vi/{vid}/maxresdefault.jpg',timeout=6) as response:
+            image = response.read(3000000)
+    except OSError:
+        return
+    if not image.startswith(b'\xff\xd8') or not image.endswith(b'\xff\xd9'):
+        return
+    frame = re.search(rb'\xff[\xc0-\xc2]..\x08(.{2})(.{2})', image, re.S)
+    if frame and int.from_bytes(frame[2],'big') >= 960:
+        dest.write_bytes(image)
+
+
 def covers(items):
     for item in items:
         if item['type']!='video':
@@ -95,6 +112,7 @@ def covers(items):
         match = ID.search(item.get('video',''))
         if not match:
             continue
+        large_cover(match[1])
         file = ROOT/'fast'/'video'/(match[1]+'.jpg')
         if not file.exists():
             try:
