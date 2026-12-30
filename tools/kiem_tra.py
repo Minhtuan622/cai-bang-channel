@@ -8,7 +8,7 @@ import json
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / '_site'
 SITE_PATH = '/cai-bang-channel/'
 
 

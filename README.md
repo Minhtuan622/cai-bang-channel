@@ -6,14 +6,22 @@ Website tĩnh tiếng Việt của Cái Bang Channel. Trang dùng HTML, CSS, Jav
 
 | Chỗ | Chứa gì |
 | --- | --- |
-| `*.html` | Các trang, để ở gốc cho địa chỉ ngắn và không đổi |
-| `sw.js`, `manifest.webmanifest`, `sitemap.xml`, `feed.xml` | Tệp bắt buộc nằm ở gốc |
-| `assets/css/`, `assets/js/` | Kiểu dáng và mã chạy trên trình duyệt |
-| `assets/img/` | Tranh gốc khổ lớn; `small/` ảnh cỡ nhỏ và ảnh bìa video; `photos/` ảnh chụp; `holiday/` hình theo dịp lễ |
-| `assets/fonts/`, `assets/vendor/`, `assets/brand/` | Phông chữ, thư viện ngoài, bộ nhận diện |
+| `pages/chinh/`, `chuyen-giang-ho/`, `ve-kenh/`, `hoi-quan/`, `goc-vui/`, `quan-tri/` | Các trang, chia theo nhóm trên menu |
+| `pages/goc/` | `sw.js`, `manifest.webmanifest`, `sitemap.xml`, tệp xác minh Google |
+| `assets/` | CSS, mã, ảnh, phông, thư viện, bộ nhận diện |
 | `data/` | `content.json`, `youtube.json`, `thong-ke.json` |
-| `tools/` | Công cụ Python, chạy từ thư mục gốc, ví dụ `python3 tools/tao_trang.py` |
-| `chuyen/` | Trang chia sẻ do `tools/tao_trang.py` tạo, không sửa tay |
+| `tools/` | Công cụ Python, chạy từ thư mục gốc |
+
+Khi đăng, mọi trang trong `pages/*/` được đưa về gốc trang web nên địa chỉ không đổi,
+và liên kết trong trang viết như thể các trang nằm cạnh nhau (`thoai-ban.html`,
+`assets/…`). Xem thử ở máy:
+
+    python3 tools/dung_trang.py
+    python3 -m http.server -d _site
+
+Trang chia sẻ `chuyen/`, `feed.xml` và phần video trong sitemap được tạo lúc dựng,
+không còn lưu trong kho. GitHub Pages phải chọn nguồn **GitHub Actions**
+(Settings → Pages → Build and deployment → Source).
 
 ## Chạy thử
 
@@ -35,7 +43,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 ## Trang chia sẻ và Về quê ăn Tết
 
-`python3 tools/tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `data/content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `assets/img/small/video/<mã video>.jpg` để chia sẻ.
+`python3 tools/dung_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `data/content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `assets/img/small/video/<mã video>.jpg` để chia sẻ.
 
 `ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Tổng quản đường.
 
@@ -124,7 +132,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - GitHub Actions cập nhật số liệu công khai trong `data/thong-ke.json` mỗi 6 giờ. Khi thiếu thời lượng, trang bỏ trống thông tin đó. Có thể chạy thủ công quy trình trong `.github/workflows/youtube.yml`.
 - Trong [Quản trị](quan-tri.html), xem tổng quan và các mục cần kiểm tra sau khi mở bản thảo. Chọn loại mốc Bang sử để thêm sự kiện độc lập. Nút **Xem trước** không lưu hoặc xuất bản.
 - Trình phát chỉ kết nối YouTube khi khách bấm xem. Tiến độ lưu trong trình duyệt theo từng video với tiền tố `cb-watch-`. Liên kết chia sẻ mở YouTube ở giây đã chọn.
-- Sau khi đổi menu hoặc mẫu bài, chạy `python3 tools/sync_menu.py` và `python3 tools/tao_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `assets/img/small/share/`.
+- Sau khi đổi menu hoặc mẫu bài, chạy `python3 tools/sync_menu.py` và `python3 tools/dung_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `assets/img/small/share/`.
 
 ## Cái hồn của trang
 

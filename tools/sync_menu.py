@@ -34,9 +34,9 @@ groups = {
 # Các trang trong Góc vui không nằm trên menu nhưng vẫn thuộc Hội quán.
 vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'dau-chan.html', 'tuu-quan.html',
        'dich-tram.html', 'luu-but.html', 'gop-chuyen.html', 'bang-huu.html'}
-root = Path(__file__).resolve().parent.parent
+root = Path(__file__).resolve().parent.parent / 'pages'
 header = re.compile(r'<header class="wrap">.*?</header>', re.S)
-template = header.search((root / 'index.html').read_text()).group()
+template = header.search((root / 'chinh' / 'index.html').read_text()).group()
 footer = """<footer class="wrap">
 <div class="wrap farewell">
 <p>Giang hồ tái ngộ!</p>
@@ -44,7 +44,7 @@ footer = """<footer class="wrap">
 </div>
 </footer>"""
 
-for path in root.glob('*.html'):
+for path in root.glob('*/*.html'):
     if path.name.startswith('google'):
         continue  # Search Console verification file, not a page.
     current = './' if path.name == 'index.html' else path.name

@@ -12,7 +12,8 @@ import re
 SITE = 'https://minhtuan622.github.io/cai-bang-channel/'
 YOUTUBE = re.compile(r'^https://(www\.)?(youtube\.com|youtu\.be)/')
 VIDEO_ID = re.compile(r'(?:[?&]v=|youtu\.be/|/shorts/|/live/|/embed/)([\w-]{11})')
-root = Path(__file__).resolve().parent.parent
+# Chạy trên bản dựng (tools/dung_trang.py chép sẵn trang và dữ liệu vào đây).
+root = Path(__file__).resolve().parent.parent / '_site'
 out = root / 'chuyen'
 
 
