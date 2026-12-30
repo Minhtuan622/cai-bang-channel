@@ -37,13 +37,15 @@ def resolve():
 
 def parse(xml, channel):
     feed = ET.fromstring(xml)
-    if feed.findtext('yt:channelId', namespaces=NS) != channel:
+    owner = feed.findtext('yt:channelId', namespaces=NS)
+    print('Nguồn:',channel,owner,feed.findtext('a:title',namespaces=NS),feed.findtext('a:author/a:uri',namespaces=NS))
+    if owner not in (channel,channel[2:]):
         raise ValueError('Sai kênh YouTube')
     for entry in feed.findall('a:entry', NS):
         def value(path):
             return (entry.findtext(path, namespaces=NS) or '').strip()
         vid, title = value('yt:videoId'), value('a:title')
-        if not re.fullmatch(r'[a-zA-Z0-9_-]{11}', vid) or not title or value('yt:channelId') != channel:
+        if not re.fullmatch(r'[a-zA-Z0-9_-]{11}', vid) or not title or value('yt:channelId') not in (channel,channel[2:]):
             raise ValueError('Dữ liệu video không hợp lệ')
         published = datetime.fromisoformat(value('a:published').replace('Z','+00:00')).astimezone(TZ)
         if published > datetime.now(TZ):
@@ -79,7 +81,10 @@ def run():
         raise ValueError('Mã kênh không hợp lệ')
     xml = fetch(f'{YT}/feeds/videos.xml?channel_id={channel}')
     seen = set(cfg.get('seen',[]))
-    merged = merge(data, seen, list(parse(xml, channel)))
+    entries = list(parse(xml, channel))
+    if not cfg and not any(x['id'] in {r['id'] for r in data if r['type']=='video'} for x in entries):
+        raise ValueError('Chưa khớp video với danh mục hiện tại')
+    merged = merge(data, seen, entries)
     print(f'{channel} · Thêm {len(merged)-len(data)} video')
     if merged != data:
         source.write_text(json.dumps(merged, ensure_ascii=False, indent=2)+'\n')
