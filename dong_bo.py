@@ -260,9 +260,13 @@ def run():
     channel = cfg.get('channel') or resolve()
     if not re.fullmatch('UC[a-zA-Z0-9_-]{22}', channel):
         raise ValueError('Mã kênh không hợp lệ')
-    xml = fetch(f'{YT}/feeds/videos.xml?channel_id={channel}')
+    try:
+        xml = fetch(f'{YT}/feeds/videos.xml?channel_id={channel}')
+    except OSError as error:
+        print('::warning::RSS tạm lỗi, dùng danh sách tải lên:',error)
+        xml = None
     seen = set(cfg.get('seen',[]))
-    entries = list(parse(xml, channel))
+    entries = list(parse(xml, channel)) if xml else []
     if not cfg and not any(x['id'] in {r['id'] for r in data if r['type']=='video'} for x in entries):
         raise ValueError('Chưa khớp video với danh mục hiện tại')
     merged = merge(data, seen, entries)
@@ -270,12 +274,15 @@ def run():
     try:
         archive=list(history(channel,known))
     except Exception as error:
+        if not xml:
+            raise
         print('::warning::Không đọc được kho video, vẫn nhập RSS:',error)
     else:
         merged=merge(merged,seen,archive)
+        seen.update(known)
     print(f'{channel} · Thêm {len(merged)-len(data)} video')
     covers(merged)
-    statistics(xml,merged,channel)
+    statistics(xml or b'<feed/>',merged,channel)
     if merged != data:
         source.write_text(json.dumps(merged, ensure_ascii=False, indent=2)+'\n')
     state.write_text(json.dumps(dict(channel=channel,seen=sorted(seen)),indent=2)+'\n')

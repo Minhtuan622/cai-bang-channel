@@ -32,3 +32,20 @@ class ImportTest(unittest.TestCase):
         video, = parse(self.xml, self.channel)
         post = dict(type='post',id='report',video=video['video'])
         self.assertEqual(merge([post],set(),[video]),[video,post])
+
+    def test_history_and_removed_entries(self):
+        from unittest.mock import patch, MagicMock
+        from dong_bo import history
+        ids=['early_vid01','early_vid02','early_vid03','early_vid04']
+        cards=[dict(id=i,channel_id=self.channel,title='Đi dạo') for i in ids]
+        cards[2]['channel_id']='UC'+'x'*22
+        cards[3]['availability']='private'
+        module=MagicMock()
+        api=module.YoutubeDL.return_value.__enter__.return_value
+        api.extract_info.return_value={'entries':cards+cards}
+        with patch.dict('sys.modules',{'yt_dlp':module}), patch('dong_bo.archive_date',return_value='2019-08-09') as date:
+            item,=history(self.channel,{ids[0]})
+            self.assertEqual(item['id'],ids[1])
+            self.assertEqual(item['date'],'2019-08-09')
+            date.assert_called_once_with(ids[1],self.channel)
+            api.extract_info.assert_called_once_with('https://www.youtube.com/playlist?list=UU'+self.channel[2:],download=False)
