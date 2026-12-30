@@ -346,7 +346,7 @@
   }
   if(!list.children.length)node('p',list,'Không có mục phù hợp.')
  }
- function edit(old={},type=old.type||'post'){
+ function edit(old={},type=old.type||'post',uploaded=null){
   selected=old.id
   findId('writing-title').textContent=selected?'Chỉnh sửa':'Soạn mới'
   renderList()
@@ -367,7 +367,7 @@
   }
   const select=field('type','Loại nội dung',null,types)
   select.value=type
-  select.onchange=()=>{const current=Object.fromEntries(new FormData(form));edit({...old,...current,photo:image},select.value);dirty=true;refresh()}
+  select.onchange=()=>{const current=Object.fromEntries(new FormData(form));edit({...old,...current,photo:image},select.value,uploaded);dirty=true;refresh()}
   if(categories[type]){
    const category=field('category','Chuyên mục',null,Object.fromEntries(categories[type].map(k=>[k,labels[k]||k])))
    if(!category.value)category.selectedIndex=0
@@ -407,20 +407,67 @@
    url.required=type==='video'
    url.oninput=()=>url.setCustomValidity(!url.value||/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(url.value)?'':'Dùng liên kết https của YouTube.')
   }
+  // Lựa chọn trong danh sách và ảnh đã xử lý là hai trạng thái độc lập.
   let image=old.photo||''
-  const preview=node('img',form)
-  const update=()=>{
-   preview.hidden=!image
-   if(image)preview.src=photoURL(image)
+  const original=image&&!Object.hasOwn(photos,image)&&image!==uploaded?.src?image:''
+  const picker=field('choice','Ảnh dùng cho bài',null,{
+   '':'Không dùng ảnh',...(original?{'@original':'Ảnh ban đầu của bài'}:{}),...photos
+  })
+  const localOption=new Option('Ảnh vừa tải lên','@upload')
+  const upload=field('upload','Tải ảnh từ máy','file')
+  const refreshFile=fileField(upload)
+  upload.accept='image/jpeg,image/png,image/webp'
+  const reuse=node('button',form,'','anh-luu')
+  reuse.type='button'
+  const thumb=node('img',reuse)
+  thumb.alt=''
+  const name=node('span',reuse)
+  node('strong',reuse,'Dùng lại ảnh này')
+  const frame=node('figure',form,'','khung-anh')
+  const preview=node('img',frame)
+  const caption=node('figcaption',frame)
+  const source=node('strong',caption)
+  const size=node('span',caption)
+  const msg=node('p',form)
+  msg.setAttribute('role','status')
+  preview.onload=()=>{size.textContent=preview.naturalWidth+' × '+preview.naturalHeight+' px'}
+  preview.onerror=()=>{size.textContent='Không mở được ảnh'}
+  function update(){
+   const local=uploaded&&image===uploaded.src
+   if(uploaded&&!localOption.parentNode)picker.add(localOption,1)
+   picker.value=local?'@upload':original&&image===original?'@original':image
+   reuse.hidden=!uploaded||local
+   if(!reuse.hidden){
+    thumb.src=uploaded.src
+    name.textContent=uploaded.name
+    // Cho phép chọn lại chính tệp này trong trình chọn của máy.
+    upload.value=''
+   }
+   refreshFile(local?uploaded.name:uploaded?'Chọn ảnh khác':'Chưa chọn tệp')
+   frame.hidden=!image
+   if(image){
+    const src=photoURL(image)
+    if(preview.getAttribute('src')!==src){
+     size.textContent=''
+     preview.src=src
+    }
+    preview.alt=local?uploaded.name:picker.selectedOptions[0].textContent
+    source.textContent=local?'Ảnh vừa tải lên':image===original?'Ảnh ban đầu':'Ảnh có sẵn'
+   }
+   review.replaceChildren()
+   msg.textContent=''
+  }
+  picker.onchange=()=>{
+   image=picker.value==='@upload'?uploaded.src:picker.value==='@original'?original:picker.value
+   update()
+  }
+  reuse.onclick=()=>{
+   picker.value='@upload'
+   picker.dispatchEvent(new Event('input',{bubbles:true}))
+   picker.dispatchEvent(new Event('change',{bubbles:true}))
+   picker.focus({preventScroll:true})
   }
   update()
-  const picker=field('choice','Ảnh có sẵn',null,{'':'Không dùng ảnh',...photos})
-  picker.value=image
-  picker.onchange=()=>{image=picker.value;update()}
-  const upload=field('upload','Hoặc chọn ảnh mới (ảnh lớn sẽ tự thu nhỏ)','file')
-  fileField(upload)
-  upload.accept='image/jpeg,image/png,image/webp'
-  const msg=node('p',form)
   const inspect=node('button',form,'Xem trước')
   inspect.type='button'
   inspect.onclick=()=>{
@@ -443,18 +490,26 @@
   upload.onchange=async()=>{
    const f=upload.files[0]
    if(!f)return
-   let found=''
-   save.disabled=true
+   // Chỉ cập nhật nếu vẫn đang soạn đúng mục này.
+   save.disabled=inspect.disabled=select.disabled=picker.disabled=reuse.disabled=upload.disabled=true
+   msg.textContent='Đang chuẩn bị ảnh…'
    try{
     if(f.size>41943040)throw Error()
     const gps=await readGps(f)
-    image=await shrink(f)
-    found=placeFromGps(gps,type)
-    picker.selectedIndex=-1
+    const src=await shrink(f)
+    if(!form.contains(upload))return
+    const found=placeFromGps(gps,type)
+    uploaded={src,name:f.name}
+    image=src
     update()
-    msg.textContent='Đã thu nhỏ ảnh còn khoảng '+Math.round(image.length*.75/1024)+' KB.'+found
-   }catch{msg.textContent='Không đọc được ảnh. Thử ảnh JPG, PNG hoặc WebP dưới 40 MB.'}
-   finally{save.disabled=false}
+    msg.textContent='Đã thu nhỏ ảnh còn khoảng '+Math.round(src.length*.75/1024)+' KB.'+found
+   }catch{
+    upload.value=''
+    refreshFile(image===uploaded?.src?uploaded.name:'Chưa chọn tệp')
+    msg.textContent='Không đọc được ảnh. Thử ảnh JPG, PNG hoặc WebP dưới 40 MB.'
+   }finally{
+    save.disabled=inspect.disabled=select.disabled=picker.disabled=reuse.disabled=upload.disabled=false
+   }
   }
   if(old.id){
    const remove=node('button',form,'Gỡ khỏi bản nháp')
@@ -468,6 +523,7 @@
   }
   form.onsubmit=e=>{
    e.preventDefault()
+   if(save.disabled)return
    if(type==='photo'&&!image){msg.textContent='Cần chọn ảnh.';return}
    const record={id:old.id||crypto.randomUUID(),type}
    if(type==='video'&&old.published&&old.date===form.elements.date.value)record.published=old.published

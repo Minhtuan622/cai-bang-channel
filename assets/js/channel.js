@@ -19,8 +19,8 @@ function fileField(input){
  const name=node('span',wrap)
  for(const span of [button,name])span.setAttribute('aria-hidden','true')
  wrap.append(input)
- const refresh=()=>{name.textContent=Array.from(input.files,f=>f.name).join(', ')||'Chưa chọn tệp'}
- input.addEventListener('change',refresh)
+ const refresh=(empty='Chưa chọn tệp')=>{name.textContent=Array.from(input.files,f=>f.name).join(', ')||empty}
+ input.addEventListener('change',()=>refresh())
  refresh()
  return refresh
 }
