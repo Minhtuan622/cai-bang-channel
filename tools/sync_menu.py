@@ -69,6 +69,7 @@ footer = """<footer class="wrap">
 <div class="wrap farewell">
 <p>Giang hồ tái ngộ!</p>
 <small><img src="assets/img/small/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small>
+<a class="loi-quan-tri" href="quan-tri.html" rel="nofollow">Tổng quản đường</a>
 </div>
 </footer>"""
 
@@ -77,7 +78,7 @@ if __name__ == '__main__':
     for path in root.glob('*/*.html'):
         if path.name.startswith('google'):
             continue
-        content = footer.replace('src="assets/', 'src="/cai-bang-channel/assets/') if path.name == '404.html' else footer
+        content = footer.replace('src="assets/', 'src="/cai-bang-channel/assets/').replace('href="quan-tri', 'href="/cai-bang-channel/quan-tri') if path.name == '404.html' else footer
         page, count = re.subn(r'<footer class="wrap">.*?</footer>', content, path.read_text(), flags=re.S)
         assert count == 1, path
         path.write_text(page)
