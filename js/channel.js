@@ -1,5 +1,5 @@
 const findId=id=>document.getElementById(id)
-const catalog=fetch('content.json',{cache:'no-cache'}).then(r=>{
+const catalog=fetch('data/content.json',{cache:'no-cache'}).then(r=>{
  if(!r.ok)throw Error()
  return r.json()
 })
@@ -54,7 +54,7 @@ function showRecord(parent,item,detail=false){
 const chapterArt={'Du lịch':'hoi-du-ky','Đời thường':'hoi-doi-thuong','Tâm sự':'hoi-tam-su'}
 // New videos fall back to YouTube until their cover is added to fast/video.
 let metrics={}
-const statsReady=fetch('thong-ke.json').then(r=>r.ok?r.json():{}).then(info=>{
+const statsReady=fetch('data/thong-ke.json').then(r=>r.ok?r.json():{}).then(info=>{
  metrics=info.videos||{}
  if(findId('channel-stats')&&info.subscribers)findId('channel-stats').textContent=info.subscribers+' người đăng ký · YouTube'
  return info
@@ -106,7 +106,7 @@ function showLatestTale(parent,item){
    const full=wide?(file.endsWith('-dem.webp')?1254:2172):1024
    if(!window.bangSaver){
      pic.sizes=wide?'(max-width:760px) 175vw, min(86vw, 1290px)':'(max-width:760px) 118vw, min(57vw, 865px)'
-     pic.srcset=full>fast?'fast/'+file+' '+fast+'w, '+file+' '+full+'w':file+' '+full+'w'
+     pic.srcset=full>fast?'fast/'+file+' '+fast+'w, img/'+file+' '+full+'w':'img/'+file+' '+full+'w'
    }
    pic.src='fast/'+file
  }

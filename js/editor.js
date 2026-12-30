@@ -14,7 +14,7 @@
  const labels={day:'Đời thường',sky:'Bầu trời',nature:'Cây cỏ & nước'}
  const photos={"mastercube":"Đồng hồ ở Master Cube","fog":"Một sáng nhiều sương","window":"Cửa sổ trên tường","branch":"Trăng mắc cành","flower":"Vàng cả một góc","lamp":"Đèn chưa lên","roof":"Chiều trên mái tôn","clouds":"Vệt hồng cuối ngày","road":"Mây trên đường về","moon":"Nguyệt thực toàn phần","stream":"Qua ghềnh đá","kitten":"Ai ở trong đó?","tower":"Một vạch giữa trời","street":"Dưới hàng cây","rainbow":"Sau cơn mưa","bamboo":"Tre bên mái tôn","water":"Nghỉ một vòng","sun":"Mặt trời sau mây","leaf":"Chiếc lá chưa mở","streetlight":"Lúc phố lên đèn","bluesky":"Khoảng trời lọt thỏm","building":"Những ô cửa","dusk":"Tre lúc chạng vạng","glow":"Khe nắng","ride":"Giờ tan tầm","yard":"Một góc sân","pink":"Mây viền hồng","roots":"Dưới vòm lá","wall":"Chồi trên tường cao"}
  const api='https://api.github.com',repo='/repos/Minhtuan622/cai-bang-channel'
- const path=repo+'/contents/content.json'
+ const path=repo+'/contents/data/content.json'
  const auth=t=>findId('auth-status').textContent=t
  const status=t=>findId('publish-status').textContent=t
  let token='',busy=false,dirty=false

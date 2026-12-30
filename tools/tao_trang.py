@@ -12,7 +12,7 @@ import re
 SITE = 'https://minhtuan622.github.io/cai-bang-channel/'
 YOUTUBE = re.compile(r'^https://(www\.)?(youtube\.com|youtu\.be)/')
 VIDEO_ID = re.compile(r'(?:[?&]v=|youtu\.be/|/shorts/|/live/|/embed/)([\w-]{11})')
-root = Path(__file__).parent
+root = Path(__file__).resolve().parent.parent
 out = root / 'chuyen'
 
 
@@ -171,18 +171,18 @@ def page(item):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="icon" href="../fast/icon.png">
-<script src="../theme.js"></script>
-<link rel="stylesheet" href="../fonts.css">
-<link rel="stylesheet" href="../tokens.css">
-<link rel="stylesheet" href="../site.css">
-<script src="../menu.js" defer></script>
-<script src="../lu-khach.js" defer></script>
-<script src="../le-hoi.js" defer></script>
-<script src="../hanh-tau.js" defer></script>
-<link rel="stylesheet" href="../channel.css">
-<link rel="stylesheet" href="../hon.css">
-<script src="../phong-chieu.js" defer></script>
-<script src="../chia-se.js" defer></script>
+<script src="../js/theme.js"></script>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/menu.js" defer></script>
+<script src="../js/lu-khach.js" defer></script>
+<script src="../js/le-hoi.js" defer></script>
+<script src="../js/hanh-tau.js" defer></script>
+<link rel="stylesheet" href="../css/channel.css">
+<link rel="stylesheet" href="../css/hon.css">
+<script src="../js/phong-chieu.js" defer></script>
+<script src="../js/chia-se.js" defer></script>
 </head>
 <body id="top">
 {icons}
@@ -201,8 +201,8 @@ def page(item):
 '''
 
 
-metrics=json.loads((root/'thong-ke.json').read_text())['videos']
-records = json.loads((root / 'content.json').read_text())
+metrics=json.loads((root/'data'/'thong-ke.json').read_text())['videos']
+records = json.loads((root / 'data'/'content.json').read_text())
 items = [x for x in records
          if x.get('type') in ('post', 'friend', 'video') and re.fullmatch(r'[\w-]+', x.get('id', ''))]
 out.mkdir(exist_ok=True)

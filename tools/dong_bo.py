@@ -7,7 +7,7 @@ import json
 import re
 import time
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 HANDLE = 'caibangvlog'
 YT = 'https://www.youtube.com'
 TZ = timezone(timedelta(hours=7))
@@ -182,7 +182,7 @@ def listing_times(channel, info):
 
 def statistics(xml, rows, channel):
     """Store public counters separately so that editor drafts never include them."""
-    target = ROOT/'thong-ke.json'
+    target = ROOT/'data'/'thong-ke.json'
     prior = json.loads(target.read_text()) if target.exists() else {}
     stamp = datetime.now(TZ).isoformat(timespec='seconds')
     info = {'updated':stamp, 'videos':{}}
@@ -328,7 +328,7 @@ def history(channel, known):
 
 
 def run():
-    source, state = ROOT/'content.json', ROOT/'youtube.json'
+    source, state = ROOT/'data'/'content.json', ROOT/'data'/'youtube.json'
     data = json.loads(source.read_text())
     cfg = json.loads(state.read_text()) if state.exists() else {}
     channel = cfg.get('channel') or resolve()

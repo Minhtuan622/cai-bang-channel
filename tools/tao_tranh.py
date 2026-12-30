@@ -128,7 +128,7 @@ def ink(w, h):
             '<feMerge><feMergeNode in="vien"/><feMergeNode in="net"/><feMergeNode in="bong"/></feMerge></filter>')
 
 
-folder = Path(__file__).parent / 'tranh'
+folder = Path(__file__).resolve().parent.parent / 'tranh'
 folder.mkdir(exist_ok=True)
 for kind, scenes, h in (('treo', HANG, 320), ('dat', GROUND_ART, 400)):
     for name, body in scenes.items():

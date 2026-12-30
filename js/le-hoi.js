@@ -128,7 +128,7 @@ function festival(date){
   return ''
 }
 const stage=document.querySelector('.weather')
-const root=new URL('.',document.currentScript.src)
+const root=new URL('../',document.currentScript.src)
 const select=document.querySelector('#festival-setting')||document.createElement('select')
 const choices={auto:'Theo lịch Việt Nam',off:'Tắt trang trí',...events}
 for(const [key,label] of Object.entries(choices))select.add(new Option(label,key))
@@ -405,7 +405,7 @@ async function dressGrounds(){
   for(const v of [`--t-${name}`,`--t-${name}-dem`])document.documentElement.style.removeProperty(v)
   if(!event||!document.querySelector(where))continue
   try{
-   const url=await paint(new URL(name+(night?'-dem':'')+'.webp',root).href,event)
+   const url=await paint(new URL('img/'+name+(night?'-dem':'')+'.webp',root).href,event)
    if(event===current)document.documentElement.style.setProperty(variable,`url("${url}")`)
   }catch{}
  }

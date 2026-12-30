@@ -96,7 +96,7 @@
       page('Nửa cái bánh bao',`Dưới chân núi, hai đứa nhỏ ùa ra đón lão. Mỗi đứa một cái bánh. Đứa bé hơn ôm hồ lô, ho khùng khục rồi hỏi “Thế phần của ông đâu?”\n\nLão vỗ bụng, cười hở cả hàm răng sún. Rồi lão lấy gói lá chuối trong tay nải, dúi vào tay ngươi.\n\n“Cầm lấy. Theo ta từ đỉnh núi xuống đây, chắc cũng đói rồi hả?”`,'Khép sách',()=>dialog.close())
       const gift=document.createElement('div')
       gift.className='gift-art'
-      gift.innerHTML='<b>Quà hành trang · Tải tranh gốc</b><a href="giang-ho.webp" download>Ban ngày ↓</a><a href="giang-ho-dem.webp" download>Đêm trăng ↓</a>'
+      gift.innerHTML='<b>Quà hành trang · Tải tranh gốc</b><a href="img/giang-ho.webp" download>Ban ngày ↓</a><a href="img/giang-ho-dem.webp" download>Đêm trăng ↓</a>'
       tale.append(gift)
       return
     }
