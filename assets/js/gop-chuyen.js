@@ -8,7 +8,7 @@
   const background=new Image()
   background.onload=()=>{if(!picture)render()}
   function setLandscape(night){
-    background.src=night?'fast/doi-dem.webp':'fast/doi.webp'
+    background.src=night?'assets/img/small/doi-dem.webp':'assets/img/small/doi.webp'
   }
   setLandscape(document.documentElement.classList.contains('night'))
   document.addEventListener('bang-theme',e=>setLandscape(e.detail.night))

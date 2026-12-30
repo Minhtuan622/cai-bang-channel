@@ -6,7 +6,7 @@
  const videos=data.filter(x=>x.type==='video').sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
  for(const [i,v] of videos.entries())$('video').add(new Option(v.title,i))
  const load=src=>new Promise(done=>{const img=new Image();img.onload=()=>done(img);img.onerror=()=>done(null);img.src=src})
- const logo=await load('fast/logo.webp')
+ const logo=await load('assets/img/small/logo.webp')
  await Promise.all([document.fonts.load('600 80px "Cormorant Garamond"','Cái Bang'),document.fonts.load('600 30px Manrope','Cái Bang')])
  let cover=null,own=null,turn=0
  async function pick(){
@@ -14,7 +14,7 @@
   const id=videoId(videos[$('video').value].video)
   let found=null
   // Chỉ dùng ảnh trong kho: ảnh lấy thẳng từ YouTube làm trình duyệt chặn tải về.
-  for(const tail of ['-hd.jpg','-sd.jpg','.jpg','.webp'])if(found=await load('fast/video/'+id+tail))break
+  for(const tail of ['-hd.jpg','-sd.jpg','.jpg','.webp'])if(found=await load('assets/img/small/video/'+id+tail))break
   if(mine!==turn)return
   cover=found
   $('title').value=videos[$('video').value].title.replace(/#\S+/g,'').trim().slice(0,90)

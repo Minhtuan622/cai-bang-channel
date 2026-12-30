@@ -17,19 +17,19 @@
  }
  let {night,manual}=loadTheme()
  root.classList.toggle('night',night)
- // The full artwork lives beside fast/. Keep the compact files on data saver.
+ // The full artwork lives beside assets/img/small/. Keep the compact files on data saver.
  let saver=Boolean(navigator.connection?.saveData)
  try{saver=saver||localStorage.getItem('cb-saver')==='1'}catch{}
  window.bangSaver=saver
  root.classList.toggle('saver',saver)
  const compact=saver
- const original=src=>compact?src:src.replace(/^fast\//,'img/')
+ const original=src=>compact?src:src.replace(/^assets\/img\/small\//,'assets/img/')
  // Start just the selected cover before the parser reaches the gallery.
  if(document.currentScript.dataset.hero){
    const cover=document.createElement('link')
    cover.rel='preload'
    cover.as='image'
-   cover.href=original(night?'fast/giang-ho-dem.webp':'fast/giang-ho.webp')
+   cover.href=original(night?'assets/img/small/giang-ho-dem.webp':'assets/img/small/giang-ho.webp')
    cover.fetchPriority='high'
    document.head.append(cover)
  }
@@ -110,8 +110,8 @@
 
 // Cho phép cài trang lên màn hình chính và mở lại khi mất mạng.
 {
- const base=new URL('../',document.currentScript.src)
- for(const [rel,file] of [['manifest','manifest.webmanifest'],['apple-touch-icon','fast/app-apple.png']]){
+ const base=new URL('../../',document.currentScript.src)
+ for(const [rel,file] of [['manifest','manifest.webmanifest'],['apple-touch-icon','assets/img/small/app-apple.png']]){
   const link=document.createElement('link')
   link.rel=rel
   link.href=new URL(file,base)

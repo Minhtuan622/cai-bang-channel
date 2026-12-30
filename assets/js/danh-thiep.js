@@ -9,7 +9,7 @@
     if(!art[scene]){
       const image=art[scene]=new Image()
       image.onload=render
-      image.src='fast/'+scene+'.webp'
+      image.src='assets/img/small/'+scene+'.webp'
     }
     const name=el('alias').value.trim()||'Vô Danh'
     const rank=el('rank').value.trim()||'Lãng khách'
@@ -47,7 +47,7 @@
     line('DANH THIẾP GIANG HỒ',82,546,21,500,accent)
   }
   logo.onload=render
-  logo.src='fast/logo.webp'
+  logo.src='assets/img/small/logo.webp'
   document.addEventListener('bang-theme',render)
   document.querySelector('#danh-thiep .paper').oninput=render
   el('shuffle').onclick=()=>{

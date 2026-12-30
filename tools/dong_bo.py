@@ -107,7 +107,7 @@ def announce(rows, before, now=None):
 
 def large_cover(vid):
     # YouTube returns a small placeholder for videos without a large poster.
-    folder = ROOT/'fast'/'video'
+    folder = ROOT/'assets'/'img'/'small'/'video'
     for size, suffix, minimum in [('maxresdefault','-hd',960), ('sddefault','-sd',640)]:
         dest = folder/(vid+suffix+'.jpg')
         if dest.exists():
@@ -133,7 +133,7 @@ def covers(items):
         if not match:
             continue
         large_cover(match[1])
-        file = ROOT/'fast'/'video'/(match[1]+'.jpg')
+        file = ROOT/'assets'/'img'/'small'/'video'/(match[1]+'.jpg')
         if not file.exists():
             try:
                 image = fetch('https://i.ytimg.com/vi/'+match[1]+'/hqdefault.jpg')
@@ -235,7 +235,7 @@ def statistics(xml, rows, channel):
         if views and record.get('asOf')!=stamp:
             record.update(views=int(views[1]),asOf=stamp)
     for vid, record in info['videos'].items():
-        record['cover'] = any((ROOT/'fast'/'video'/(vid+ext)).is_file() for ext in ('.webp','.jpg'))
+        record['cover'] = any((ROOT/'assets'/'img'/'small'/'video'/(vid+ext)).is_file() for ext in ('.webp','.jpg'))
     info['history'] = daily(prior.get('history',[]), info, stamp[:10])
     target.write_text(json.dumps(info,indent=2,sort_keys=True)+'\n')
 

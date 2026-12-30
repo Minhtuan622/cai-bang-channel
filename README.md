@@ -6,14 +6,13 @@ Website tĩnh tiếng Việt của Cái Bang Channel. Trang dùng HTML, CSS, Jav
 
 | Chỗ | Chứa gì |
 | --- | --- |
-| `*.html`, `sw.js`, `manifest.webmanifest`, `sitemap.xml`, `feed.xml` | Các trang và tệp phải nằm ở gốc để giữ nguyên địa chỉ |
-| `css/`, `js/` | Kiểu dáng và mã chạy trên trình duyệt |
-| `img/` | Tranh gốc khổ lớn, hình SVG, logo |
-| `fast/`, `photos/` | Ảnh cỡ nhỏ, ảnh bìa video, ảnh chụp |
-| `canh/`, `tranh/` | Hình trang trí theo dịp lễ |
+| `*.html` | Các trang, để ở gốc cho địa chỉ ngắn và không đổi |
+| `sw.js`, `manifest.webmanifest`, `sitemap.xml`, `feed.xml` | Tệp bắt buộc nằm ở gốc |
+| `assets/css/`, `assets/js/` | Kiểu dáng và mã chạy trên trình duyệt |
+| `assets/img/` | Tranh gốc khổ lớn; `small/` ảnh cỡ nhỏ và ảnh bìa video; `photos/` ảnh chụp; `holiday/` hình theo dịp lễ |
+| `assets/fonts/`, `assets/vendor/`, `assets/brand/` | Phông chữ, thư viện ngoài, bộ nhận diện |
 | `data/` | `content.json`, `youtube.json`, `thong-ke.json` |
 | `tools/` | Công cụ Python, chạy từ thư mục gốc, ví dụ `python3 tools/tao_trang.py` |
-| `fonts/`, `vendor/`, `nhan-dien/` | Phông gốc, thư viện ngoài, bộ nhận diện |
 | `chuyen/` | Trang chia sẻ do `tools/tao_trang.py` tạo, không sửa tay |
 
 ## Chạy thử
@@ -24,19 +23,19 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 - `index.html` là Tổng đàn, có nút Mở tay nải và lối vào các trang chính.
 - `chuyen-giang-ho.html` chứa ba hồi chuyện ảnh và lối vào Thoại bản, Giang hồ ký sự, Về quê ăn Tết.
-- Video khai báo trong `data/content.json` với `type` là `video`. Video có ngày mới nhất tự hiện ở Tổng đàn. Ảnh bìa đặt tại `fast/video/<mã video>.webp`; nếu chưa có, trang lấy ảnh từ YouTube.
-- `fast/chia-se.jpg` là ảnh xem trước khi chia sẻ liên kết lên Facebook hay Messenger.
+- Video khai báo trong `data/content.json` với `type` là `video`. Video có ngày mới nhất tự hiện ở Tổng đàn. Ảnh bìa đặt tại `assets/img/small/video/<mã video>.webp`; nếu chưa có, trang lấy ảnh từ YouTube.
+- `assets/img/small/chia-se.jpg` là ảnh xem trước khi chia sẻ liên kết lên Facebook hay Messenger.
 - `ve-cai-bang.html` giới thiệu kênh và chuyện sau ống kính.
 - `nhat-ky-anh.html` hiển thị bộ lọc và thư viện ảnh.
 - `hoi-quan.html` chứa các liên kết cộng đồng và lối vào trang góp chuyện.
-- `journal.js` chứa danh sách ảnh, chú thích và các bộ ảnh. Tệp ảnh nằm trong `photos/`.
+- `journal.js` chứa danh sách ảnh, chú thích và các bộ ảnh. Tệp ảnh nằm trong `assets/img/photos/`.
 - `so-tay.html` là sổ tay thương hiệu.
 - `gop-chuyen.html` và `gop-chuyen.js` cho khách ghép ảnh và lời kể thành bưu thiếp ngay trên thiết bị. Khách tự gửi ảnh qua ứng dụng chia sẻ hoặc Messenger. Trang không tự lưu bài gửi.
 - Khách có thể chọn ảnh từ máy hoặc từ Google Drive nếu ứng dụng Drive đã tích hợp với trình chọn tệp của thiết bị. Trang không kết nối trực tiếp với tài khoản Drive và không cần khóa API.
 
 ## Trang chia sẻ và Về quê ăn Tết
 
-`python3 tools/tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `data/content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `fast/video/<mã video>.jpg` để chia sẻ.
+`python3 tools/tao_trang.py` tạo trang riêng trong `chuyen/` cho từng ký sự và video, có ảnh và tiêu đề đúng khi gửi lên Facebook, đồng thời cập nhật `sitemap.xml`. Đừng sửa tay trong `chuyen/`. Khi `data/content.json` trên `main` đổi, GitHub Actions tự chạy lệnh này rồi yêu cầu GitHub Pages dựng lại. Ảnh bìa video nên có thêm bản `assets/img/small/video/<mã video>.jpg` để chia sẻ.
 
 `ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Tổng quản đường.
 
@@ -82,8 +81,8 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 ## Thư viện giao diện
 
 - `channel.css` dùng một phần biến CSS của Open Props 1.7.16 và các biểu tượng SVG từ Lucide Static 0.468.0. Các biểu tượng dùng màu chữ hiện tại cho cả hai giao diện.
-- Chỉ Tổng quản đường tải `vendor/fuse.basic.min.js` (Fuse.js 7.1.0). Tìm kiếm ưu tiên tiêu đề có chứa từ khóa, sau đó mới liệt kê kết quả gần đúng. Nếu thiếu thư viện, tìm theo chuỗi không dấu vẫn hoạt động.
-- Các giấy phép nằm trong `vendor/`. Không cần cài npm hay kết nối CDN để chạy trang.
+- Chỉ Tổng quản đường tải `assets/vendor/fuse.basic.min.js` (Fuse.js 7.1.0). Tìm kiếm ưu tiên tiêu đề có chứa từ khóa, sau đó mới liệt kê kết quả gần đúng. Nếu thiếu thư viện, tìm theo chuỗi không dấu vẫn hoạt động.
+- Các giấy phép nằm trong `assets/vendor/`. Không cần cài npm hay kết nối CDN để chạy trang.
 
 ## Tranh Tổng đàn
 
@@ -92,8 +91,8 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Trang trí Tết từ 5 ngày trước mùng 1 đến hết mùng 7, Trung thu từ 13 đến 15 tháng 8 âm lịch, Tết Dương lịch từ 31/12 đến hết 1/1. Giáng sinh hiện ngày 24 và 25/12. Khi trùng dịp, ưu tiên mùng 1 Tết và Giỗ Tổ, sau đó là ngày lễ dương lịch, ngày âm lịch và các ngày trang trí lân cận.
 - Vào Hội quán → [Cài đặt](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
 - Trang trí khoác lên phần sẵn có, không chen khối mới: nền và riềm thanh menu (mỗi nhóm dịp một kiểu, trong `edges` của `le-hoi.js`), đường kẻ dưới đồng hồ kèm tên dịp, màu tiêu đề và viền thẻ, lời chúc trong chân trang.
-- Mỗi dịp có một tranh chân trang riêng trong `canh/<mã lễ>.svg`, phủ lên tranh đồi gốc. Sửa hình trong `tao_canh.py` rồi chạy `python3 tools/tao_canh.py`.
-- Tranh thủy mặc trên trang được điểm thêm hình theo dịp: hình trong `tranh/` (sửa ở `tao_tranh.py`), chỗ đặt trên từng bức ở `spots` trong `le-hoi.js`. Trình duyệt tự ghép, ảnh gốc không đổi. Thêm bức tranh mới thì thêm một dòng vào `spots`.
+- Mỗi dịp có một tranh chân trang riêng trong `assets/img/holiday/footer/<mã lễ>.svg`, phủ lên tranh đồi gốc. Sửa hình trong `tao_canh.py` rồi chạy `python3 tools/tao_canh.py`.
+- Tranh thủy mặc trên trang được điểm thêm hình theo dịp: hình trong `assets/img/holiday/overlay/` (sửa ở `tao_tranh.py`), chỗ đặt trên từng bức ở `spots` trong `le-hoi.js`. Trình duyệt tự ghép, ảnh gốc không đổi. Thêm bức tranh mới thì thêm một dòng vào `spots`.
 - Khi tạo trang mới, thêm `le-hoi.js` với thuộc tính defer sau `menu.js` (sau `weather.js` ở Tổng đàn). Trang trong `chuyen/` nhận script từ `tao_trang.py`.
 
 ### Giờ Việt Nam, dấu chân và âm cảnh
@@ -117,7 +116,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Tên và mô tả ngắn, ngày đăng theo giờ Việt Nam, nhóm nội dung theo từ khóa, ảnh bìa và trang chia sẻ được lấy hoặc tạo khi nhập. Không ghi đè bản đã sửa. Bộ lọc Shorts nhận diện thẻ #shorts trong tiêu đề.
 - **Cùng câu chuyện** trong trang quản trị ghép video, ký sự và ảnh có cùng tên nhóm. Ký sự dùng đúng đường dẫn của video cũng được liên kết. Các ảnh có sẵn trong Nhật ký có thể chọn làm ảnh ký sự. Một số giải có tên rõ trong tiêu đề sẽ được nhóm tự động.
 - **Bang sử** gom video và ký sự có ngày theo năm. Lời dẫn cột mốc là tùy chọn. **Quần hùng** dùng loại nội dung thành viên, cho phép sửa tên, danh xưng, lời chào và ảnh.
-- **Thư viện truyền thông** dùng logo chính thức và gói nhan-dien/cai-bang.zip. Khi thay tài nguyên gốc, cập nhật cả tệp ZIP.
+- **Thư viện truyền thông** dùng logo chính thức và gói assets/brand/cai-bang.zip. Khi thay tài nguyên gốc, cập nhật cả tệp ZIP.
 - feed.xml gồm tối đa 50 bài và video mới nhất. tao_trang.py tạo lại feed, trang chia sẻ và sitemap. Kiểm tra bằng python3 -B -m unittest discover -s tools.
 
 ### Video và Bang sử
@@ -125,7 +124,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - GitHub Actions cập nhật số liệu công khai trong `data/thong-ke.json` mỗi 6 giờ. Khi thiếu thời lượng, trang bỏ trống thông tin đó. Có thể chạy thủ công quy trình trong `.github/workflows/youtube.yml`.
 - Trong [Quản trị](quan-tri.html), xem tổng quan và các mục cần kiểm tra sau khi mở bản thảo. Chọn loại mốc Bang sử để thêm sự kiện độc lập. Nút **Xem trước** không lưu hoặc xuất bản.
 - Trình phát chỉ kết nối YouTube khi khách bấm xem. Tiến độ lưu trong trình duyệt theo từng video với tiền tố `cb-watch-`. Liên kết chia sẻ mở YouTube ở giây đã chọn.
-- Sau khi đổi menu hoặc mẫu bài, chạy `python3 tools/sync_menu.py` và `python3 tools/tao_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `fast/share/`.
+- Sau khi đổi menu hoặc mẫu bài, chạy `python3 tools/sync_menu.py` và `python3 tools/tao_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `assets/img/small/share/`.
 
 ## Cái hồn của trang
 
@@ -141,7 +140,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 
 ## Cài lên điện thoại
 
-`manifest.webmanifest`, `sw.js` và các ảnh `fast/app-*.png` cho phép thêm trang vào màn hình chính (Chrome: menu → Cài đặt ứng dụng; Safari: Chia sẻ → Thêm vào MH chính). `sw.js` luôn ưu tiên bản trên mạng, chỉ dùng bản đã lưu khi mất mạng. `theme.js` gắn các thẻ này cho mọi trang.
+`manifest.webmanifest`, `sw.js` và các ảnh `assets/img/small/app-*.png` cho phép thêm trang vào màn hình chính (Chrome: menu → Cài đặt ứng dụng; Safari: Chia sẻ → Thêm vào MH chính). `sw.js` luôn ưu tiên bản trên mạng, chỉ dùng bản đã lưu khi mất mạng. `theme.js` gắn các thẻ này cho mọi trang.
 
 ## Tên miền riêng (chưa bật)
 
