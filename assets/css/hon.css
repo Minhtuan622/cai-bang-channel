@@ -50,7 +50,7 @@ html:not(.night) .hero[data-period=dem] .tu-thoi{background:linear-gradient(180d
 .qb-luoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:32px;align-items:start;margin-top:20px}
 .qb-luoi .paper{margin:0}
 #qb-canvas{width:100%;height:auto;border:1px solid var(--wood-brown)}
-@media(max-width:760px){.qb-luoi{grid-template-columns:1fr}}
+@media(max-width:900px){.qb-luoi{grid-template-columns:1fr}}
 
 /* Tổng đàn gọn: video mới và cáo thị trước, phần còn lại thu nhỏ */
 #tin-moi{display:flex;flex-wrap:wrap;gap:0 40px;padding-block:8px}
