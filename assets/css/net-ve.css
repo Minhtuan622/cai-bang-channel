@@ -45,14 +45,7 @@ header.wrap #courier::before{height:30px}
  html:not([data-festival]) header.wrap:after{content:"";position:absolute;top:0;right:calc(100% - 26px);height:94%;width:112px;background:var(--truc) no-repeat right top/contain;opacity:.45;pointer-events:none}
 }
 header.wrap{border-bottom:1px solid var(--rim)}
-@media(min-width:961px){
- :root #menu .subnav{border-block:0;padding:18px 12px;background:
- var(--truc-go) top/100% 10px no-repeat,var(--truc-go) bottom/100% 10px no-repeat,
- linear-gradient(90deg,transparent 93%,#8e3c2680 93% 94%,transparent 94%),
- linear-gradient(var(--giay-net),var(--giay-net)),var(--tho),var(--bg)}
- :root #menu .subnav a{padding-right:20px}
-}
-:root #menu .subnav a[aria-current]::before,.eyebrow:not(:empty):before{
+.eyebrow:not(:empty):before{
  width:.8em;height:.8em;rotate:-7deg;background:var(--son);border:1px solid var(--son);box-shadow:inset 0 0 0 1px var(--giay);border-radius:2px
 }
 main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{border-radius:50%;box-shadow:inset 0 0 0 2px var(--giay)}
@@ -189,7 +182,6 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
  html:not(.still) .watch:active::before{animation:tham .25s ease-out}
  html:not(.still) input[type=checkbox]:not([role=switch]):checked{animation:dong-an .2s ease-out}
  html:not(.still) .ve-dau:hover{transform:translateY(-4px)}
- html:not(.still)::view-transition-new(root){animation:lat-to .28s ease-out both}
  @media(min-width:980px){
  html:not(.still,.night) :is(.archives,.preferences,.volumes,.leaf):before{animation:la-truc 10s ease-in-out infinite alternate}
  html.night:not(.still) :is(.archives,.preferences,.volumes,.leaf):before{animation:den-dau 4s ease-in-out infinite alternate}
@@ -198,7 +190,6 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
 @keyframes ve-nui{from{clip-path:inset(0 95% 0 0)}to{clip-path:inset(0)}}
 @keyframes tham{from{opacity:.7;scale:.96}to{opacity:1;scale:1}}
 @keyframes dong-an{from{opacity:.6;scale:1.35}to{opacity:1;scale:1}}
-@keyframes lat-to{from{opacity:.6;transform:perspective(1200px) rotateY(-6deg)}}
 @keyframes la-truc{to{transform:rotate(-4deg);opacity:.41}}
 @keyframes den-dau{to{opacity:.82}}
 @media(max-width:600px){
@@ -221,6 +212,48 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
 [data-festival] header.wrap::after{z-index:-1}
 :root .frame::after{content:"";width:40px;height:40px;padding:0;background:#902e1cf2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff2dc' d='M5 2L18 10L5 18z'/%3E%3C/svg%3E") center/17px no-repeat}
 :root .frame:hover::after{background-color:#67211c}
-.still::view-transition-old(root),.still::view-transition-new(root),.still .cho:empty::before{animation:none}
 .still{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Cả tên và dấu mở là một nút. Khoảng nối với tranh nằm trong vùng rê chuột. */
+#menu .expand{display:flex;align-items:center;justify-content:space-between;width:auto;gap:10px;padding:8px 3px 8px 0;position:relative}
+#menu .expand::after{flex:none}
+#menu .expand::before{content:"";position:absolute;left:0;right:15px;bottom:2px;height:4px;background:currentColor;mask:url(../img/net-muc.svg) center/100% 100% no-repeat;opacity:0}
+#menu .expand:is(.parent-active,[aria-expanded=true])::before{opacity:.8}
+html:not([data-festival]) #menu .expand:is(:hover,[aria-expanded=true],.parent-active){color:var(--wood-brown)}
+#menu .expand:focus-visible{outline-offset:1px;border-radius:3px}
+#menu .nav-group:has(.expand[aria-expanded=true]){z-index:2}
+#menu .subnav{
+ --sheet:#faf4e8;
+ --wash:#ad672018;
+ width:302px;min-width:0;top:100%;padding:8px 0 0;
+ background:linear-gradient(color-mix(in srgb,var(--sheet) 95%,transparent),color-mix(in srgb,var(--sheet) 95%,transparent)),var(--tho);
+ border:1px solid var(--rim);border-radius:4px 4px 8px 8px;box-shadow:0 14px 36px #23170730,0 2px 6px #23170715;
+ white-space:normal;scrollbar-width:thin;color:var(--text)
+}
+.night #menu .subnav{--sheet:#121d2f;--wash:#ffc9791a;box-shadow:0 16px 38px #0006}
+#chuyen-giang-ho-links{--canh-menu:url(../img/muc/menu-song.webp)}
+#ve-cai-bang-links{--canh-menu:url(../img/muc/menu-khach.webp)}
+#hoi-quan-links{--canh-menu:url(../img/muc/menu-quan.webp)}
+.night #chuyen-giang-ho-links{--canh-menu:url(../img/muc/menu-song-dem.webp)}
+.night #ve-cai-bang-links{--canh-menu:url(../img/muc/menu-khach-dem.webp)}
+.night #hoi-quan-links{--canh-menu:url(../img/muc/menu-quan-dem.webp)}
+#menu .subnav::after{content:"";display:block;aspect-ratio:3;background:var(--fest-mark,none) no-repeat 6% 32%/auto 30%,var(--canh-menu) center/cover;mask-image:linear-gradient(transparent,#000 36%);mix-blend-mode:multiply}
+.night #menu .subnav::after{mix-blend-mode:normal}
+#menu .subnav a{padding:9px 22px 9px 30px;margin:0 8px;font:500 15px/1.5 var(--font-body);border:0;border-radius:0;color:inherit}
+#menu .subnav a:first-child{font:600 26px/1.2 var(--font-display);padding:9px 18px 12px 16px;margin-bottom:4px;border-bottom:1px solid var(--rim);justify-content:space-between}
+#menu .subnav a:first-child::after{content:"→";display:inline;position:static;transform:none;font:20px var(--font-body);background:none;color:var(--wood-brown);width:auto;height:auto}
+#menu .subnav a::before{content:"";position:absolute;left:11px;width:8px;height:8px;background:var(--son);opacity:0;rotate:-6deg;border-radius:1px}
+#menu .subnav a:is(:hover,:focus-visible,[aria-current]){background:linear-gradient(92deg,transparent,var(--wash) 8% 66%,transparent);color:var(--son);outline-offset:-2px}
+#menu .subnav a:not(:first-child):is(:hover,:focus-visible,[aria-current])::before{opacity:1}
+#menu .subnav a[aria-current]{font-weight:700}
+#menu .subnav a[aria-current]::before{outline:1px solid currentColor;outline-offset:2px}
+@media(max-width:960px){
+ #menu .nav-group{display:block}
+ #menu .expand{width:100%;font-size:18px;min-height:50px;padding-right:10px}
+ #menu .expand::before{width:38px}
+ #menu .subnav{width:100%;box-shadow:none;margin:0 0 12px;overscroll-behavior:auto}
+ #menu .subnav a{padding-block:9px}
+ #menu .subnav::after{aspect-ratio:3.7;background-position:6% 32%,center 65%}
+}
+@media(max-height:640px){#menu .subnav::after{aspect-ratio:5}}

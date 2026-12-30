@@ -5,12 +5,39 @@ nên địa chỉ không đổi. Xem thử ở máy:
     python3 tools/dung_trang.py && python3 -m http.server -d _site
 """
 from pathlib import Path
+import hashlib
+import re
 import shutil
 import subprocess
 import sys
 
 REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / '_site'
+
+
+def version_assets():
+    # Ghép những nhóm stylesheet liền nhau, giữ thứ tự CSS riêng của từng trang.
+    css = SITE / 'assets/css'
+    bundles = {}
+    for name, parts in [('nen-chung', ('fonts', 'tokens', 'site')),
+                        ('net-chung', ('thanh-phan', 'net-ve'))]:
+        (css / f'{name}.css').write_text('\n'.join((css / f'{part}.css').read_text() for part in parts))
+        links = [f'<link rel="stylesheet" href="assets/css/{part}.css">' for part in parts]
+        bundles['\n'.join(links)] = f'<link rel="stylesheet" href="assets/css/{name}.css">'
+    # Chỉ đổi URL khi nội dung CSS hoặc JS thay đổi.
+    versions = {
+        path.relative_to(SITE).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        for folder in ('css','js') for path in (SITE/'assets'/folder).glob('*.'+folder)
+    }
+    pattern = re.compile(r'(assets/(?:css|js)/[\w.-]+\.(?:css|js))(?=")')
+    for page in SITE.rglob('*.html'):
+        html = page.read_text()
+        updated = html
+        for links, bundle in bundles.items():
+            updated = updated.replace(links, bundle)
+        updated = pattern.sub(lambda m: m[1]+'?v='+versions[m[1]], updated)
+        if updated != html:
+            page.write_text(updated)
 
 
 def build():
@@ -23,6 +50,7 @@ def build():
             raise SystemExit(f'Hai trang trùng tên: {source.name}')
         shutil.copy2(source, target)
     subprocess.run([sys.executable, '-B', REPO / 'tools' / 'tao_trang.py'], check=True)
+    version_assets()
 
 
 if __name__ == '__main__':

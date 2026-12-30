@@ -4,7 +4,10 @@
   const buttons = menu.querySelectorAll('.expand')
   const mobile = matchMedia('(max-width: 960px)')
 
-  function expand(selected) {
+  let timer, preview
+  function expand(selected, hover=false) {
+    clearTimeout(timer)
+    preview=hover ? selected : null
     buttons.forEach(button => {
       const open = selected === button
       button.nextElementSibling.hidden = !open
@@ -24,14 +27,37 @@
     if (open && event.detail === 0) menu.querySelector('a').focus({preventScroll: true})
   }
   buttons.forEach(button => {
-    button.onclick = () => expand(button.nextElementSibling.hidden ? button : null)
-    button.onkeydown = event => {
-      if (event.key === 'ArrowDown') {
-        event.preventDefault()
-        expand(button)
-        button.nextElementSibling.querySelector('a').focus()
+    const group=button.parentElement
+    const panel=button.nextElementSibling
+    group.addEventListener('pointerenter',e=>{
+      if(mobile.matches||e.pointerType!=='mouse')return
+      clearTimeout(timer)
+      if(panel.hidden && !menu.querySelector('.subnav :focus-visible')){
+        timer=setTimeout(()=>expand(button,true),100)
       }
-    }
+    })
+    group.addEventListener('pointerleave',e=>{
+      if(mobile.matches||e.pointerType!=='mouse')return
+      clearTimeout(timer)
+      if(!menu.querySelector('.subnav :focus-visible'))timer=setTimeout(()=>expand(null),190)
+    })
+    // A click on a hover preview keeps it open. A second click closes it.
+    button.onclick=()=>expand(panel.hidden||preview===button ? button : null)
+    group.addEventListener('keydown',event=>{
+      const links=Array.from(panel.querySelectorAll('a'))
+      const index=links.indexOf(event.target)
+      let next
+      switch(event.key){
+        case 'ArrowDown': next=(index+1)%links.length;break
+        case 'ArrowUp': next=index<=0?links.length-1:index-1;break
+        case 'Home': next=0;break
+        case 'End': next=links.length-1;break
+        default:return
+      }
+      event.preventDefault()
+      expand(button)
+      links[next].focus()
+    })
   })
   document.addEventListener('click', event => {
     if (!event.target.closest('.toggle,.expand')) setMenu(false)
@@ -52,6 +78,7 @@
       toggle.focus()
     }
   })
+  window.addEventListener('pageshow',e=>{if(e.persisted)setMenu(false)})
   mobile.addEventListener('change', () => setMenu(false))
 })()
 

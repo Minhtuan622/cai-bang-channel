@@ -1,5 +1,6 @@
 {
  const root=document.documentElement
+ root.classList.add("js")
  const icon=document.querySelector('link[rel=icon]')
  const iconBase=icon&&new URL('.',icon.href)
  const dark=matchMedia('(prefers-color-scheme: dark)')
@@ -54,6 +55,24 @@
      const next=card?src:original(src)
      if(img.getAttribute('src')!==next)img.src=next
    }
+   // Chỉ cấp src cho tranh ở gần màn hình. Đổi giao diện trước lúc
+   // cuộn tới vẫn lấy đúng bản ngày hoặc đêm.
+   const waiting=new Map()
+   const lazy='IntersectionObserver' in window && new IntersectionObserver(entries=>{
+     for(const entry of entries){
+       if(!entry.isIntersecting)continue
+       const item=waiting.get(entry.target)
+       if(!item)continue
+       waiting.delete(item.img)
+       lazy.unobserve(item.img)
+       setArt(item.img,night?item.night:item.day,item.card)
+     }
+   },{rootMargin:'160px'})
+   if(lazy)for(const item of art){
+     if(item.img.loading!=='lazy')continue
+     waiting.set(item.img,item)
+     lazy.observe(item.img)
+   }
    function update(){
      const choice=manual?(night?'night':'day'):'auto'
      for(const radio of themes)radio.checked=radio.value===choice
@@ -62,6 +81,7 @@
      btn.setAttribute('aria-pressed',String(night))
      root.classList.toggle('night',night)
      for (const item of art) {
+       if(waiting.has(item.img))continue
        const src=night ? item.night : item.day
        setArt(item.img,src,item.card)
      }

@@ -59,10 +59,12 @@ for path in root.glob('*/*.html'):
         item = f'<a href="{url}"{attr}>{label}</a>'
         if children:
             key = url.split('.')[0]
-            item = f'<div class="nav-group">{item}' + (
-                f'<button class="expand" aria-label="Mục con của {label}" aria-expanded="false" aria-controls="{key}-links"></button>'
-                f'<div class="subnav" id="{key}-links" hidden>')
-            for target, name in children.items():
+            state = ' parent-active' if active or current == url else ''
+            item = (f'<div class="nav-group"><button class="expand{state}" type="button" '
+                    f'aria-expanded="false" aria-controls="{key}-links">{label}</button>'
+                    f'<div class="subnav" id="{key}-links" hidden>')
+            heading = 'Về Cái Bang' if key == 've-cai-bang' else label
+            for target, name in [(url, heading), *children.items()]:
                 attr = ' aria-current="page"' if current == target else ''
                 item += f'\n<a href="{target}"{attr}>{name}</a>'
             item += '\n</div></div>'

@@ -288,7 +288,19 @@ const painting=url=>{
  const m=url&&url.match(/(?:^|\/)([a-z-]+?)(-dem)?\.webp$/)
  return m&&Object.hasOwn(spots,m[1])?{name:m[1],night:Boolean(m[2])}:null
 }
-const load=src=>new Promise((done,fail)=>{const i=new Image();i.onload=()=>done(i);i.onerror=fail;i.src=src})
+const paints=new Map()
+function load(src){
+ if(paints.has(src))return paints.get(src)
+ const job=new Promise((done,fail)=>{
+  const i=new Image()
+  i.decoding='async'
+  i.onload=()=>done(i)
+  i.onerror=()=>{paints.delete(src);fail()}
+  i.src=src
+ })
+ if(src.includes('/img/muc/'))paints.set(src,job)
+ return job
+}
 // Góc cành, chân cỏ và khoảng trời trống riêng cho từng bố cục.
 const framing={
  'giang-ho':[1,.37,.53], 'hoi-quan':[1,.51,.47], 'doi':[1,.64,.62],
@@ -298,14 +310,14 @@ const framing={
  'the-hoi-quan':[0,.92,.66], 'the-nhat-ky':[1,.08,.46]
 }
 const painted=new Map()
-function paint(url,event){
+function paint(url,event,original){
  const key=stamp+' '+url
  if(!painted.has(key))painted.set(key,(async()=>{
   const {name,night}=painting(url)
   const [right,foot,horizon]=framing[name]
   const air=sky,icon=event&&motif(event)
   const ids=[event==='tet'&&branch?'mai':branch,grass,air==='glow'||air==='stars'||air==='meteor'?null:air,icon,event&&(second[event]||icon)]
-  const [base,twig,plants,cloud,fest,object]=await Promise.all([load(url),...ids.map(i=>i&&load(ink(i)).catch(()=>null))])
+  const [base,twig,plants,cloud,fest,object]=await Promise.all([original||load(url),...ids.map(i=>i&&load(ink(i)).catch(()=>null))])
   const w=base.naturalWidth,h=base.naturalHeight
   const layer=document.createElement('canvas')
   layer.width=w;layer.height=h
@@ -398,11 +410,20 @@ async function dress(img){
   img.src=goc
   return
  }
- // Bức lớn nhất trong srcset để tranh ghép không bị mờ trên màn hình nét.
- const big=img.dataset.gocSet.split(',').map(s=>s.trim().split(' ')[0]).filter(Boolean).pop()||goc
+ // Ghép trên ảnh trình duyệt đã chọn theo kích thước màn hình.
  const event=current,version=stamp
  try{
-  const url=await paint(absolute(window.bangSaver?goc:big),event)
+  let url
+  if(src.startsWith('blob:')){
+   url=await paint(img.dataset.chosen||absolute(goc),event)
+  }else{
+   await img.decode()
+   if(version!==stamp||img.getAttribute('src')!==src)return
+   const chosen=img.currentSrc||absolute(goc)
+   img.dataset.chosen=chosen
+   // srcset có thể trả naturalWidth theo CSS thay vì số điểm ảnh thật.
+   url=await paint(chosen,event,img.srcset?null:img)
+  }
   if(version!==stamp||img.dataset.goc!==goc||img.getAttribute('src')!==src)return
   img.dataset.phu=version
   img.removeAttribute('srcset')
@@ -410,13 +431,38 @@ async function dress(img){
  }catch{}
 }
 const watched=new WeakSet()
+const pendingImages=new WeakSet()
+function schedule(img){
+ if(pendingImages.has(img))return
+ pendingImages.add(img)
+ const start=()=>{pendingImages.delete(img);if(img.isConnected)dress(img)}
+ if(window.requestIdleCallback)requestIdleCallback(start,{timeout:500})
+ else setTimeout(start,32)
+}
 function dressImage(img){
- if(watched.has(img))return img.loading==='lazy'&&!img.complete?undefined:dress(img)
- watched.add(img)
- new MutationObserver(()=>{if(!img.getAttribute('src')?.startsWith('blob:'))dress(img)}).observe(img,{attributes:true,attributeFilter:['src','srcset']})
- // Ảnh tải lười chỉ ghép khi sắp hiện ra.
- if(img.loading==='lazy'&&!img.complete)img.addEventListener('load',()=>dress(img),{once:true})
- else dress(img)
+ if(!img.dataset.day&&!img.dataset.goc&&!painting(img.getAttribute('src')))return
+ if(!watched.has(img)){
+  watched.add(img)
+  new MutationObserver(()=>{
+   if(!img.getAttribute('src')?.startsWith('blob:'))schedule(img)
+  }).observe(img,{attributes:true,attributeFilter:['src','srcset']})
+ }
+ if(img.getAttribute('src'))schedule(img)
+}
+const foot=document.querySelector('footer.wrap')
+let showFoot=false
+if(foot&&window.IntersectionObserver&&!document.querySelector('.mast')){
+ const observer=new IntersectionObserver(entries=>{
+  if(!entries[0].isIntersecting)return
+  showFoot=true
+  observer.disconnect()
+  foot.classList.add('near')
+  dressGrounds()
+ },{rootMargin:'240px'})
+ observer.observe(foot)
+}else{
+ showFoot=true
+ foot?.classList.add('near')
 }
 // Tranh làm nền bằng CSS: ghép rồi đưa lại qua biến --t-<tên tranh>.
 const grounds=[['.community','hoi-quan'],['.lead','giang-ho'],['.mast,footer.wrap','doi']]
@@ -425,11 +471,13 @@ async function dressGrounds(){
  const event=current,version=stamp
  for(const [where,name] of grounds){
   if(version!==stamp)return
+  if(name==='doi'&&!showFoot)continue
   const variable=`--t-${name}${night?'-dem':''}`
   for(const v of [`--t-${name}`,`--t-${name}-dem`])document.documentElement.style.removeProperty(v)
   if((!event&&!branch&&!sky)||!document.querySelector(where)||(where==='.lead'&&(night||innerWidth>760)))continue
   try{
-   const url=await paint(new URL('assets/img/'+(window.bangSaver?'small/':'')+name+(night?'-dem':'')+'.webp',root).href,event)
+   const compact=window.bangSaver||(name==='doi'&&!document.querySelector('.mast')&&innerWidth*devicePixelRatio<=1600)
+   const url=await paint(new URL('assets/img/'+(compact?'small/':'')+name+(night?'-dem':'')+'.webp',root).href,event)
    if(version===stamp)document.documentElement.style.setProperty(variable,`url("${url}")`)
   }catch{}
  }
