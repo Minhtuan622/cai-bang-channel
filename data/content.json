@@ -375,10 +375,10 @@
   },
   {
     "type": "member",
-    "id": "member-29",
+    "id": "member-27",
     "title": "Tiến Anh",
-    "role": "Đường chủ Ẩm thực",
-    "text": "Khoan bàn chuyện lớn. Có ai ăn mì không?"
+    "role": "Phó bang chủ",
+    "text": "Bang chủ cứ đi trước. Để ta đếm xem còn thiếu ai."
   },
   {
     "type": "member",
@@ -389,10 +389,10 @@
   },
   {
     "type": "member",
-    "id": "member-27",
+    "id": "member-29",
     "title": "Minh Trí",
-    "role": "Phó bang chủ",
-    "text": "Bang chủ cứ đi trước. Để ta đếm xem còn thiếu ai."
+    "role": "Đường chủ Ẩm thực",
+    "text": "Khoan bàn chuyện lớn. Có ai ăn mì không?"
   },
   {
     "type": "member",
