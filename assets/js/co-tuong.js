@@ -105,7 +105,7 @@ if(typeof document!=='undefined'){
   const get=id=>document.getElementById(id)
   const square=i=>'ABCDEFGHI'[i%9]+(10-rank(i))
   const color=s=>s>0?'Đỏ':'Đen'
-  const glyphs=['','帥仕相傌俥炮兵','將士象馬車砲卒']
+  const glyphs=['','帅仕相马车炮兵','将士象马车炮卒']
   const mode=get('kieu'),labels=get('chu'),board=get('ky-ban')
   let duo=false,worker,history=[],selected=null,options=[],end='',busy=false,version=0
   const current=()=>history.at(-1)

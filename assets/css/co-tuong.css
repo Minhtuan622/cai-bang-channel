@@ -1,28 +1,54 @@
 .ky .dinh{height:clamp(90px,13vh,136px)}
 .ky .dinh h1{font-size:clamp(40px,6vw,66px)}
 .the-co{width:min(94%,1020px);display:grid;grid-template-columns:minmax(0,clamp(430px,68vh,620px)) minmax(270px,340px);justify-content:center;gap:clamp(24px,4vw,60px);margin:0 auto 56px}
+@font-face{font-family:KyThu;src:url(../fonts/ky-thu.ttf) format("truetype");font-display:swap}
 #ky-ban{
+ --muc:#44372a;--nen-co:#efe1c5;--net:#604a33;--song:url(../img/muc/menu-song.webp);
  display:grid;position:relative;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:9/10;
- width:100%;align-self:start;container-type:inline-size;
- background:repeating-linear-gradient(3deg,#6738060c 0 1px,transparent 1px 5px),radial-gradient(ellipse,#ffedc3,#e6b872 90%);
- border:6px solid #754020;border-radius:7px;box-shadow:inset 0 0 12px #723e1a99,0 3px 0 #482413,0 12px 20px #36190433
+ width:100%;align-self:start;container-type:inline-size;isolation:isolate;
+ background:linear-gradient(#f7e9cfef,#ebd9bcec),var(--tho) var(--nen-co);
+ border:6px double var(--net);outline:2px solid var(--nen-co);
+ box-shadow:0 6px 16px #33190026,inset 0 0 28px #8958234a
 }
-.night #ky-ban{filter:brightness(.85)}
-#ky-ban svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#67401d;stroke-width:2;pointer-events:none}
-#ky-ban text{font:600 54px serif;text-anchor:middle;stroke:none;fill:#764624}
-#ky-ban button{position:relative;padding:0;display:grid;place-items:center;opacity:1;isolation:isolate;touch-action:manipulation}
+#ky-ban::before,#ky-ban::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+#ky-ban::before{
+ background:var(--song) center 41%/100% auto no-repeat;
+ mask-image:linear-gradient(transparent 32%,#0004 43%,#000a 50%,#0004 54%,transparent 59%);
+ mix-blend-mode:multiply
+}
+#ky-ban::after{
+ background:url(../img/muc/bamboo.webp) -6% -4%/39% auto no-repeat,url(../img/muc/reed.webp) 110% 106%/38% auto no-repeat;
+ opacity:.27;mix-blend-mode:multiply
+}
+.night #ky-ban{
+ --net:#bba17d;--muc:#e0c8a3;--nen-co:#202332;--song:url(../img/muc/menu-song-dem.webp);
+ background:linear-gradient(#232736f5,#292c39ef),var(--tho) var(--nen-co)
+}
+.night #ky-ban::before{mix-blend-mode:normal}
+.night #ky-ban::after{mix-blend-mode:screen;opacity:.2}
+#ky-ban svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muc);stroke-width:2.3;pointer-events:none}
+#ky-ban text{font:60px KyThu,serif;text-anchor:middle;stroke:none;fill:#38291e;filter:drop-shadow(0 0 4px #fff3d3)}
+.night #ky-ban text{fill:#ffe4ad;filter:drop-shadow(0 0 3px #111)}
+#ky-ban button{position:relative;padding:0;display:grid;place-items:center;opacity:1;isolation:isolate;touch-action:manipulation;--xoay:-13deg}
+#ky-ban button:nth-child(3n){--xoay:100deg}
+#ky-ban button:nth-child(3n+1){--xoay:216deg}
 #ky-ban button:disabled{cursor:default}
-#ky-ban button::before,#ky-ban button::after{content:"";position:absolute;border-radius:50%;z-index:-1}
-#ky-ban .piece{font:700 6cqw/1 "Noto Serif CJK TC",serif;color:#222322;text-shadow:0 1px #fff3cc}
+#ky-ban button::before,#ky-ban button::after{content:"";position:absolute;z-index:-1;rotate:var(--xoay)}
+#ky-ban .piece{font:7.1cqw/1 KyThu,serif;color:#26221c}
 #ky-ban.viet .piece{font:800 2.45cqw/1 var(--font-body)}
-#ky-ban .red{color:#a11f10}
-#ky-ban .piece::before{inset:5%;background:radial-gradient(ellipse at 40% 30%,#fff3cf,#f4cd88 74%);box-shadow:inset 0 0 0 1px #92602f,inset 0 0 0 3px #fce5ab,0 2px 0 #82512c,0 3px 4px #492409aa}
-#ky-ban .piece::after{inset:12%;border:1px solid}
-#ky-ban .recent{background:#dd83256b;border-radius:30%}
-#ky-ban .picked::before,#ky-ban .piece:enabled:hover::before{background:#ffdc76;outline:3px solid #365549}
-#ky-ban .target:not(.piece)::after{inset:34%;background:#225648;box-shadow:0 0 0 2px #ffefd4}
+#ky-ban .red{color:#a22c1c}
+#ky-ban .piece::before{
+ inset:4%;border-radius:51% 47% 50% 48%;background:linear-gradient(#fdf2d8ed,#efe0c2eb),var(--tho) #faedcd;
+ border:1px solid #6b4e2f99;box-shadow:0 1px 3px #36220f57,inset 0 0 4px #936b3e4a
+}
+#ky-ban .piece::after{inset:5%;background:currentColor;mask:url(../img/vong-but.svg) center/contain no-repeat}
+#ky-ban .recent{background:radial-gradient(ellipse,#ce7a28aa 10%,#d8994088 50%,transparent 72%)}
+#ky-ban .recent.piece::before{background:#efc07a}
+#ky-ban .picked::before,#ky-ban .piece:enabled:hover::before{background:#ffda8b;outline:3px solid #365549}
+#ky-ban .target:not(.piece)::after{inset:33%;border-radius:47% 56% 49% 58%;background:#285546;box-shadow:0 0 0 2px #ffefd4}
 #ky-ban .piece.target::before{outline:3px solid #24604f}
-#ky-ban .danger::before{outline:3px solid #ce2512}
+.night #ky-ban :is(.picked,.piece.target)::before{outline-color:#95e4b6}
+#ky-ban .danger::before{outline:3px solid #d6351a;background:#ffb290}
 .so{align-self:center;min-width:0}
 .luot-co{margin:20px 0 0;border-block:1px solid var(--rim);padding:20px 0}
 #bao{font:600 34px/1.25 var(--font-display);color:var(--go)}
