@@ -22,10 +22,7 @@
 .periods select{margin-top:6px}
 .notice-option label,.save-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:0}
 .notice-option label{cursor:pointer}
-#notify-setting{order:1;appearance:none;width:46px;height:26px;background:var(--line);border-radius:20px;cursor:pointer;margin:0}
-#notify-setting:before{content:'';display:block;background:var(--bg);width:20px;height:20px;border-radius:50%;margin:3px}
-#notify-setting:checked{background:var(--wood-brown)}
-#notify-setting:checked:before{transform:translateX(20px)}
+#notify-setting{order:1}
 .save-row{border-top:1px solid var(--rim);margin-top:24px;padding-top:16px}
 .save-row p{margin:0}
 .save-row button{font:600 14px/44px var(--font-body);color:var(--wood-brown);text-decoration:underline;text-underline-offset:4px}

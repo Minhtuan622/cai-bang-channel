@@ -182,6 +182,7 @@ def page(item):
 <script src="../assets/js/hanh-tau.js" defer></script>
 <link rel="stylesheet" href="../assets/css/channel.css">
 <link rel="stylesheet" href="../assets/css/hon.css">
+<link rel="stylesheet" href="../assets/css/thanh-phan.css">
 <script src="../assets/js/phong-chieu.js" defer></script>
 <script src="../assets/js/chia-se.js" defer></script>
 </head>

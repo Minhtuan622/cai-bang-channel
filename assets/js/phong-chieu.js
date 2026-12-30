@@ -73,7 +73,7 @@
      try{
        if(navigator.share)await navigator.share({url:href,title})
        else{await navigator.clipboard.writeText(href);status.textContent='Đã chép liên kết tại '+fmt(t)}
-     }catch(e){if(e.name!=='AbortError')prompt('Liên kết tại '+fmt(t),href)}
+     }catch(e){if(e.name!=='AbortError')chepTay('Liên kết tại '+fmt(t),href)}
    }
    $('.screen-head button').onclick=()=>modal.close()
    modal.onclick=e=>{if(e.target===modal)modal.close()}

@@ -13,8 +13,8 @@
       status.textContent=preview?'Đang xem thử trong tab này.':saved?'Đã lưu trên trình duyệt này.':blocked
     }catch{status.textContent=blocked}
   })
-  document.querySelector('#restore').onclick=()=>{
-    if(!confirm('Khôi phục cài đặt ban đầu? Thành tựu và bản nháp vẫn được giữ lại.'))return
+  document.querySelector('#restore').onclick=async()=>{
+    if(!await hoiBang('Khôi phục cài đặt ban đầu? Thành tựu và bản nháp vẫn được giữ lại.','Khôi phục'))return
     try{
       for(const key of keys)localStorage.removeItem(key)
       sessionStorage.removeItem('cb-fest-preview')
