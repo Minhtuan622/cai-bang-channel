@@ -92,10 +92,10 @@ header.wrap{z-index:10}
   .paths a:nth-child(2){animation-delay:.07s}
   .paths a:nth-child(3){animation-delay:.14s}
   @media(hover:hover){
-    .paths a:hover,.grid button:hover,.books article:hover,.watch:hover,.social a:hover svg{transform:translateY(-4px)}
+    .paths a:hover,.grid button:hover,.books article:hover,.watch:hover{transform:translateY(-4px)}
     .paths a:hover span::after{transform:translateX(-3px)}
     #draw:hover svg{animation:sway .55s ease-in-out}
-    #theme:hover{transform:rotate(20deg)}
+    .social a:hover svg{transform:scale(1.06)}
   }
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -258,8 +258,8 @@ html.night{--shadow-color:220 40% 3%;--shadow-strength:20%}
  --soft:color-mix(in srgb,var(--text) 71%,var(--bg))
 }
 html.night{--panel:#20242e}
-header.wrap #theme{font-size:0;display:grid;place-items:center}
-#theme::before{width:21px;height:21px}
+header.wrap #theme{font-size:0;display:flex;align-items:center;justify-content:center}
+#theme::before{width:22px;height:22px}
 #theme:hover{color:var(--wood-brown)}
 #menu .subnav{background:var(--panel);border:1px solid var(--rim);border-radius:var(--radius-3);box-shadow:var(--shadow-3);padding:var(--size-2)}
 #menu .subnav a{display:flex;align-items:center;gap:12px;border-radius:var(--radius-2);min-height:44px}
@@ -297,7 +297,7 @@ header.wrap #theme{font-size:0;display:grid;place-items:center}
 
 /* Phi thư */
 #courier{display:grid;place-items:center;position:relative;width:34px;height:44px}
-#courier svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#courier svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #courier span{position:absolute;right:-2px;top:3px;font:600 11px/17px Manrope,sans-serif;min-width:17px;border-radius:50%;background:var(--sunset-amber);color:#21170f;box-shadow:0 0 0 2px var(--bg)}
 #inbox,#writ{
  color:#352319;background-color:#f8ecd6;
@@ -461,7 +461,7 @@ html.night[data-palette=bronze]{--band-color:#473c31}
 .search-form input{flex:1;min-width:0;height:46px;padding:0 14px;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line)}
 .search-form .watch{min-height:46px}
 header .social a.find{display:inline-flex}
-header .social a.find svg{fill:none}
+header .social a.find svg{fill:none;translate:-.25px -.25px}
 #results>.record img{max-width:320px}
 #menu a[href$="goc-vui.html"]::before{content:"";width:18px;height:18px;margin-right:12px;flex:none;display:inline-block;vertical-align:-4px;background:currentColor;mask:var(--mark) center/contain no-repeat}
 #menu a[href$="goc-vui.html"]{--mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 14q4 4 8 0M9 9v.5M15 9v.5'/%3E%3C/svg%3E")}

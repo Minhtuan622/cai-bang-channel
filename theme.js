@@ -36,7 +36,7 @@
      const choice=manual?(night?'night':'day'):'auto'
      for(const radio of themes)radio.checked=radio.value===choice
      if(icon)icon.href=new URL(night?'icon-dem.png':'icon.png',iconBase)
-     btn.textContent=night?'☀':'☾'
+     btn.textContent=''
      btn.setAttribute('aria-pressed',String(night))
      root.classList.toggle('night',night)
      for (const item of art) {
