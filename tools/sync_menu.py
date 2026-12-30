@@ -1,44 +1,70 @@
-"""Generate shared static navigation and footer for GitHub Pages."""
+"""Điều hướng dùng chung. Dựng một lần cho từng trang, kể cả bài trong chuyen/."""
 from pathlib import Path
 import re
 
-links = {
-    './': 'Tổng đàn',
-    'thoai-ban.html': 'Thoại bản',
-    'chuyen-giang-ho.html': 'Chuyện giang hồ',
-    'nhat-ky-anh.html': 'Nhật ký ảnh',
-    've-cai-bang.html': 'Về kênh',
-    'hoi-quan.html': 'Hội quán',
-}
-groups = {
-    'chuyen-giang-ho.html': {
-        'chuyen-giang-ho.html#chuyen': 'Ba hồi chuyện ảnh',
-        'ban-do.html': 'Bản đồ hành tẩu',
-        'ky-su.html': 'Giang hồ ký sự',
-        'hau-truong.html': 'Hậu trường',
-        've-que.html': 'Về quê ăn Tết',
-        'chuyen/du-ky.html': 'Tủ du ký',
-    },
-    'hoi-quan.html': {
-        'cao-thi.html': 'Cáo thị',
-        'cai-dat.html': 'Bài trí',
-        'goc-vui.html': 'Góc vui',
-    },
-    've-cai-bang.html': {
-        'bang-su.html': 'Bang sử',
-        'quan-hung.html': 'Quần hùng',
-        'do-nghe.html': 'Đồ nghề hành tẩu',
-        'so-tay.html': 'Sổ tay bổn bang',
-        'thu-vien.html': 'Tàng thư các',
-    },
+groups = [
+    ('Lối chính', [
+        ('./','Tổng đàn','house'), ('thoai-ban','Thoại bản','laptop'),
+        ('chuyen-giang-ho','Chuyện giang hồ','peaks'), ('nhat-ky-anh','Nhật ký ảnh','camera'),
+        ('ve-cai-bang','Về kênh','gourd'), ('hoi-quan','Hội quán','lantern'),
+    ]),
+    ('Dọc đường', [
+        ('chuyen-giang-ho.html#chuyen','Ba hồi chuyện ảnh','river'), ('ban-do','Bản đồ hành tẩu','compass'),
+        ('ky-su','Giang hồ ký sự','brush'), ('hau-truong','Hậu trường','tripod'),
+        ('ve-que','Về quê ăn Tết','cake'), ('chuyen/du-ky','Tủ du ký','bike'),
+    ]),
+    ('Chuyện trong bang', [
+        ('bang-su','Bang sử','book'), ('quan-hung','Quần hùng','coat'),
+        ('do-nghe','Đồ nghề hành tẩu','bag'), ('so-tay','Sổ tay bổn bang','notes'),
+        ('thu-vien','Tàng thư các','sd'), ('cao-thi','Cáo thị','drum'),
+    ]),
+    ('Góc vui', [
+        ('xin-que','Xin quẻ','knot'), ('danh-thiep','Danh thiếp','flag'),
+        ('tuu-quan','Tửu quán','bottle'), ('dich-tram','Dịch trạm','letter'),
+        ('thanh-tuu','Thành tựu','coin'), ('gop-chuyen','Góp chuyện','tea'),
+    ]),
+]
 
-}
-# Các trang trong Góc vui không nằm trên menu nhưng vẫn thuộc Hội quán.
-vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'tuu-quan.html',
-       'dich-tram.html', 'gop-chuyen.html'}
-root = Path(__file__).resolve().parent.parent / 'pages'
-header = re.compile(r'<header class="wrap">.*?</header>', re.S)
-template = header.search((root / 'chinh' / 'index.html').read_text()).group()
+
+def navigation(current, prefix):
+    def link(key, label, icon=None):
+        url = key if key == './' or '#' in key else key+'.html'
+        active = ' aria-current="page"' if current == url else ''
+        picture = f'<img loading="lazy" alt="" src="{prefix}assets/img/muc/{icon}.webp">' if icon else ''
+        return f'<a href="{prefix}{url}"{active}>{picture}{label}</a>'
+
+    def panel(key, title, body):
+        return f"""<dialog class="atlas" id="{key}" aria-labelledby="{key}-title">
+<div class="atlas-top"><h2 id="{key}-title">{title}</h2>
+<button type="button" class="atlas-close" aria-label="Đóng {title}" autofocus>×</button></div>
+{body}
+</dialog>"""
+
+    sections = []
+    for title, entries in groups:
+        heading = link('goc-vui','Góc vui →') if title == 'Góc vui' else title
+        tiles = '\n'.join(link(*entry) for entry in entries)
+        sections.append(f'<section><h3>{heading}</h3><div class="tiles">{tiles}</div></section>')
+    routes = panel('giang-ho','Giang hồ','\n'.join(sections))
+    tools = panel('hanh-trang','Hành trang',f"""<div class="tiles">
+{link('tim-kiem','Tìm kiếm','find')}
+<button id="theme">Chế độ đêm</button>
+<button id="phi-thu" aria-haspopup="dialog"><img loading="lazy" alt="" src="{prefix}assets/img/muc/bell.webp">Phi thư<span hidden></span></button>
+{link('cai-dat','Bài trí','power')}
+<a href="https://www.youtube.com/@caibangvlog"><svg aria-hidden="true"><use href="#youtube"/></svg>YouTube</a>
+<a href="https://www.facebook.com/caibangchannel"><svg aria-hidden="true"><use href="#facebook"/></svg>Facebook</a>
+</div>""")
+    return f"""<header class="wrap">
+<a href="{prefix}./" class="logo" aria-label="Cái Bang Channel"><img src="{prefix}assets/img/small/logo.webp" alt="" width="108" height="72"></a>
+<div class="portals" role="navigation" aria-label="Điều hướng chính">
+<button aria-haspopup="dialog" aria-controls="giang-ho"><img alt="" src="{prefix}assets/img/muc/compass.webp">Giang hồ</button>
+<button aria-haspopup="dialog" aria-controls="hanh-trang"><img alt="" src="{prefix}assets/img/muc/bundle.webp">Hành trang</button>
+</div>
+</header>
+{routes}
+{tools}"""
+
+
 footer = """<footer class="wrap">
 <div class="wrap farewell">
 <p>Giang hồ tái ngộ!</p>
@@ -46,35 +72,12 @@ footer = """<footer class="wrap">
 </div>
 </footer>"""
 
-for path in root.glob('*/*.html'):
-    if path.name.startswith('google'):
-        continue  # Search Console verification file, not a page.
-    current = './' if path.name == 'index.html' else path.name
-    items = []
-    for url, label in links.items():
-        children = groups.get(url, {})
-        active = current in children or (current == 'bai-viet.html' and url == 'chuyen-giang-ho.html') or (current in vui and url == 'hoi-quan.html')
-        attr = ' aria-current="page"' if current == url else ' class="parent-active"' if active else ''
-        item = f'<a href="{url}"{attr}>{label}</a>'
-        if children:
-            key = url.split('.')[0]
-            state = ' parent-active' if active or current == url else ''
-            item = (f'<div class="nav-group"><button class="expand{state}" type="button" '
-                    f'aria-expanded="false" aria-controls="{key}-links">{label}</button>'
-                    f'<div class="subnav" id="{key}-links" hidden>')
-            heading = 'Về Cái Bang' if key == 've-cai-bang' else label
-            for target, name in [(url, heading), *children.items()]:
-                attr = ' aria-current="page"' if current == target else ''
-                item += f'\n<a href="{target}"{attr}>{name}</a>'
-            item += '\n</div></div>'
-        items.append(item)
-    block = re.sub(r'(<nav [^>]+>).*?</nav>', lambda m: m[1]+'\n'+'\n'.join(items)+'\n</nav>', template, flags=re.S)
-    page, count = header.subn(lambda m: block, path.read_text())
-    assert count == 1, path
-    page, count = re.subn(r'<footer class="wrap">.*?</footer>', footer, page, flags=re.S)
-    assert count == 1, path
-    if path.name == '404.html':
-        # Served at any depth, so local addresses must start at the site root.
-        page = re.sub(r'\b(href|src|data-day|data-night)="(?!#|https?:|/|mailto:)(?:\./)?',
-                      lambda m: m[1] + '="/cai-bang-channel/', page)
-    path.write_text(page)
+if __name__ == '__main__':
+    root = Path(__file__).resolve().parent.parent / 'pages'
+    for path in root.glob('*/*.html'):
+        if path.name.startswith('google'):
+            continue
+        content = footer.replace('src="assets/', 'src="/cai-bang-channel/assets/') if path.name == '404.html' else footer
+        page, count = re.subn(r'<footer class="wrap">.*?</footer>', content, path.read_text(), flags=re.S)
+        assert count == 1, path
+        path.write_text(page)

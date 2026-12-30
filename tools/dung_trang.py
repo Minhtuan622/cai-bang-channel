@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+from sync_menu import navigation
 
 REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / '_site'
@@ -26,7 +27,7 @@ def version_assets():
     css = SITE / 'assets/css'
     bundles = {}
     for name, parts in [('nen-chung', ('fonts', 'tokens', 'site')),
-                        ('net-chung', ('thanh-phan', 'bieu-mau', 'hop-thoai', 'net-ve', 'thanh-cuon'))]:
+                        ('net-chung', ('thanh-phan', 'bieu-mau', 'hop-thoai', 'net-ve', 'thanh-cuon', 'dieu-huong'))]:
         (css / f'{name}.css').write_text('\n'.join((css / f'{part}.css').read_text() for part in parts))
         if name == 'net-chung':
             continue
@@ -47,6 +48,13 @@ def version_assets():
         if '</head>' in updated:
             # 404 có thể hiện ở đường dẫn bất kỳ nên dùng gốc của GitHub Pages.
             prefix = '/cai-bang-channel/' if page.name == '404.html' else '../' * (len(page.relative_to(SITE).parts) - 1)
+            # Khai báo trước khi tải CSS để trình duyệt biết sớm trang có hiệu ứng chuyển cảnh.
+            updated = updated.replace('<head>', '<head>\n<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>', 1)
+            current = page.relative_to(SITE).as_posix()
+            slot = '<header class="wrap"></header>'
+            if updated.count(slot) != 1:
+                raise ValueError(f'{current} thiếu khung điều hướng dùng chung')
+            updated = updated.replace(slot, navigation('./' if current == 'index.html' else current, prefix))
             link = f'<link rel="stylesheet" href="{prefix}assets/css/net-chung.css">'
             updated = updated.replace('</head>', link + '\n</head>', 1)
         updated = pattern.sub(lambda m: m[1]+'?v='+versions[m[1]], updated)

@@ -18,22 +18,16 @@ body{background-image:linear-gradient(var(--giay-net),var(--giay-net)),var(--tho
  background:var(--giay) url(../img/muc/gourd.webp) no-repeat center/66%
 }
 .ve-dau:after{content:"↑";position:absolute;right:-2px;top:-4px;background:#873720;color:#fff;font:700 15px/20px sans-serif;text-align:center;width:20px;border-radius:50%}
-body:has(dialog[open],#writ:not([hidden]),#menu.open) .ve-dau{visibility:hidden}
+body:has(dialog[open],#writ:not([hidden])) .ve-dau{visibility:hidden}
 /* Một cỡ vùng bấm cho cả bộ công cụ. */
-header.wrap .find svg,header.wrap #courier svg,#draw svg{display:none}
-header.wrap .find{--hinh:url(../img/muc/find.webp)}
-header.wrap #courier{--hinh:url(../img/muc/bell.webp)}
-header.wrap #theme{--hinh:url(../img/muc/crescent.webp)}
-.night header.wrap #theme{--hinh:url(../img/muc/daylight.webp)}
+#draw svg{display:none}
 #draw{--hinh:url(../img/muc/bundle.webp)}
-header.wrap :is(.find,#theme,#courier)::before,#draw::before{
+#draw::before{
  content:"";display:inline-block;width:26px;height:26px;flex:none;mask:none;background:var(--hinh) no-repeat center/contain;
  filter:drop-shadow(0 1px 1px #45220636)
 }
-header.wrap #courier::before{height:30px}
 #draw::before{width:32px;height:32px}
-.night :is(#draw,header.wrap :is(.find,#theme,#courier))::before,
-[data-festival] header.wrap :is(.find,#theme,#courier)::before{filter:drop-shadow(0 1px 1px #ffdd9499) brightness(1.05)}
+.night #draw::before{filter:drop-shadow(0 1px 1px #ffdd9499) brightness(1.05)}
 @media(min-width:1150px){
  html:not([data-festival]) header.wrap:after{content:"";position:absolute;top:0;right:calc(100% - 26px);height:94%;width:112px;background:var(--truc) no-repeat right top/contain;opacity:.45;pointer-events:none}
 }
@@ -164,9 +158,8 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
  .grid button strong{font-size:18px}
 }
 @media(forced-colors:active){
- header.wrap .find svg,header.wrap #courier svg,#draw svg{display:block}
- header.wrap :is(.find,#courier)::before,#draw::before{display:none}
- header.wrap #theme::before{mask:var(--symbol) center/contain no-repeat;background:ButtonText}
+ #draw svg{display:block}
+ #draw::before{display:none}
  .ve-dau:after{color:ButtonText}
 }
 .nam-tabs a[aria-current]{background:#693821;color:#fff4dc}
@@ -178,46 +171,4 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
 .still{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Cả tên và dấu mở là một nút. Khoảng nối với tranh nằm trong vùng rê chuột. */
-#menu .expand{display:flex;align-items:center;justify-content:space-between;width:auto;gap:10px;padding:8px 3px 8px 0;position:relative}
-#menu .expand::after{flex:none}
-#menu .expand::before{content:"";position:absolute;left:0;right:15px;bottom:2px;height:4px;background:currentColor;mask:url(../img/net-muc.svg) center/100% 100% no-repeat;opacity:0}
-#menu .expand:is(.parent-active,[aria-expanded=true])::before{opacity:.8}
-html:not([data-festival]) #menu .expand:is(:hover,[aria-expanded=true],.parent-active){color:var(--wood-brown)}
-#menu .expand:focus-visible{outline-offset:1px;border-radius:3px}
-#menu .nav-group:has(.expand[aria-expanded=true]){z-index:2}
-#menu .subnav{
- --sheet:#faf4e8;
- --wash:#ad672018;
- width:302px;min-width:0;top:100%;padding:8px 0 0;
- background:linear-gradient(color-mix(in srgb,var(--sheet) 95%,transparent),color-mix(in srgb,var(--sheet) 95%,transparent)),var(--tho);
- border:1px solid var(--rim);border-radius:4px 4px 8px 8px;box-shadow:0 14px 36px #23170730,0 2px 6px #23170715;
- white-space:normal;color:var(--text)
-}
-.night #menu .subnav{--sheet:#121d2f;--wash:#ffc9791a;box-shadow:0 16px 38px #0006}
-#chuyen-giang-ho-links{--canh-menu:url(../img/muc/menu-song.webp)}
-#ve-cai-bang-links{--canh-menu:url(../img/muc/menu-khach.webp)}
-#hoi-quan-links{--canh-menu:url(../img/muc/menu-quan.webp)}
-.night #chuyen-giang-ho-links{--canh-menu:url(../img/muc/menu-song-dem.webp)}
-.night #ve-cai-bang-links{--canh-menu:url(../img/muc/menu-khach-dem.webp)}
-.night #hoi-quan-links{--canh-menu:url(../img/muc/menu-quan-dem.webp)}
-#menu .subnav::after{content:"";display:block;aspect-ratio:3;background:var(--fest-mark,none) no-repeat 6% 32%/auto 30%,var(--canh-menu) center/cover;mask-image:linear-gradient(transparent,#000 36%);mix-blend-mode:multiply}
-.night #menu .subnav::after{mix-blend-mode:normal}
-#menu .subnav a{padding:9px 22px 9px 30px;margin:0 8px;font:500 15px/1.5 var(--font-body);border:0;border-radius:0;color:inherit}
-#menu .subnav a:first-child{font:600 26px/1.2 var(--font-display);padding:9px 18px 12px 16px;margin-bottom:4px;border-bottom:1px solid var(--rim);justify-content:space-between}
-#menu .subnav a:first-child::after{content:"→";display:inline;position:static;transform:none;font:20px var(--font-body);background:none;color:var(--wood-brown);width:auto;height:auto}
-#menu .subnav a::before{content:"";position:absolute;left:11px;width:8px;height:8px;background:var(--son);opacity:0;rotate:-6deg;border-radius:1px}
-#menu .subnav a:is(:hover,:focus-visible,[aria-current]){background:linear-gradient(92deg,transparent,var(--wash) 8% 66%,transparent);color:var(--son);outline-offset:-2px}
-#menu .subnav a:not(:first-child):is(:hover,:focus-visible,[aria-current])::before{opacity:1}
-#menu .subnav a[aria-current]{font-weight:700}
-#menu .subnav a[aria-current]::before{outline:1px solid currentColor;outline-offset:2px}
-@media(max-width:960px){
- #menu .nav-group{display:block}
- #menu .expand{width:100%;font-size:18px;min-height:50px;padding-right:10px}
- #menu .expand::before{width:38px}
- #menu .subnav{width:100%;box-shadow:none;margin:0 0 12px;overscroll-behavior:auto}
- #menu .subnav a{padding-block:9px}
- #menu .subnav::after{aspect-ratio:3.7;background-position:6% 32%,center 65%}
-}
-@media(max-height:640px){#menu .subnav::after{aspect-ratio:5}}
 /* Gạch mực dưới năm ở Bang sử: ban đêm mực đen chìm vào nền nên đổi sang nét gỗ. */

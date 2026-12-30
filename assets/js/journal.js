@@ -144,7 +144,7 @@ const details={
 }
 for(const photo of entries)photo.push(...details[photo[0]])
 const $ = s => document.querySelector(s)
-const grid = $('.grid'), more = $('#more'), dialog = $('dialog')
+const grid = $('.grid'), more = $('#more'), dialog = $('#photo-viewer')
 const tabs = document.querySelectorAll('[data-filter]')
 let items=entries, viewing=entries, index=0, expanded=false
 const firstPage=6
@@ -218,7 +218,7 @@ function setImage(img,entry,small=false) {
 let imageRequest=0
 function displayPhoto(entry){
   const request=++imageRequest
-  const target=$('dialog figure img')
+  const target=$('#photo-viewer figure img')
   const url=photoURL(entry[0])
   if(url===thumbnail(entry[0])){
     setImage(target,entry)
@@ -245,9 +245,9 @@ function show(i){
   if(entry[7])videoLink(info,entry[7].video)
   if(entry[7]?.series)node('a',info,'Cùng câu chuyện →','quiet').href='hau-truong.html?nhom='+encodeURIComponent(entry[7].series)
   if(entry[7]?.type==='post')node('a',info,'Đọc ký sự →','quiet').href='bai-viet.html?id='+encodeURIComponent(entry[7].id)
-  $('dialog h3').textContent=entry[2]
+  $('#photo-viewer h3').textContent=entry[2]
   $('#chapter-name').textContent=one?'Rút từ tay nải':chapter?.name||''
-  $('dialog figcaption p').textContent=chapter?chapter.pages[index][1]:entry[4]
+  $('#photo-viewer figcaption p').textContent=chapter?chapter.pages[index][1]:entry[4]
   $('output').textContent=(index+1)+' / '+viewing.length
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop=0
@@ -297,15 +297,15 @@ dialog.onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close()
 }
 let start
-$('dialog figure img').ontouchstart=e=>{start=e.touches.length===1?e.touches[0].clientX:null}
-$('dialog figure img').ontouchend=e=>{
+$('#photo-viewer figure img').ontouchstart=e=>{start=e.touches.length===1?e.touches[0].clientX:null}
+$('#photo-viewer figure img').ontouchend=e=>{
   const d=e.changedTouches[0].clientX-start
   if(viewing.length>1 && start!==null && Math.abs(d)>60)show(index+(d<0?1:-1))
   start=null
 }
 if (grid) render()
 
-const viewer=$('dialog')
+const viewer=$('#photo-viewer')
 const full=$('#full')
 function labelFull(){
  full.textContent=document.fullscreenElement||viewer.classList.contains('wide')?'Thu nhỏ':'Toàn màn hình'

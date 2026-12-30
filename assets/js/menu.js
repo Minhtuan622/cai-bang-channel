@@ -1,86 +1,18 @@
-(() => {
-  const menu = document.querySelector('#menu')
-  const toggle = document.querySelector('.toggle')
-  const buttons = menu.querySelectorAll('.expand')
-  const mobile = matchMedia('(max-width: 960px)')
-
-  let timer, preview
-  function expand(selected, hover=false) {
-    clearTimeout(timer)
-    preview=hover ? selected : null
-    buttons.forEach(button => {
-      const open = selected === button
-      button.nextElementSibling.hidden = !open
-      button.setAttribute('aria-expanded', String(open))
-    })
+document.querySelectorAll('.portals button').forEach(trigger=>{
+  const dialog=document.getElementById(trigger.getAttribute('aria-controls'))
+  trigger.onclick=()=>{
+    trigger.focus({preventScroll:true})
+    dialog.showModal()
+    dialog.scrollTop=0
   }
-
-  function setMenu(open) {
-    menu.classList.toggle('open', open)
-    toggle.setAttribute('aria-expanded', String(open))
-    expand(null)
-  }
-
-  toggle.onclick = event => {
-    const open = !menu.classList.contains('open')
-    setMenu(open)
-    if (open && event.detail === 0) menu.querySelector('a').focus({preventScroll: true})
-  }
-  buttons.forEach(button => {
-    const group=button.parentElement
-    const panel=button.nextElementSibling
-    group.addEventListener('pointerenter',e=>{
-      if(mobile.matches||e.pointerType!=='mouse')return
-      clearTimeout(timer)
-      if(panel.hidden && !menu.querySelector('.subnav :focus-visible')){
-        timer=setTimeout(()=>expand(button,true),100)
-      }
-    })
-    group.addEventListener('pointerleave',e=>{
-      if(mobile.matches||e.pointerType!=='mouse')return
-      clearTimeout(timer)
-      if(!menu.querySelector('.subnav :focus-visible'))timer=setTimeout(()=>expand(null),190)
-    })
-    // A click on a hover preview keeps it open. A second click closes it.
-    button.onclick=()=>expand(panel.hidden||preview===button ? button : null)
-    group.addEventListener('keydown',event=>{
-      const links=Array.from(panel.querySelectorAll('a'))
-      const index=links.indexOf(event.target)
-      let next
-      switch(event.key){
-        case 'ArrowDown': next=(index+1)%links.length;break
-        case 'ArrowUp': next=index<=0?links.length-1:index-1;break
-        case 'Home': next=0;break
-        case 'End': next=links.length-1;break
-        default:return
-      }
-      event.preventDefault()
-      expand(button)
-      links[next].focus()
-    })
+  dialog.querySelector('.atlas-close').onclick=()=>dialog.close()
+  dialog.addEventListener('click',e=>{
+    if(e.target.closest('a'))dialog.close()
+    if(e.target!==dialog)return
+    const r=dialog.getBoundingClientRect()
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
   })
-  document.addEventListener('click', event => {
-    if (!event.target.closest('.toggle,.expand')) setMenu(false)
-  })
-  document.addEventListener('focusin', event => {
-    if (event.target === toggle) return
-    if (!menu.contains(event.target)) setMenu(false)
-    else if (!mobile.matches && !event.target.closest('.nav-group')?.querySelector('.expand[aria-expanded=true]')) expand(null)
-  })
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return
-    const open = menu.querySelector('.expand[aria-expanded=true]')
-    if (open) {
-      expand(null)
-      open.focus()
-    } else if (menu.classList.contains('open')) {
-      setMenu(false)
-      toggle.focus()
-    }
-  })
-  window.addEventListener('pageshow',e=>{if(e.persisted)setMenu(false)})
-  mobile.addEventListener('change', () => setMenu(false))
-})()
+})
 
 // Phi thư uses the script URL to resolve links from chuyen/ and the 404 page.
 ;(()=>{
@@ -153,17 +85,16 @@
     const old=JSON.parse(read('cb-posts')||'[]')
     if(Array.isArray(old))news=old.filter(n=>typeof n?.title==='string').slice(0,10)
   }catch{}
-  const bell=document.createElement('button')
-  bell.id='courier'
-  bell.setAttribute('aria-haspopup','dialog')
-  bell.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span hidden></span>'
-  document.querySelector('header .toggle')?.before(bell)
+  const bag=document.querySelector('[aria-controls="hanh-trang"]')
+  const bell=document.getElementById('phi-thu')
   const badge=bell.querySelector('span')
   const displayTime=t=>t>1?new Date(t).toLocaleDateString('vi-VN'):'Đã nhận'
   const unread=(n,seen)=>n.stamp>seen&&n.stamp>Number(read('cb-read-'+(n.key||'news-'+n.id))||0)
   function update(){
     const seen=Number(read('cb-seen')||1)
     const count=[...medals(),...news,...arrivals].filter(n=>unread(n,seen)).length
+    bag.toggleAttribute('data-unread',count>0)
+    bag.setAttribute('aria-label',count?'Hành trang · '+count+' tin chưa đọc':'Hành trang')
     badge.hidden=!count
     badge.textContent=count
     bell.setAttribute('aria-label',count?'Phi thư · '+count+' tin chưa đọc':'Phi thư')
@@ -185,6 +116,12 @@
   function mount(){
     if(!active)return
     const host=document.querySelector('dialog[open]')||document.body
+    if(host.matches('.atlas')){
+      if(active.hidePopover&&active.matches(':popover-open'))active.hidePopover()
+      active.remove()
+      pause()
+      return
+    }
     if(active.parentElement===host)return
     host.append(active)
     if(active.showPopover)active.showPopover()
@@ -243,6 +180,7 @@
     update()
   })
   bell.onclick=()=>{
+    bell.closest('dialog').close()
     queue.length=0
     dismiss()
     const inbox=document.createElement('dialog')

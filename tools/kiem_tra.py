@@ -95,6 +95,10 @@ def check_local():
         parser.feed(html)
         if '<head' in html and html.count('assets/css/net-chung.css') != 1:
             errors.append(f'{page.relative_to(ROOT)}: cần đúng một bộ CSS dùng chung')
+        if '<head' in html:
+            for key in ('giang-ho', 'hanh-trang'):
+                if html.count(f'aria-controls="{key}"') != 1 or html.count(f'id="{key}"') != 1:
+                    errors.append(f'{page.relative_to(ROOT)}: kiểm tra nút và hộp thoại {key}')
         for ref in parser.found:
             if ref.startswith(('http://', 'https://')):
                 outside.setdefault(ref, page.name)

@@ -60,9 +60,9 @@ Tổng đàn hiện cáo thị mới nhất và lịch hẹn gần nhất chưa 
 
 ## Quản lý menu
 
-Sửa danh sách `links`, các nhóm `groups`, chân trang `footer` trong `sync_menu.py` và phần khung header trong `index.html` nếu cần. Chạy `python3 tools/sync_menu.py` ở thư mục gốc rồi commit cả các trang HTML đã cập nhật. Mỗi trang dùng HTML tĩnh nên menu vẫn có sẵn khi trình duyệt chưa tải JavaScript.
+Sửa các nhóm liên kết và tên tranh trong `groups` ở `tools/sync_menu.py`. Hàm `navigation` tạo hai nút Giang hồ và Hành trang khi chạy `python3 -B tools/dung_trang.py`, kể cả ở trang 404 và bài trong `chuyen/`. Mỗi trang nguồn cần đúng một `<header class="wrap"></header>`. Chỉnh giao diện ở `assets/css/dieu-huong.css`, thao tác mở và đóng ở `assets/js/menu.js`.
 
-Khi thêm trang, sao chép bố cục từ một trang tương tự và giữ phần header. Với trang con, thêm liên kết vào nhóm tương ứng trong `groups` như cách làm cho trang Góp chuyện. Tệp `redirects.js` chuyển các liên kết có dấu # của trang cũ sang địa chỉ mới.
+Chỉ chạy `python3 tools/sync_menu.py` khi cần đồng bộ mẫu chân trang. Tệp `redirects.js` chuyển các liên kết có dấu # của trang cũ sang địa chỉ mới.
 
 ## Tìm kiếm và trang lạc đường
 

@@ -331,7 +331,7 @@ async function initChannel(){
    if(!target.children.length)baoTrong(target,empty)
   }
  }
- if(typeof entries!=='undefined'&&document.querySelector('dialog')){
+ if(typeof entries!=='undefined'&&document.querySelector('#photo-viewer')){
   const additions=rows('photo').reverse()
   for(const x of additions)entries.unshift([x.photo,x.category,x.title,x.title,x.text,x.camera,x.date,x])
   items=entries

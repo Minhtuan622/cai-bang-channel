@@ -77,8 +77,8 @@
      const choice=manual?(night?'night':'day'):'auto'
      for(const radio of themes)radio.checked=radio.value===choice
      if(icon)icon.href=new URL(night?'icon-dem.png':'icon.png',iconBase)
-     btn.textContent=''
-     btn.setAttribute('aria-pressed',String(night))
+     btn.textContent=night?'Chế độ ngày':'Chế độ đêm'
+     btn.setAttribute('aria-label','Chuyển sang '+btn.textContent.toLowerCase())
      root.classList.toggle('night',night)
      for (const item of art) {
        if(waiting.has(item.img))continue
