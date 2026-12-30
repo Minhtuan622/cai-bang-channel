@@ -128,13 +128,6 @@ function festival(date){
   return ''
 }
 const stage=document.querySelector('.weather')
-const footer=document.querySelector('footer')
-const ribbon=document.createElement('div')
-ribbon.className='fest-ribbon'
-document.querySelector('header').after(ribbon)
-const end=document.createElement('div')
-end.className='fest-end wrap'
-footer.before(end)
 const select=document.querySelector('#festival-setting')||document.createElement('select')
 const choices={auto:'Theo lịch Việt Nam',off:'Tắt trang trí',...events}
 for(const [key,label] of Object.entries(choices))select.add(new Option(label,key))
@@ -148,9 +141,6 @@ if(Object.hasOwn(events,query)){
   select.value=query
   try{sessionStorage.setItem('cb-fest-preview',query)}catch{}
 }
-const art=document.createElement('div')
-art.className='fest-art'
-art.setAttribute('aria-hidden','true')
 let control
 if(stage && !stage.closest(".scene-preview")){
  const group=document.createElement('div')
@@ -168,7 +158,6 @@ if(stage && !stage.closest(".scene-preview")){
  control.append(choice)
  group.prepend(control)
 }
-stage?.append(art)
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 function star(r,inner,n=5){
   return repeat(n*2,i=>{
@@ -249,25 +238,48 @@ ${repeat(4,i=>`<rect transform="rotate(${90*i})" x="-44" y="-44" width="44" heig
 <path d="M80 85l27 27-27 27-27-27z" fill="#eaa134" stroke="#8c2c20" stroke-width="4"/>`
 const icons={lotus,flower,kite,book,wheat,pine,candle,house,knot,lantern,moon,drum,rice,flag,
  fire:firework(60,80,.9,'#ee6436')+firework(115,133,.7,'#ffcc67')}
-const companions={
-  flag:['drum','lotus'],book:['flower','wheat'],candle:['lotus','lotus'],lantern:['flower','knot'],
-  moon:['lantern','moon'],flower:['lotus','flower'],kite:['fire','kite'],wheat:['wheat','flag'],
-  drum:['drum','flag'],lotus:['lotus','flower'],pine:['pine','fire'],house:['lantern','house'],
-  fire:['fire','lantern'],rice:['rice','wheat'],knot:['flower','knot']
+// Riềm treo dưới thanh menu: mỗi dịp một kiểu, lặp theo chiều ngang, cao 18px.
+const tile=(w,body)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="18" viewBox="0 0 ${w} 18">${body}</svg>`
+const bloom=(x,y,r,fill,core)=>`<g transform="translate(${x} ${y})">${repeat(5,i=>`<circle transform="rotate(${72*i})" cy="${-r}" r="${r*.8}" fill="${fill}"/>`)}<circle r="${r*.55}" fill="${core}"/></g>`
+const mini=(x,y,s,body)=>`<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`
+const lamp=(x,fill)=>`<path d="M${x} 0v4" stroke="#ffd288"/><ellipse cx="${x}" cy="10" rx="7" ry="5.5" fill="${fill}" stroke="#ffd288"/><path d="M${x-3} 4.5h6M${x-3} 15.5h6M${x} 15.5v2.5" stroke="#ffd288"/>`
+const starAt=(x,y,r,fill)=>`<polygon transform="translate(${x} ${y})" points="${star(r,r*.42)}" fill="${fill}"/>`
+const petals=(a,b)=>tile(34,`<path d="M0 0h34v3H0z" fill="${a}"/><path d="M1 3Q9 20 17 3Q25 20 33 3Z" fill="${b}"/><path d="M9 3q8 22 16 0z" fill="${a}"/>`)
+const bunting=colors=>tile(colors.length*22,`<path d="M0 1H${colors.length*22}" stroke="#ffd288"/>`+colors.map((c,i)=>`<path d="M${i*22+2} 2h18l-9 15z" fill="${c}"/>`).join(''))
+const flags=tile(44,`<path d="M0 1H44" stroke="#ffd288" stroke-width="1.5"/><path d="M4 2h24v15l-12-4-12 4z" fill="#da251d" stroke="#ffd288" stroke-width=".8"/>${starAt(16,8,4.6,'#ffe14a')}${starAt(36,8,3,'#ffd288')}`)
+const blossom=(fill,core)=>tile(120,`<path d="M0 3Q30 11 60 4T120 3" fill="none" stroke="#a5754d" stroke-width="2.2"/>${bloom(16,8,3.6,fill,core)}${bloom(46,7,2.6,fill,core)}${bloom(78,9,4,fill,core)}${bloom(104,6,2.4,fill,core)}<path d="M30 8q6 1 7 7-6-1-7-7M90 8q7 0 8 6-6 0-8-6" fill="#8fae5d"/>`)
+const edges={
+ tet:tile(150,`<path d="M0 3Q38 10 75 4T150 3" fill="none" stroke="#a5754d" stroke-width="2.2"/>${bloom(14,8,3.8,'#ffd657','#c8571c')}${bloom(38,7,2.6,'#ffd657','#c8571c')}${lamp(75,'#d5301c')}${bloom(108,9,3.8,'#ffd657','#c8571c')}${bloom(133,6,2.6,'#ffd657','#c8571c')}`),
+ year:tile(80,`<path d="M0 1H80" stroke="#ffd288"/>${mini(20,9,1,repeat(10,i=>`<path transform="rotate(${36*i})" d="M0-3v-5" stroke="#ffcc67" stroke-width="1.5"/>`))}${mini(60,10,.75,repeat(8,i=>`<path transform="rotate(${45*i})" d="M0-3v-6" stroke="#ff8a5c" stroke-width="2"/>`))}`),
+ full:tile(52,`<path d="M0 2Q26 7 52 2" fill="none" stroke="#c9a060"/>${lamp(26,'#e8641f')}`),
+ moon:tile(96,`<path d="M0 2Q24 8 48 2T96 2" fill="none" stroke="#c9a060"/>${starAt(24,11,7,'#ffcf4d')}<circle cx="24" cy="11" r="2" fill="#c63b22"/>${lamp(72,'#d5421f')}`),
+ christmas:tile(64,`<path d="M0 0h64v3Q56 14 48 6 40 16 32 7 24 16 16 6 8 14 0 3z" fill="#2f7a5c"/><circle cx="16" cy="10" r="3.2" fill="#e94932"/><circle cx="48" cy="11" r="3.2" fill="#ffca55"/>${starAt(32,11,4,'#fff0c2')}`),
+ love:tile(40,`<path d="M0 2Q20 9 40 2" fill="none" stroke="#ffd0a6"/><path d="M20 16C9 9 13 3 20 8c7-5 11 1 0 8z" fill="#f0727c"/>`),
+ women:blossom('#f2a18f','#ffcc60'),
+ vnwomen:petals('#f6b7a6','#c55561'),
+ parents:petals('#ffd0c0','#d1707f'),
+ buddha:petals('#ffe3a0','#d9822b'),
+ birthday:petals('#ffd5da','#c95f74'),
+ youth:bunting(['#3f7fc0','#ffcf4d','#e4573a','#57a596']),
+ children:bunting(['#ff8a5c','#ffd657','#6cc3a0','#7fb2f0','#f28fb0']),
+ school:tile(48,`<path d="M0 0h48v3H0z" fill="#d9b56a"/>${[3,15,27,39].map((x,i)=>`<path d="M${x} 3h7v${i%2?10:13}h-7z" fill="#e8c98a" stroke="#8a5a2c"/>`).join('')}`),
+ book:tile(40,`<path d="M20 5Q11 0 2 4v11q9-4 18 1 9-5 18-1V4q-9-4-18 1z" fill="#fff0cb" stroke="#8a5a2c"/><path d="M20 5v11" stroke="#8a5a2c"/>`),
+ teachers:blossom('#fff0cb','#e0a12f'),
+ hung:tile(36,`<path d="M0 2h36M0 16h36" stroke="#edbd70" stroke-width="1.5"/><path d="M0 13l9-8 9 8 9-8 9 8" fill="none" stroke="#edbd70"/><circle cx="9" cy="11" r="1.8" fill="#edbd70"/><circle cx="27" cy="11" r="1.8" fill="#edbd70"/>`),
+ may:tile(44,`<path d="M0 2H44" stroke="#edbd70"/>${[10,32].map(x=>`<path d="M${x} 2v15" stroke="#edbd70"/>`+repeat(3,i=>`<path d="M${x} ${6+i*4}q-7 0-7-4 7 0 7 4q7 0 7-4-7 0-7 4z" fill="#f3bf55"/>`)).join('')}`),
+ ngo:tile(56,`<path d="M0 2H56" stroke="#8fae5d" stroke-width="2"/><path d="M8 2q14 2 20 13Q14 13 8 2M40 2q-1 11-12 14 0-12 12-14" fill="#8fae5d"/><path d="M45 6l7 10H38z" fill="#c9d98a" stroke="#4f6b32"/>`),
+ memory:tile(60,`<path d="M0 3H60M0 7H60" stroke="#dfc29b" stroke-width=".8" opacity=".7"/><path d="M30 17q-6-3 0-11 6 8 0 11z" fill="#e9992d"/>`),
+ family:tile(30,`<path d="M0 0h30v4H0z" fill="#8f3a24"/><path d="M1 4v5q6 12 13 0V4zM16 4v5q6 12 13 0V4z" fill="#b8492c" stroke="#ffd288" stroke-width=".8"/>`),
 }
+for(const id of ['april','victory','august','sep','capital','army'])edges[id]=flags
+const dataUrl=svg=>`url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 const defs=document.createElementNS('http://www.w3.org/2000/svg','svg')
-defs.classList.add('fest-defs')
-defs.setAttribute('aria-hidden','true')
-document.body.prepend(defs)
-const seal='<svg aria-hidden="true" class="fest-emblem" viewBox="0 0 160 160"><use href="#fest-sign" y="-34"/></svg>'
-const flourish=`<svg aria-hidden="true" class="fest-cloud" viewBox="0 0 210 42">
-<path d="M0 30H145Q160 30 160 21C160 7 142 8 142 17Q142 22 148 22H48M85 15h32C130 15 125 4 138 4Q160-3 167 17Q181 7 190 20H209M130 37H186Q199 37 191 28H173" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
-const headings=[...document.querySelectorAll('main section>h2,main .row>h2,main .bar>h2,main article.prose h1,main .desk-title h2,main .diary h1,main .route h1,main .welcome h1,main .mast h1')].filter(h=>!h.closest('dialog'))
-const main=document.querySelector('main')
-const rails=document.createElement('div')
-rails.className='fest-rails'
-rails.setAttribute('aria-hidden','true')
-main.before(rails)
+const chip=document.createElement('span')
+chip.className='fest-chip'
+document.querySelector('.vn-clock')?.after(chip)
+const end=document.createElement('p')
+end.className='fest-end'
+document.querySelector('.farewell')?.prepend(end)
 let current
 function refreshFest(){
   const event=select.value==='auto'?festival(new Date()):select.value==='off'?'':select.value
@@ -281,32 +293,19 @@ function refreshFest(){
   const html=document.documentElement
   html.removeAttribute('data-festival')
   html.removeAttribute('data-palette')
-  for(const el of [ribbon,art,end,rails,defs])el.replaceChildren()
-  document.querySelectorAll('.fest-detail').forEach(node=>node.remove())
+  html.style.removeProperty('--fest-edge')
+  html.style.removeProperty('--fest-mark')
+  chip.textContent=end.textContent=''
   if(!event)return
   const [name,icon,palette,date,line]=holidays[event]
   html.dataset.festival=event
   html.dataset.palette=palette
-  const [side,accent]=companions[icon]
-  defs.innerHTML=`<defs><radialGradient id="silk"><stop stop-color="#ffab38"/><stop offset=".65" stop-color="#de391c"/><stop offset="1" stop-color="#94161a"/></radialGradient>
-  <g id="fest-sign">${icons[icon]}</g><g id="fest-side">${icons[side]}</g><g id="fest-accent">${icons[accent]}</g></defs>`
-  const banner=['flag','fire','candle'].includes(icon)
-  const pendant=`<svg viewBox="0 0 160 228" aria-hidden="true">
-  <g class="${banner?'banner':'pendant'}">${banner?'':cord+tassel}<use href="#fest-sign"/></g>${event==='tet'?branch:''}</svg>`
-  if(stage)art.innerHTML=pendant
-  ribbon.innerHTML=`${flourish}${seal}<div><strong>${name}</strong><small>${date}</small></div>${seal}${flourish}`
-  const sideSeal=seal.replace('#fest-sign','#fest-side')
-  const accentSeal=seal.replace('#fest-sign','#fest-accent')
-  rails.innerHTML=sideSeal+sideSeal
-  let index=0
-  for(const h of headings.slice(0,1)){
-    const mark=document.createElement('span')
-    mark.className='fest-detail'
-    mark.setAttribute('aria-hidden','true')
-    mark.innerHTML=index++%2?sideSeal:accentSeal
-    h.append(mark)
-  }
-  end.innerHTML=`${flourish}<div>${sideSeal}<p>${line}</p></div>${flourish}`
+  // Hình biểu tượng của dịp lễ, in chìm hai đầu thanh menu.
+  const silk='<defs><radialGradient id="silk"><stop stop-color="#ffab38"/><stop offset=".65" stop-color="#de391c"/><stop offset="1" stop-color="#94161a"/></radialGradient></defs>'
+  html.style.setProperty('--fest-edge',dataUrl(edges[event]))
+  html.style.setProperty('--fest-mark',dataUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-8 20 176 176">${silk}${icons[icon]}</svg>`))
+  chip.textContent=name+' · '+date
+  end.textContent=line
 }
 function choose(value){
  select.value=value

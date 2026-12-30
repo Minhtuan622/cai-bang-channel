@@ -77,6 +77,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - `le-hoi.js` dùng giờ Việt Nam. Bảng ngày dương tương ứng bảy dịp âm lịch từ 2025 đến 2099 được tính ngoại tuyến bằng `getSolarDate` của `@dqcai/vn-lunar` 1.0.1 (mùng 1 tháng Giêng, 10/3, 5/5, 15/8, 15/1, 15/4 và 15/7). Mỗi dòng gồm bảy cặp tháng và ngày dạng MMDD.
 - Trang trí Tết từ 5 ngày trước mùng 1 đến hết mùng 7, Trung thu từ 13 đến 15 tháng 8 âm lịch, Tết Dương lịch từ 31/12 đến hết 1/1. Giáng sinh hiện ngày 24 và 25/12. Khi trùng dịp, ưu tiên mùng 1 Tết và Giỗ Tổ, sau đó là ngày lễ dương lịch, ngày âm lịch và các ngày trang trí lân cận.
 - Vào Hội quán → [Cài đặt](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
+- Trang trí khoác lên phần sẵn có, không chen khối mới: nền và riềm thanh menu (mỗi nhóm dịp một kiểu, trong `edges` của `le-hoi.js`), đường kẻ dưới đồng hồ kèm tên dịp, màu tiêu đề và viền thẻ, lời chúc trong chân trang.
 - Khi tạo trang mới, thêm `le-hoi.js` với thuộc tính defer sau `menu.js` (sau `weather.js` ở Tổng đàn). Trang trong `chuyen/` nhận script từ `tao_trang.py`.
 
 ### Giờ Việt Nam, dấu chân và âm cảnh
