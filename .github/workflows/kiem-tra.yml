@@ -1,0 +1,16 @@
+name: Kiểm tra liên kết và ảnh
+on:
+  schedule:
+    - cron: '41 1 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -B kiem_tra.py ${{ github.event_name == 'push' && '--offline' || '' }}

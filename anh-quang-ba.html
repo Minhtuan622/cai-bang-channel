@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ảnh quảng bá · Cái Bang Channel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="fast/icon.png">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="channel.css">
+<script src="menu.js" defer></script>
+<script src="lu-khach.js" defer></script>
+<script src="le-hoi.js" defer></script>
+<script src="phong-chieu.js" defer></script>
+<script src="channel.js" defer></script>
+<script src="anh-quang-ba.js" defer></script>
+<link rel="stylesheet" href="hon.css">
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
+</svg>
+<header class="wrap">
+<a href="./" class="logo" aria-label="Cái Bang Channel"><img src="fast/logo.webp" alt="" width="108" height="72"></a>
+<nav id="menu" aria-label="Menu chính">
+<a href="./">Tổng đàn</a>
+<a href="thoai-ban.html">Video</a>
+<div class="nav-group"><a href="chuyen-giang-ho.html">Chuyện giang hồ</a><button class="expand" aria-label="Mục con của Chuyện giang hồ" aria-expanded="false" aria-controls="chuyen-giang-ho-links"></button><div class="subnav" id="chuyen-giang-ho-links" hidden>
+<a href="chuyen-giang-ho.html#chuyen">Ba hồi chuyện ảnh</a>
+<a href="ban-do.html">Bản đồ hành tẩu</a>
+<a href="ky-su.html">Giang hồ ký sự</a>
+<a href="hau-truong.html">Hậu trường</a>
+<a href="ve-que.html">Về quê ăn Tết</a>
+</div></div>
+<a href="nhat-ky-anh.html">Nhật ký ảnh</a>
+<div class="nav-group"><a href="ve-cai-bang.html">Về kênh</a><button class="expand" aria-label="Mục con của Về kênh" aria-expanded="false" aria-controls="ve-cai-bang-links"></button><div class="subnav" id="ve-cai-bang-links" hidden>
+<a href="bang-su.html">Bang sử</a>
+<a href="quan-hung.html">Quần hùng</a>
+<a href="so-tay.html">Sổ tay thương hiệu</a>
+<a href="thu-vien.html">Thư viện truyền thông</a>
+</div></div>
+<div class="nav-group"><a href="hoi-quan.html">Hội quán</a><button class="expand" aria-label="Mục con của Hội quán" aria-expanded="false" aria-controls="hoi-quan-links"></button><div class="subnav" id="hoi-quan-links" hidden>
+<a href="cao-thi.html">Cáo thị</a>
+<a href="cai-dat.html">Cài đặt</a>
+<a href="goc-vui.html">Góc vui</a>
+</div></div>
+</nav>
+<div class="social">
+<a class="find" href="tim-kiem.html" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></a>
+<button id="theme" aria-label="Chế độ đêm" aria-pressed="false">☾</button>
+<a href="https://www.youtube.com/@caibangvlog" aria-label="YouTube Cái Bang Channel"><svg><use href="#youtube"/></svg></a>
+<a href="https://www.facebook.com/caibangchannel" aria-label="Facebook Cái Bang Channel"><svg><use href="#facebook"/></svg></a>
+<button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+</div>
+</header>
+<main>
+<div class="wrap crumbs"><a class="quiet" href="quan-tri.html">← Tổng quản đường</a></div>
+<section class="wrap solo-block quang-ba"><h1 class="page-title">Ảnh quảng bá</h1>
+<p>Chọn một video, sửa dòng chữ nếu muốn, rồi tải ảnh về đăng Facebook. Ảnh được vẽ ngay trên máy, không gửi đi đâu.</p>
+<div class="qb-luoi"><form id="qb" class="paper">
+<label>Video<select id="qb-video"></select></label>
+<label>Tiêu đề trên ảnh<input id="qb-title" maxlength="90"></label>
+<label>Khổ ảnh<select id="qb-size"><option value="1080x1350">Đứng 1080 × 1350</option><option value="1080x1080">Vuông 1080 × 1080</option><option value="1200x630">Ngang 1200 × 630</option></select></label>
+<label>Hoặc dùng ảnh khác trên máy<input id="qb-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button type="button" class="watch" id="qb-save">Tải ảnh ↓</button>
+<button type="button" class="quiet" id="qb-copy">Chép lời đăng</button>
+<p role="status" id="qb-status"></p></form>
+<canvas id="qb-canvas" aria-label="Xem trước ảnh quảng bá"></canvas></div></section>
+</main>
+<footer class="wrap">
+<div class="wrap farewell">
+<p>Giang hồ tái ngộ!</p>
+<small><img src="fast/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small>
+</div>
+</footer>
+</body></html>

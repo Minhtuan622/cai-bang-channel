@@ -58,3 +58,18 @@ class ImportTest(unittest.TestCase):
         self.assertIsNone(public_date(page,'other_vid01',self.channel))
         self.assertEqual(public_date('"dateText":{"simpleText":"May 8, 2018"}',vid,self.channel),'2018-05-08')
         self.assertIsNone(public_date('"dateText":{"simpleText":"6 years ago"}',vid,self.channel))
+
+    def test_announce_only_new_uploads(self):
+        from datetime import datetime
+        from dong_bo import announce, daily
+        video, = parse(self.xml, self.channel)
+        soon = datetime.fromisoformat('2026-01-02T08:00:00+07:00')
+        rows = announce([video], [], soon)
+        self.assertEqual([r['type'] for r in rows], ['news', 'video'])
+        self.assertEqual(announce(rows, rows, soon), rows)
+        late = datetime.fromisoformat('2026-02-01T08:00:00+07:00')
+        self.assertEqual(announce([video], [], late), [video])
+        info = {'videos': {'a': {'views': 3}, 'b': {}}, 'subscribers': '74'}
+        one = daily([], info, '2026-01-01')
+        self.assertEqual(daily(one, info, '2026-01-01'), one)
+        self.assertEqual(one[0]['views'], 3)
