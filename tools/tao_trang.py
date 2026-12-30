@@ -200,7 +200,7 @@ def page(item):
 <h1 class="page-title">{title}</h1>
 <p>{escape(item.get('text', ''))}</p>
 {seal}<div class="row">
-{watch}<button class="quiet" id="share">Chia sẻ</button>
+{watch}<button class="quiet" id="share">Truyền tay</button>
 </div>
 {related(item)}{recommend(item)}
 </article><a class="quiet" href="../{back}</a></main>
@@ -254,7 +254,7 @@ def save_edition(key,title,description,body,lead):
 {icons}
 {header}
 <main class="wrap volumes"><article data-kind="volume">{body}</article>
-<div class="endpaper"><a href="../bang-su.html">Các năm</a><button id="share">Chia sẻ trang này ↗</button><a href="du-ky.html">Tủ du ký</a></div>
+<div class="endpaper"><a href="../bang-su.html">Các năm</a><button id="share">Truyền trang này đi ↗</button><a href="du-ky.html">Tủ du ký</a></div>
 </main>
 {footer}
 </body></html>'''

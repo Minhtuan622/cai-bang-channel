@@ -78,7 +78,7 @@
   const v=videos[$('video').value]
   const text='Bổn bang vừa có chuyện mới, mời chư vị ghé xem:\n'+$('title').value+'\n'+v.video
   try{await navigator.clipboard.writeText(text);$('status').textContent='Đã chép lời đăng.'}
-  catch{chepTay('Sao chép lời đăng',text)}
+  catch{chepTay('Chép lại lời đăng',text)}
  }
  if(videos.length)pick()
 })().catch(()=>{document.getElementById('qb-status').textContent='Không tải được danh sách video.'})

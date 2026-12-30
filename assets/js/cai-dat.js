@@ -1,7 +1,7 @@
 (()=>{
   const status=document.querySelector('.save-row p')
   const keys=['cb-season','cb-sound','cb-volume','bang-weather','bang-weather-night','cb-quiet','cb-fest','bang-night']
-  const blocked='Trình duyệt đang chặn lưu cài đặt.'
+  const blocked='Trình duyệt đang chặn lưu bài trí.'
   document.querySelector('.preferences-list').addEventListener('change',event=>{
     const field=event.target
     try{
@@ -11,11 +11,11 @@
         : field.id==='season-on' ? localStorage.getItem('cb-season')===(field.checked?'auto':'off')
         : field.id==='notify-setting' ? localStorage.getItem('cb-quiet')===(field.checked?'0':'1')
         : localStorage.getItem(field.id==='festival-setting'?'cb-fest':'bang-weather'+(field.id==='weather-night'?'-night':''))===field.value
-      status.textContent=preview?'Đang xem thử trong tab này.':saved?'Đã lưu trên trình duyệt này.':blocked
+      status.textContent=preview?'Đang xem thử ở cửa sổ này.':saved?'Đã lưu trên trình duyệt này.':blocked
     }catch{status.textContent=blocked}
   })
   document.querySelector('#restore').onclick=async()=>{
-    if(!await hoiBang('Khôi phục cài đặt ban đầu? Thành tựu và bản nháp vẫn được giữ lại.','Khôi phục'))return
+    if(!await hoiBang('Trả bài trí về như cũ? Thành tựu và bản thảo vẫn được giữ lại.','Về như cũ'))return
     try{
       for(const key of keys)localStorage.removeItem(key)
       sessionStorage.removeItem('cb-fest-preview')

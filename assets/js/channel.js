@@ -44,7 +44,7 @@ function showRecord(parent,item,detail=false){
  if(isPost&&!detail)node('a',copy,'Đọc tiếp →','quiet').href=link
  else videoLink(copy,item.video)
  if(detail){
-  const share=node('button',copy,'Chia sẻ bài viết','quiet')
+  const share=node('button',copy,'Truyền tin bài này','quiet')
   share.onclick=async()=>{
    try{
     if(navigator.share)await navigator.share({title:item.title,url:location.href})
@@ -59,7 +59,7 @@ const chapterArt={'Du lịch':'hoi-du-ky','Đời thường':'hoi-doi-thuong','T
 let metrics={}
 const statsReady=fetch('data/thong-ke.json').then(r=>r.ok?r.json():{}).then(info=>{
  metrics=info.videos||{}
- if(findId('channel-stats')&&info.subscribers)findId('channel-stats').textContent=info.subscribers+' người đăng ký · YouTube'
+ if(findId('channel-stats')&&info.subscribers)findId('channel-stats').textContent=info.subscribers+' người theo bang · YouTube'
  return info
 }).catch(()=>({}))
 const detailOf=x=>metrics[videoId(x.video)]||{}
@@ -73,7 +73,7 @@ function playLink(link,item){
 function facts(parent,item){
  const meta=detailOf(item)
  const line=node('div',parent,'','film-facts')
- node('span',line,[isShort(item)?'Shorts':'Video',meta.seconds&&window.bangPlayer.fmt(meta.seconds),meta.views!=null&&meta.views.toLocaleString('vi-VN')+' lượt xem'].filter(Boolean).join(' · '))
+ node('span',line,[isShort(item)?'Shorts':'Video',meta.seconds&&window.bangPlayer.fmt(meta.seconds),meta.views!=null&&meta.views.toLocaleString('vi-VN')+' lượt ghé xem'].filter(Boolean).join(' · '))
  node('strong',line).dataset.progress=videoId(item.video)
 }
 function videoId(url){
@@ -123,7 +123,7 @@ function showLatestTale(parent,item){
  const links=node('div',copy,'','row')
  playLink(node('a',links,'▶︎  Xem ngay','watch'),item)
  node('a',links,'Xem câu chuyện →','quiet').href='chuyen/'+item.id+'.html'
- node('a',links,'Tất cả video →','quiet').href='thoai-ban.html'
+ node('a',links,'Xem hết thoại bản →','quiet').href='thoai-ban.html'
  parent.hidden=false
 }
 // Trang chia sẻ riêng do tao_trang.py tạo; chỉ liên kết tới trang đã có.
@@ -140,7 +140,7 @@ function showTale(parent,item){
  playLink(node('a',node('h3',copy),item.title),item)
  facts(copy,item)
  node('p',copy,item.text)
- pages.then(ids=>{if(ids.includes(item.id))node('a',copy,item.series?'Cùng loạt · '+item.series+' →':'Trang riêng để chia sẻ →','quiet').href='chuyen/'+item.id+'.html'})
+ pages.then(ids=>{if(ids.includes(item.id))node('a',copy,item.series?'Cùng loạt · '+item.series+' →':'Trang riêng để truyền tay →','quiet').href='chuyen/'+item.id+'.html'})
  const link=node('a',row,'▶︎ Xem','quiet')
  playLink(link,item)
  window.bangPlayer.badges()
@@ -155,7 +155,7 @@ async function initChannel(){
  if(findId('chuyen-moi')&&tales.length){showLatestTale(findId('chuyen-moi'),tales[0]);window.bangPlayer.badges()}
  else if(findId("chuyen-moi"))findId("chuyen-moi").hidden=true
  if(findId('shelves')){
-  const shelves={'Tất cả':()=>true,'Video dài':x=>!isShort(x),'Shorts':isShort}
+  const shelves={'Tất cả':()=>true,'Chuyện dài':x=>!isShort(x),'Shorts':isShort}
   for(const name of Object.keys(chapterArt))shelves[name]=x=>x.category===name
   shelves['Đại hội Rubik']=x=>x.rubik
   for(const [name,fits] of Object.entries(shelves)){
@@ -387,13 +387,13 @@ if(findId('guest')){
   if(!valid())return
   const note={by:by.value.trim(),words:words.value.trim()}
   try{localStorage.setItem(key,JSON.stringify(note))}
-  catch{status.textContent='Không lưu được. Hãy sao chép để giữ lại lời nhắn.';return}
+  catch{status.textContent='Không lưu được. Hãy chép lại để giữ lời nhắn.';return}
   display(note)
   status.textContent='Đã lưu trên thiết bị này. Chưa gửi đi.'
   window.bangAward?.('guest')
  }
  forget.onclick=()=>{
-  try{localStorage.removeItem(key)}catch{status.textContent='Không thể xóa bản nháp.';return}
+  try{localStorage.removeItem(key)}catch{status.textContent='Không bỏ được bản thảo.';return}
   display(null)
   status.textContent='Đã xóa bản lưu. Bạn vẫn có thể sửa phần đang gõ.'
  }
@@ -404,7 +404,7 @@ if(findId('guest')){
   try{
    await navigator.clipboard.writeText(text)
    form.querySelector('p').textContent='Đã chép. Mở Messenger, dán rồi gửi để Cái Bang đọc nhé.'
-  }catch{chepTay('Sao chép rồi gửi qua Messenger',text)}
+  }catch{chepTay('Chép lại rồi gửi qua Messenger',text)}
  }
 }
 window.addEventListener('DOMContentLoaded',()=>initChannel().catch(()=>{

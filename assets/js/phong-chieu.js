@@ -30,7 +30,7 @@
    const modal=document.createElement('dialog')
    modal.id='screen'
    modal.setAttribute('aria-labelledby','playing')
-   modal.innerHTML='<div class="screen-head"><strong id="playing"></strong><button autofocus aria-label="Đóng trình phát">×</button></div><div class="stage-film"></div><div class="screen-tools"><button disabled>Chia sẻ tại 0:00</button><a target="_blank" rel="noopener">Mở YouTube ↗</a></div><p role="status"></p>'
+   modal.innerHTML='<div class="screen-head"><strong id="playing"></strong><button autofocus aria-label="Đóng trình phát">×</button></div><div class="stage-film"></div><div class="screen-tools"><button disabled>Truyền đoạn 0:00</button><a target="_blank" rel="noopener">Mở YouTube ↗</a></div><p role="status"></p>'
    const $=s=>modal.querySelector(s)
    $('#playing').textContent=title
    const slot=$('.stage-film'),share=$('.screen-tools button'),status=$('p')
@@ -49,7 +49,7 @@
    function update(){
      if(!player?.getCurrentTime)return
      const t=Math.floor(player.getCurrentTime()||0)
-     share.textContent='Chia sẻ tại '+fmt(t)
+     share.textContent='Truyền đoạn '+fmt(t)
      if(!played)return
      try{localStorage.setItem(key(id),JSON.stringify({time:ended?0:t,done:ended,at:Date.now()}))}catch{}
    }

@@ -31,9 +31,9 @@
     if(year===NAM)a.setAttribute('aria-current','page')
   }
   tao('a',tabs,'Tủ du ký →').href='chuyen/du-ky.html'
-  const loai={video:'Video',post:'Ký sự',event:'Cột mốc',photo:'Ảnh',behind:'Hậu trường'}
+  const loai={video:'Thoại bản',post:'Ký sự',event:'Cột mốc',photo:'Ảnh',behind:'Hậu trường'}
   const soLuong=k=>muc.filter(x=>x.type===k).length
-  for(const [so_,ten] of [[soLuong('video'),'video'],[soLuong('post'),'ký sự'],[soLuong('event'),'cột mốc'],[soLuong('photo'),'ảnh'],[soLuong('behind'),'hậu trường']]){
+  for(const [so_,ten] of [[soLuong('video'),'thoại bản'],[soLuong('post'),'ký sự'],[soLuong('event'),'cột mốc'],[soLuong('photo'),'ảnh'],[soLuong('behind'),'hậu trường']]){
     if(!so_)continue
     const o=tao('div',dem)
     tao('dt',o,ten);tao('dd',o,String(so_))
