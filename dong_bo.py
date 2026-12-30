@@ -90,19 +90,22 @@ def merge(records, seen, entries):
 
 def large_cover(vid):
     # YouTube returns a small placeholder for videos without a large poster.
-    dest = ROOT/'fast'/'video'/(vid+'-hd.jpg')
-    if dest.exists():
-        return
-    try:
-        with urlopen(f'https://i.ytimg.com/vi/{vid}/maxresdefault.jpg',timeout=6) as response:
-            image = response.read(3000000)
-    except OSError:
-        return
-    if not image.startswith(b'\xff\xd8') or not image.endswith(b'\xff\xd9'):
-        return
-    frame = re.search(rb'\xff[\xc0-\xc2]..\x08(.{2})(.{2})', image, re.S)
-    if frame and int.from_bytes(frame[2],'big') >= 960:
-        dest.write_bytes(image)
+    folder = ROOT/'fast'/'video'
+    for size, suffix, minimum in [('maxresdefault','-hd',960), ('sddefault','-sd',640)]:
+        dest = folder/(vid+suffix+'.jpg')
+        if dest.exists():
+            return
+        try:
+            with urlopen(f'https://i.ytimg.com/vi/{vid}/{size}.jpg',timeout=6) as response:
+                image = response.read(3000000)
+        except OSError:
+            continue
+        if not image.startswith(b'\xff\xd8') or not image.endswith(b'\xff\xd9'):
+            continue
+        frame = re.search(rb'\xff[\xc0-\xc2]..\x08(.{2})(.{2})', image, re.S)
+        if frame and int.from_bytes(frame[2],'big') >= minimum:
+            dest.write_bytes(image)
+            return
 
 
 def covers(items):

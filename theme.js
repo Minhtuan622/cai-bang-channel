@@ -17,21 +17,38 @@
  }
  let {night,manual}=loadTheme()
  root.classList.toggle('night',night)
+ // The full artwork lives beside fast/. Keep the compact files on data saver.
+ const compact=navigator.connection?.saveData
+ const original=src=>compact?src:src.replace(/^fast\//,'')
  // Start just the selected cover before the parser reaches the gallery.
  if(document.currentScript.dataset.hero){
    const cover=document.createElement('link')
    cover.rel='preload'
    cover.as='image'
-   cover.href=night?'fast/giang-ho-dem.webp':'fast/giang-ho.webp'
+   cover.href=original(night?'fast/giang-ho-dem.webp':'fast/giang-ho.webp')
    cover.fetchPriority='high'
    document.head.append(cover)
  }
  document.addEventListener('DOMContentLoaded',()=>{
    const btn=document.querySelector('#theme')
    const art = Array.from(document.querySelectorAll('img[data-night]'), img => ({
-     img, day:img.dataset.day, night:img.dataset.night
+     img, day:img.dataset.day, night:img.dataset.night,
+     card:img.closest('.paths')?'(max-width:540px) 90vw, (max-width:760px) 36vw, min(30vw,470px)':
+          img.closest('.books')?'(max-width:760px) 118vw, min(39vw,600px)':null
    }))
    const themes=document.querySelectorAll('input[name="appearance"]')
+   function setArt(img,src,card){
+     if(card&&!compact){
+       // Small cards use 720px. Retina displays and wide cards can use 1024px.
+       const candidates=src+' 720w, '+original(src)+' 1024w'
+       if(img.srcset!==candidates){
+         img.sizes=card
+         img.srcset=candidates
+       }
+     }
+     const next=card?src:original(src)
+     if(img.getAttribute('src')!==next)img.src=next
+   }
    function update(){
      const choice=manual?(night?'night':'day'):'auto'
      for(const radio of themes)radio.checked=radio.value===choice
@@ -41,7 +58,7 @@
      root.classList.toggle('night',night)
      for (const item of art) {
        const src=night ? item.night : item.day
-       if(item.img.getAttribute('src')!==src)item.img.src=src
+       setArt(item.img,src,item.card)
      }
      document.dispatchEvent(new CustomEvent('bang-theme',{detail:{night}}))
    }
@@ -53,7 +70,7 @@
      for(const item of art){
        if(item.img.getBoundingClientRect().top>innerHeight)continue
        const preview=new Image()
-       preview.src=night?item.day:item.night
+       setArt(preview,night?item.day:item.night,item.card)
      }
    }
    btn.addEventListener('pointerenter',warmTheme)

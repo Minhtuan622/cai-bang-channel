@@ -110,7 +110,7 @@ output{font-size:.875rem;color:var(--wood-brown)}
 @media(max-width:760px){
   .hero{display:flex;flex-direction:column;min-height:0;background:#f9efe0}
   .lead{text-align:center;padding:32px 0 8px;position:relative}
-  .lead:before{content:"";position:absolute;inset:0 calc(-1 * var(--gutter));z-index:-1;background:url(fast/hoi-quan.webp) left top/auto 180%}
+  .lead:before{content:"";position:absolute;inset:0 calc(-1 * var(--gutter));z-index:-1;background:url(hoi-quan.webp) left top/auto 180%}
   .hero>img{order:2;position:relative;width:100%;height:clamp(200px,58vw,340px);object-position:96% bottom}
   h1{font-size:clamp(62px,17vw,90px)}
   .hero p{margin:16px auto 18px;max-width:100%;font-size:15px}
@@ -232,7 +232,7 @@ nav{gap:clamp(16px,2.4vw,40px)}
 .story .eyebrow{color:#dbc5ab}
 .story .story-link:hover{color:var(--paper-white)}
 .principles h2{max-width:15ch}
-.community{background:#faf0de url(fast/hoi-quan.webp) 76% bottom/cover no-repeat}
+.community{background:#faf0de url(hoi-quan.webp) 76% bottom/cover no-repeat}
 .community>.wrap{display:block;padding-block:clamp(52px,6vw,104px) clamp(96px,9vw,170px)}
 .community>.wrap>div{width:45%}
 .community .page-title{margin-bottom:16px}
@@ -250,7 +250,7 @@ nav{gap:clamp(16px,2.4vw,40px)}
 @media(max-width:760px){
   .hero{min-height:0}
   .lead{padding:32px 0 18px}
-  .lead:before{background:url(fast/giang-ho.webp) left top/max(245vw,1250px) auto no-repeat}
+  .lead:before{background:url(giang-ho.webp) left top/max(245vw,1250px) auto no-repeat}
   .hero>img{height:min(65vw,396px);object-position:92% bottom}
   .imprint{width:min(100%,430px);margin:auto}
   .imprint h1{font-size:min(22vw,105px)}
@@ -292,7 +292,7 @@ nav{gap:clamp(16px,2.4vw,40px)}
 .chapters .bar{margin-bottom:30px}
 .books{gap:2.35vw}
 .books h3{margin-top:20px}
-.community{background-image:url(fast/hoi-quan.webp);background-position:55% center}
+.community{background-image:url(hoi-quan.webp);background-position:55% center}
 .community>.wrap{min-height:33.33vw;display:flex;align-items:center;padding:58px 0}
 .community>.wrap>div{width:40%}
 .community .networks{gap:14px 22px}
@@ -324,7 +324,7 @@ nav{gap:clamp(16px,2.4vw,40px)}
 }
 @media(max-width:760px){
   .hero{min-height:0}
-  .lead:before{background-image:url(fast/giang-ho.webp);background-size:max(255vw,1560px) auto}
+  .lead:before{background-image:url(giang-ho.webp);background-size:max(255vw,1560px) auto}
   .hero>img{height:min(63vw,415px);object-position:93% bottom}
   .actions .watch{padding:12px 18px}
   .community{background-color:#fff3e2;background-size:179% auto;background-position:98% bottom}

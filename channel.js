@@ -99,7 +99,17 @@ function showLatestTale(parent,item){
  pic.loading='lazy'
  pic.decoding='async'
  videoCover(scene,item)
- const paint=()=>{pic.src='fast/'+art+(document.documentElement.classList.contains('night')?'-dem':'')+'.webp'}
+ const paint=()=>{
+   const file=art+(document.documentElement.classList.contains('night')?'-dem':'')+'.webp'
+   const wide=art==='len-duong'
+   const fast=wide?1440:720
+   const full=wide?(file.endsWith('-dem.webp')?1254:2172):1024
+   if(!navigator.connection?.saveData){
+     pic.sizes=wide?'(max-width:760px) 175vw, min(86vw, 1290px)':'(max-width:760px) 118vw, min(57vw, 865px)'
+     pic.srcset=full>fast?'fast/'+file+' '+fast+'w, '+file+' '+full+'w':file+' '+full+'w'
+   }
+   pic.src='fast/'+file
+ }
  paint()
  document.addEventListener('bang-theme',paint)
  const copy=node('div',parent)
