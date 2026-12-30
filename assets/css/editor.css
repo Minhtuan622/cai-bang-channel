@@ -90,7 +90,6 @@ html .welcome .writing img{
  .welcome .writing p{font-size:14px}
  .desk-title h2{font-size:28px}
 }
-#edit input::file-selector-button{font:inherit;padding:6px 10px;background:var(--tint);color:var(--text);border-radius:var(--radius-2);border:1px solid var(--rim);margin-right:10px;cursor:pointer}
 #studio #list button:focus-visible{outline-offset:-3px}
 #health{margin:18px 0;padding:20px;background:var(--giay);border-block:1px solid var(--rim)}
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}

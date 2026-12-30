@@ -27,7 +27,7 @@ def version_assets():
     css = SITE / 'assets/css'
     bundles = {}
     for name, parts in [('nen-chung', ('fonts', 'tokens', 'site')),
-                        ('net-chung', ('thanh-phan', 'bieu-mau', 'hop-thoai', 'net-ve', 'thanh-cuon', 'dieu-huong'))]:
+                        ('net-chung', ('thanh-phan', 'bieu-mau', 'bang', 'hop-thoai', 'net-ve', 'thanh-cuon', 'dieu-huong'))]:
         (css / f'{name}.css').write_text('\n'.join((css / f'{part}.css').read_text() for part in parts))
         if name == 'net-chung':
             continue

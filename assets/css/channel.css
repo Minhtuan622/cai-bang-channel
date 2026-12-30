@@ -263,11 +263,11 @@ header.wrap #theme{font-size:0;display:flex;align-items:center;justify-content:c
 }
 .tabs [aria-pressed=true]::after{display:none}
 :is(.tabs,#shelves,#genres,#pins) button:hover{border-color:var(--wood-brown)}
-:is(.paper,.gate,#studio,.compose) :is(input,select,textarea){
+:is(.paper,.gate,:where(#studio),.compose) :is(input:not(:where([type=radio],[type=checkbox],[type=range])),select,textarea){
  border:1px solid var(--rim);border-radius:var(--radius-2);background:var(--bg);
  color:var(--text);min-height:44px;padding:10px 12px;max-width:100%
 }
-:is(.paper,.gate,#studio,.compose) :is(input,select,textarea):focus{
+:is(.paper,.gate,:where(#studio),.compose) :is(input:not(:where([type=radio],[type=checkbox],[type=range])),select,textarea):focus{
  outline:2px solid var(--wood-brown);outline-offset:1px;box-shadow:0 0 0 5px var(--tint)
 }
 :is(.paper,.gate,#studio) textarea{resize:vertical;line-height:1.6}

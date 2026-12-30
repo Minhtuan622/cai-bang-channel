@@ -43,11 +43,6 @@ html:not(.night) .hero[data-period=dem] .tu-thoi{background:linear-gradient(180d
 .thuoc-phim small{display:block;margin:0 0 4px}
 .thuoc-phim strong{font:600 22px/1.25 var(--font-display)}
 
-/* Bảng tăng trưởng */
-.tang-truong{border-collapse:collapse;margin:14px 0;font-size:14px}
-.tang-truong :is(th,td){padding:7px 14px;border:1px solid color-mix(in srgb,var(--wood-brown) 40%,transparent);text-align:right}
-.tang-truong :is(th,td):first-child{text-align:left}
-
 /* Ảnh quảng bá */
 .qb-luoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:32px;align-items:start;margin-top:20px}
 .qb-luoi .paper{margin:0}

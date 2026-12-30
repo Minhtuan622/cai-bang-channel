@@ -304,16 +304,22 @@
    const days=syncState?.history||[]
    if(!days.length)return
    const last=days.at(-1)
-   const table=node('table',box,'','tang-truong')
-   const head=node('tr',table)
-   for(const t of ['So với','Đăng ký','Lượt xem','Video'])node('th',head,t)
-   const now=node('tr',table)
-   for(const t of ['Hiện nay',last.subscribers||'—',last.views.toLocaleString('vi-VN'),String(last.videos)])node('td',now,t)
+   const frame=node('div',box,'','khung-bang')
+   frame.tabIndex=0
+   frame.setAttribute('role','region')
+   frame.setAttribute('aria-label','Tăng trưởng kênh YouTube')
+   const table=node('table',frame,'','tang-truong')
+   const head=node('tr',node('thead',table))
+   for(const t of ['So với','Đăng ký','Lượt xem','Video'])node('th',head,t).scope='col'
+   const body=node('tbody',table)
+   const now=node('tr',body)
+   node('th',now,'Hiện nay').scope='row'
+   for(const t of [last.subscribers||'—',last.views.toLocaleString('vi-VN'),String(last.videos)])node('td',now,t)
    for(const [name,span] of [['Một tuần trước',7],['Một tháng trước',30]]){
      const limit=new Date(Date.parse(last.date)-span*86400000).toISOString().slice(0,10)
      const old=days.filter(d=>d.date<=limit).at(-1)
-     const row=node('tr',table)
-     node('td',row,name)
+     const row=node('tr',body)
+     node('th',row,name).scope='row'
      if(!old){node('td',row,'Chưa đủ số liệu, ghi từ '+days[0].date.split('-').reverse().join('/')).colSpan=3;continue}
      const diff=key=>{const d=Number(last[key])-Number(old[key]);return Number.isFinite(d)?(d>0?'+':'')+d.toLocaleString('vi-VN'):'—'}
      for(const key of ['subscribers','views','videos'])node('td',row,diff(key))
@@ -412,6 +418,7 @@
   picker.value=image
   picker.onchange=()=>{image=picker.value;update()}
   const upload=field('upload','Hoặc chọn ảnh mới (ảnh lớn sẽ tự thu nhỏ)','file')
+  fileField(upload)
   upload.accept='image/jpeg,image/png,image/webp'
   const msg=node('p',form)
   const inspect=node('button',form,'Xem trước')

@@ -1,6 +1,7 @@
 // Vẽ ảnh quảng bá video theo bộ nhận diện: giấy sáng, mực ấm, mặt trời cam.
 (async()=>{
  const $=id=>document.getElementById('qb-'+id)
+ const refreshFile=fileField($('file'))
  const canvas=$('canvas'),ctx=canvas.getContext('2d')
  const data=await catalog
  const videos=data.filter(x=>x.type==='video').sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
@@ -59,7 +60,7 @@
   ctx.fillText('Cái Bang Channel',w-pad,foot)
   ctx.textAlign='left'
  }
- $('video').onchange=()=>{own=null;$('file').value='';pick()}
+ $('video').onchange=()=>{own=null;$('file').value='';refreshFile();pick()}
  $('title').oninput=$('size').onchange=draw
  $('file').onchange=async()=>{
   const file=$('file').files[0]

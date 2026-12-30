@@ -10,6 +10,28 @@ function node(tag,parent,text,cls){
  parent.append(n)
  return n
 }
+// Dùng cho trường chọn tệp hiện trên form, không thay nút chọn ảnh ẩn của Góp chuyện.
+function fileField(input){
+ const wrap=document.createElement('span')
+ wrap.className='tep-giay'
+ input.before(wrap)
+ const button=node('span',wrap,'Chọn tệp')
+ const name=node('span',wrap)
+ for(const span of [button,name])span.setAttribute('aria-hidden','true')
+ wrap.append(input)
+ const refresh=()=>{name.textContent=Array.from(input.files,f=>f.name).join(', ')||'Chưa chọn tệp'}
+ input.addEventListener('change',refresh)
+ refresh()
+ return refresh
+}
+document.addEventListener('reset',event=>{
+ const form=event.target
+ setTimeout(()=>{
+  if(!event.defaultPrevented)for(const input of form.querySelectorAll('.tep-giay input')){
+   input.previousElementSibling.textContent='Chưa chọn tệp'
+  }
+ })
+})
 function photoURL(value){
  if(value.startsWith('data:image/jpeg;base64,'))return value
  // Ảnh tải lên từ Tổng quản đường nằm thành tệp riêng trong assets/img/tai-len/.
