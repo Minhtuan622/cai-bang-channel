@@ -26,8 +26,10 @@ def version_assets():
     css = SITE / 'assets/css'
     bundles = {}
     for name, parts in [('nen-chung', ('fonts', 'tokens', 'site')),
-                        ('net-chung', ('thanh-phan', 'net-ve'))]:
+                        ('net-chung', ('thanh-phan', 'bieu-mau', 'hop-thoai', 'net-ve', 'thanh-cuon'))]:
         (css / f'{name}.css').write_text('\n'.join((css / f'{part}.css').read_text() for part in parts))
+        if name == 'net-chung':
+            continue
         links = [f'<link rel="stylesheet" href="assets/css/{part}.css">' for part in parts]
         bundles['\n'.join(links)] = f'<link rel="stylesheet" href="assets/css/{name}.css">'
     # Chỉ đổi URL khi nội dung CSS hoặc JS thay đổi.
@@ -41,6 +43,12 @@ def version_assets():
         updated = html
         for links, bundle in bundles.items():
             updated = updated.replace(links, bundle)
+        # Mọi trang có head, kể cả bài sinh tự động. Bỏ qua tệp xác minh Google.
+        if '</head>' in updated:
+            # 404 có thể hiện ở đường dẫn bất kỳ nên dùng gốc của GitHub Pages.
+            prefix = '/cai-bang-channel/' if page.name == '404.html' else '../' * (len(page.relative_to(SITE).parts) - 1)
+            link = f'<link rel="stylesheet" href="{prefix}assets/css/net-chung.css">'
+            updated = updated.replace('</head>', link + '\n</head>', 1)
         updated = pattern.sub(lambda m: m[1]+'?v='+versions[m[1]], updated)
         if page.name != 'quan-tri.html':
             updated = updated.replace('</head>', TAI_TRUOC + '</head>', 1)

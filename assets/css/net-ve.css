@@ -11,13 +11,6 @@
 }
 html.night{--son:#e58b6e;--giay-net:color-mix(in srgb,var(--bg) 96%,transparent);--bong:#0005}
 body{background-image:linear-gradient(var(--giay-net),var(--giay-net)),var(--tho)}
-html{scrollbar-color:var(--go) var(--giay)}
-@supports selector(::-webkit-scrollbar){
- html{scrollbar-color:auto}
- html::-webkit-scrollbar{width:12px}
- html::-webkit-scrollbar-track{background:linear-gradient(90deg,var(--giay),var(--rim),var(--giay))}
- html::-webkit-scrollbar-thumb{background:var(--go-doc);border:2px solid var(--giay);border-radius:8px}
-}
 :root :focus-visible{outline:2px solid var(--wood-brown);outline-offset:4px}
 .ve-dau:not([hidden]){
  position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));right:clamp(8px,2vw,32px);z-index:9;
@@ -62,46 +55,6 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
 .nam-thang{--vat:var(--canh,url(../img/muc/book.webp))}
 .volume-part:has(.reels){--vat:url(../img/muc/camera.webp)}
 .volume-part:has(.contact-sheet){--vat:url(../img/muc/peaks.webp)}
-/* Khung điều khiển */
-/* Dùng chung cho cả biểu mẫu tĩnh và các trường tạo trong #studio. */
-:root :is(main,dialog,#studio) :is(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=date],input[type=number],textarea){
- --mat-giay:color-mix(in srgb,var(--giay) 95%,transparent);
- background:var(--dau-but,none) 10px center/32px auto no-repeat,
-            var(--ke-dong,none) left top content-box local,
-            linear-gradient(var(--mat-giay),var(--mat-giay)),var(--tho);
- color:var(--text);caret-color:var(--son);font-size:max(16px,1rem);
- min-width:0;max-width:100%;min-height:46px;padding:9px 12px;
- border:1px solid color-mix(in srgb,var(--go) 40%,transparent);
- border-bottom:2px solid var(--go);border-radius:2px;
- &:is(textarea){
-  line-height:1.9;
-  --ke-dong:repeating-linear-gradient(transparent 0 calc(1lh - 1px),color-mix(in srgb,var(--go) 24%,transparent) calc(1lh - 1px) 1lh);
-  resize:vertical
- }
- &[type=search]{--dau-but:url(../img/muc/brush.webp);padding-left:52px}
- &::placeholder{color:color-mix(in srgb,var(--text) 72%,var(--giay));opacity:1}
- &:focus{
-  border-color:var(--go);border-bottom-color:var(--son);
-  outline:2px solid var(--go);outline-offset:2px;box-shadow:none
- }
- &:user-invalid{border-color:var(--son);box-shadow:inset 3px 0 var(--son)}
- &:disabled{opacity:.65;cursor:not-allowed}
-}
-:root input[type=checkbox]:not([role=switch]):checked{box-shadow:inset 0 0 0 1px var(--giay),0 1px 2px var(--bong);rotate:-5deg}
-:root input[type=checkbox][role=switch]{background:var(--truc-go);border:1px solid #452819;box-shadow:inset 0 0 0 2px #e2bc7d88}
-:root input[type=checkbox][role=switch]::before{background:var(--dong);border:1px solid #42230f;border-radius:2px}
-:root input[type=checkbox][role=switch]:checked{background:linear-gradient(#4e2816,#ce6e28,#862d18);outline:1px solid var(--go)}
-:root input[type=checkbox][role=switch]:checked::before{border-radius:50%;background:#ffe5a2 url(../img/muc/coin.webp) center/cover}
-:root input[type=range]{--day:repeating-linear-gradient(118deg,#563318 0 2px,#c59254 2px 5px);--xu:url(../img/muc/coin.webp) no-repeat center/contain}
-:root input[type=range]::-webkit-slider-runnable-track{background:var(--day) center/100% 5px no-repeat}
-:root input[type=range]::-moz-range-track{background:var(--day) center/100% 5px no-repeat}
-:root input[type=range]::-webkit-slider-thumb{background:var(--xu);border:none;box-shadow:none}
-:root input[type=range]::-moz-range-thumb{background:var(--xu);border:none;box-shadow:none}
-:root .moods input:checked+span::before{content:"";display:inline-block;vertical-align:middle;width:18px;height:18px;background:url(../img/muc/coin.webp) center/contain no-repeat;margin-right:5px}
-:root #shelves button{position:relative;background-image:repeating-linear-gradient(2deg,#9255270b 0 1px,transparent 1px 4px);box-shadow:0 2px 0 var(--rim)}
-:root #shelves button[aria-pressed=true]{background-color:#634126;color:#fff7dc;box-shadow:inset 4px 0 #c5442a,0 2px var(--rim)}
-:root #shelves button[aria-pressed=true]::after{content:"";position:absolute;left:1px;top:1px;width:6px;height:6px;border-radius:50%;background:var(--dong)}
-:root dialog:not(.wide,:fullscreen,#screen){border-block:9px solid;border-image:var(--truc-go) 45% 0 round;background-image:linear-gradient(135deg,#be8d4929,transparent 14%),linear-gradient(-45deg,#be8d4929,transparent 14%)}
 #writ .stamp{background:transparent url(../img/muc/letter.webp) center/contain no-repeat;border:none;box-shadow:none}
 #writ .stamp img{visibility:hidden}
 .letters>small::before{content:"";display:inline-block;width:42px;height:35px;vertical-align:middle;background:url(../img/muc/letter.webp) center/contain no-repeat;margin-right:8px}
@@ -199,7 +152,6 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) .cho:empty::before{animation:ve-nui 1.6s ease-in-out infinite alternate}
  html:not(.still) .watch:active::before{animation:tham .25s ease-out}
- html:not(.still) input[type=checkbox]:not([role=switch]):checked{animation:dong-an .2s ease-out}
  html:not(.still) .ve-dau:hover{transform:translateY(-4px)}
  @media(min-width:980px){
  html:not(.still,.night) :is(.archives,.preferences,.volumes,.leaf):before{animation:la-truc 10s ease-in-out infinite alternate}
@@ -208,14 +160,10 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
 }
 @keyframes ve-nui{from{clip-path:inset(0 95% 0 0)}to{clip-path:inset(0)}}
 @keyframes tham{from{opacity:.7;scale:.96}to{opacity:1;scale:1}}
-@keyframes dong-an{from{opacity:.6;scale:1.35}to{opacity:1;scale:1}}
 @keyframes la-truc{to{transform:rotate(-4deg);opacity:.41}}
 @keyframes den-dau{to{opacity:.82}}
 @media(max-width:600px){
  .ve-dau:not([hidden]){width:44px;height:44px;bottom:calc(12px + env(safe-area-inset-bottom))}
- .moods input:checked+span{padding-inline:0}
- :root .moods input:checked+span::before{display:block;margin:0 auto 2px}
- .moods span{display:flex;align-items:center;justify-content:center;min-height:64px;flex-direction:column}
  .preferences legend{font-size:25px}
  .grid button strong{font-size:18px}
 }
@@ -225,7 +173,7 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
  header.wrap #theme::before{mask:var(--symbol) center/contain no-repeat;background:ButtonText}
  .ve-dau:after{color:ButtonText}
 }
-:root .moods input:checked+span,.nam-tabs a[aria-current]{background:#693821;color:#fff4dc}
+.nam-tabs a[aria-current]{background:#693821;color:#fff4dc}
 .tu-thoi .den{background:url(../img/muc/lantern.webp) center bottom/contain no-repeat,linear-gradient(#783916,#783916) top center/1px 40% no-repeat}
 [data-festival] .tu-thoi .den{display:none}
 [data-festival] header.wrap::after{z-index:-1}
@@ -248,7 +196,7 @@ html:not([data-festival]) #menu .expand:is(:hover,[aria-expanded=true],.parent-a
  width:302px;min-width:0;top:100%;padding:8px 0 0;
  background:linear-gradient(color-mix(in srgb,var(--sheet) 95%,transparent),color-mix(in srgb,var(--sheet) 95%,transparent)),var(--tho);
  border:1px solid var(--rim);border-radius:4px 4px 8px 8px;box-shadow:0 14px 36px #23170730,0 2px 6px #23170715;
- white-space:normal;scrollbar-width:thin;color:var(--text)
+ white-space:normal;color:var(--text)
 }
 .night #menu .subnav{--sheet:#121d2f;--wash:#ffc9791a;box-shadow:0 16px 38px #0006}
 #chuyen-giang-ho-links{--canh-menu:url(../img/muc/menu-song.webp)}

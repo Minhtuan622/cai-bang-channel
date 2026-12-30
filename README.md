@@ -167,4 +167,11 @@ Trong quản trị, điền cùng tên ở ô **Tủ du ký** để gom bài, �
 
 `assets/css/net-ve.css` nạp sau các kiểu dùng chung. Hình nền giấy, nhân vật, vật dụng và phong cảnh nhỏ dùng WebP trong `assets/img/muc/`. Chân dung minh họa gắn theo mã thành viên, ảnh do ban biên tập cung cấp được ưu tiên. Dùng lại biến `--canh`, `--air` và `--fest-mark` của lịch và thời tiết để tránh tạo lịch riêng cho từng trang.
 
-Khi thêm trang, đặt liên kết đến `net-ve.css` cuối phần head. Kiểm tra cả hai giao diện, cỡ nhỏ 320 px, thao tác bàn phím và chế độ giảm chuyển động. Để thử dịp lễ có thể mở `?le=tet` trong tab riêng.
+`tools/dung_trang.py` tự chèn `net-chung.css` trước thẻ `</head>` trên mọi trang, kể cả trong `chuyen/`. Chỉnh tệp nguồn trong `assets/css/` rồi chạy `python3 -B tools/dung_trang.py`. Không cần thêm link thủ công.
+
+- `thanh-cuon.css` dùng cho cả trang, ô viết và mọi vùng cuộn ngang hoặc dọc.
+- `bieu-mau.css` quản lý ô nhập, danh sách chọn, công tắc, thanh kéo và nút chọn tệp.
+- `hop-thoai.css` quản lý hộp thoại, lớp nền và nút đóng.
+- `thanh-phan.css` chứa bộ lọc, mục mở rộng, trạng thái tải và nội dung trống.
+
+ Kiểm tra cả hai giao diện, cỡ nhỏ 320 px, thao tác bàn phím và chế độ giảm chuyển động. Để thử dịp lễ có thể mở `?le=tet` trong tab riêng.

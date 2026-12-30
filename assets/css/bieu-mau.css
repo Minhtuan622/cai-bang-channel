@@ -1,0 +1,109 @@
+:root :is(input,textarea){caret-color:var(--sunset-amber)}
+
+/* Ô nhập: dòng kẻ mực trên giấy bản */
+:root :is(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=date],input[type=number],textarea){color:var(--text);background-color:var(--giay);border:1px solid color-mix(in srgb,var(--go) 35%,transparent);border-bottom:2px solid var(--go);border-radius:2px;padding:9px 12px}
+:root :is(input,textarea):focus{border-bottom-color:var(--sunset-amber)}
+:root input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;filter:sepia(1) saturate(2.5) hue-rotate(-15deg)}
+:root ::placeholder{color:var(--text-muted);font-style:italic;opacity:.75}
+
+/* Dùng chung cho cả biểu mẫu tĩnh và các trường tạo trong #studio. */
+:root :is(main,dialog,#studio) :is(input:not([type]),input[type=text],input[type=search],input[type=url],input[type=password],input[type=date],input[type=number],textarea){
+ --mat-giay:color-mix(in srgb,var(--giay) 95%,transparent);
+ background:var(--dau-but,none) 10px center/32px auto no-repeat,
+            var(--ke-dong,none) left top content-box local,
+            linear-gradient(var(--mat-giay),var(--mat-giay)),var(--tho);
+ color:var(--text);caret-color:var(--son);font-size:max(16px,1rem);
+ min-width:0;max-width:100%;min-height:46px;padding:9px 12px;
+ border:1px solid color-mix(in srgb,var(--go) 40%,transparent);
+ border-bottom:2px solid var(--go);border-radius:2px;
+ &:is(textarea){
+  line-height:1.9;
+  --ke-dong:repeating-linear-gradient(transparent 0 calc(1lh - 1px),color-mix(in srgb,var(--go) 24%,transparent) calc(1lh - 1px) 1lh);
+  resize:vertical
+ }
+ &[type=search]{--dau-but:url(../img/muc/brush.webp);padding-left:52px}
+ &::placeholder{color:color-mix(in srgb,var(--text) 72%,var(--giay));opacity:1}
+ &:focus{
+  border-color:var(--go);border-bottom-color:var(--son);
+  outline:2px solid var(--go);outline-offset:2px;box-shadow:none
+ }
+ &:user-invalid{border-color:var(--son);box-shadow:inset 3px 0 var(--son)}
+ &:disabled{opacity:.65;cursor:not-allowed}
+}
+
+/* Ô chọn: thẻ bài có mũi chỉ xuống */
+:root select:not([multiple]){appearance:none;color:var(--text);background-color:var(--giay);
+ background-image:linear-gradient(45deg,transparent 50%,var(--sunset-amber) 50%),linear-gradient(-45deg,transparent 50%,var(--sunset-amber) 50%)!important;
+ background-size:7px 7px!important;background-position:right 19px center,right 12px center!important;background-repeat:no-repeat!important;
+ border:1px solid var(--go);border-radius:2px;padding-right:38px;cursor:pointer}
+:root select option{background:var(--bg);color:var(--text)}
+
+:root select:not([multiple]){padding-left:12px}
+/* Danh sách xổ xuống là cuộn giấy. Trình duyệt chưa hỗ trợ base-select (Firefox) giữ danh sách mặc định. */
+@supports (appearance:base-select){
+ :root select:not([multiple]),:root select:not([multiple])::picker(select){appearance:base-select}
+ :root select:not([multiple]){display:inline-flex;background-image:none!important;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:44px;padding-right:12px;font:inherit;color:var(--text)}
+ :root select::picker-icon{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px 0;border:solid var(--sunset-amber);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}
+ :root select:open::picker-icon{rotate:225deg;margin-bottom:-4px}
+ :root select::picker(select){min-width:max(anchor-size(width),230px);max-height:min(360px,55dvh);margin-block:8px;padding:6px;overflow-y:auto;overscroll-behavior:contain;
+  color:var(--text);background:var(--bg);border:1px solid var(--go);border-block:7px solid #6e4b2e;border-radius:5px;box-shadow:0 18px 40px #17130f55}
+ :root select option{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 12px 6px 8px;font:500 14px/1.4 var(--font-body);color:var(--text);background:transparent;border-radius:2px;cursor:pointer;outline:0}
+ :root select option+option{border-top:1px solid color-mix(in srgb,var(--go) 18%,transparent)}
+ :root select option::checkmark{content:"";flex:none;width:7px;height:7px;background:var(--sunset-amber);rotate:45deg;visibility:hidden}
+ :root select option:checked::checkmark{visibility:visible}
+ :root select option:checked{background:var(--giay);font-weight:700}
+ :root select option:is(:hover,:focus-visible){background:color-mix(in srgb,var(--sunset-amber) 24%,var(--bg))}
+ :root select option:focus-visible{outline:2px solid var(--olive-green);outline-offset:-2px}
+}
+
+/* Ô đánh dấu là con ấn son */
+:root input[type=checkbox]:not([role=switch]){appearance:none;flex:none;display:inline-grid;place-content:center;width:20px;height:20px;margin:0;border:1.5px solid var(--go);border-radius:3px;background:var(--giay);cursor:pointer}
+:root input[type=checkbox]:not([role=switch])::before{content:"";width:12px;height:12px;background:#fff6e6;clip-path:polygon(0 52%,14% 38%,38% 60%,86% 8%,100% 22%,38% 90%);scale:0;transition:scale .15s}
+:root input[type=checkbox]:not([role=switch]):checked{background:var(--an);border-color:var(--an)}
+:root input[type=checkbox]:not([role=switch]):checked::before{scale:1}
+:root input[type=checkbox]:not([role=switch]):checked{box-shadow:inset 0 0 0 1px var(--giay),0 1px 2px var(--bong);rotate:-5deg}
+/* Công tắc là then cửa gỗ */
+:root input[type=checkbox][role=switch]{appearance:none;flex:none;width:46px;height:24px;margin:0;border:1px solid var(--go);border-radius:3px;background:var(--giay);cursor:pointer;display:flex;align-items:center;padding:0 3px}
+:root input[type=checkbox][role=switch]::before{content:"";width:16px;height:16px;margin:0;rotate:45deg;scale:.85;background:var(--go);border-radius:2px;translate:0;transition:translate .18s,background .18s}
+:root input[type=checkbox][role=switch]:checked{background:var(--go);transform:none}
+:root input[type=checkbox][role=switch]:checked::before{translate:22px 0;transform:none;background:#f6d9a8}
+
+:root input[type=checkbox][role=switch]{background:var(--truc-go);border:1px solid #452819;box-shadow:inset 0 0 0 2px #e2bc7d88}
+:root input[type=checkbox][role=switch]::before{background:var(--dong);border:1px solid #42230f;border-radius:2px}
+:root input[type=checkbox][role=switch]:checked{background:linear-gradient(#4e2816,#ce6e28,#862d18);outline:1px solid var(--go)}
+:root input[type=checkbox][role=switch]:checked::before{border-radius:50%;background:#ffe5a2 url(../img/muc/coin.webp) center/cover}
+/* Thanh kéo: nét mực và đồng tiền xu lỗ vuông */
+:root input[type=range]{appearance:none;height:28px;background:transparent;border:0;padding:0;cursor:pointer}
+:root input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--go);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
+:root input[type=range]::-moz-range-track{height:4px;background:var(--go);border-radius:2px}
+:root input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border:2px solid var(--go);border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) center/6px 6px no-repeat,#d9a441}
+:root input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2px solid var(--go);border-radius:50%;background:linear-gradient(var(--bg),var(--bg)) center/6px 6px no-repeat,#d9a441}
+/* WebKit cần vùng trượt đủ cao để đồng xu không bị nét mực che mất. */
+@supports selector(::-webkit-slider-thumb){
+ :root input[type=range]::-webkit-slider-runnable-track{height:22px;mask:none;background:url(../img/net-muc.svg) center/100% 6px no-repeat}
+ :root input[type=range]::-webkit-slider-thumb{margin-top:0}
+}
+
+:root input[type=range]{--day:repeating-linear-gradient(118deg,#563318 0 2px,#c59254 2px 5px);--xu:url(../img/muc/coin.webp) no-repeat center/contain}
+:root input[type=range]::-webkit-slider-runnable-track{background:var(--day) center/100% 5px no-repeat}
+:root input[type=range]::-moz-range-track{background:var(--day) center/100% 5px no-repeat}
+:root input[type=range]::-webkit-slider-thumb{background:var(--xu);border:none;box-shadow:none}
+:root input[type=range]::-moz-range-thumb{background:var(--xu);border:none;box-shadow:none}
+/* Nút chọn tệp */
+:root :is(main,#studio) input[type=file]{font:inherit;color:var(--text-muted);background:var(--giay);border:1px dashed var(--go);border-radius:2px;padding:7px}
+:root :is(main,#studio) input[type=file]::file-selector-button{font:600 14px/1.4 var(--font-body);margin-right:12px;padding:8px 16px;color:var(--warm-black);background:var(--sunset-amber);border:0;border-radius:2px;cursor:pointer}
+
+:root .moods{background:none;border:1px solid var(--go);border-radius:2px}
+:root .moods span{border-radius:1px}
+:root .moods input:checked+span{background:var(--go);color:#fff6e6}
+:root .moods input:checked+span::before{content:"";display:inline-block;vertical-align:middle;width:18px;height:18px;background:url(../img/muc/coin.webp) center/contain no-repeat;margin-right:5px}
+@media(max-width:600px){
+ .moods input:checked+span{padding-inline:0}
+ :root .moods input:checked+span::before{display:block;margin:0 auto 2px}
+ .moods span{display:flex;align-items:center;justify-content:center;min-height:64px;flex-direction:column}
+}
+:root .moods input:checked+span{background:#693821;color:#fff4dc}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) input[type=checkbox]:not([role=switch]):checked{animation:dong-an .2s ease-out}
+}
+@keyframes dong-an{from{opacity:.6;scale:1.35}to{opacity:1;scale:1}}

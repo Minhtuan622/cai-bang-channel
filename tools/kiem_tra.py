@@ -55,7 +55,10 @@ def check_local():
     errors, outside = [], {}
     for page in sorted([*ROOT.glob('*.html'), *(ROOT / 'chuyen').glob('*.html')]):
         parser = Refs()
-        parser.feed(page.read_text())
+        html = page.read_text()
+        parser.feed(html)
+        if '<head' in html and html.count('assets/css/net-chung.css') != 1:
+            errors.append(f'{page.relative_to(ROOT)}: cần đúng một bộ CSS dùng chung')
         for ref in parser.found:
             if ref.startswith(('http://', 'https://')):
                 outside.setdefault(ref, page.name)

@@ -189,10 +189,8 @@ def page(item):
 <script src="../assets/js/hanh-tau.js" defer></script>
 <link rel="stylesheet" href="../assets/css/channel.css">
 <link rel="stylesheet" href="../assets/css/hon.css">
-<link rel="stylesheet" href="../assets/css/thanh-phan.css">
 <script src="../assets/js/phong-chieu.js" defer></script>
 <script src="../assets/js/chia-se.js" defer></script>
-<link rel="stylesheet" href="../assets/css/net-ve.css">
 </head>
 <body id="top">
 {icons}
@@ -246,14 +244,12 @@ def save_edition(key,title,description,body,lead):
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="../assets/css/channel.css">
-<link rel="stylesheet" href="../assets/css/thanh-phan.css">
 <link rel="stylesheet" href="../assets/css/du-ky.css">
 <script src="../assets/js/menu.js" defer></script>
 <script src="../assets/js/lu-khach.js" defer></script>
 <script src="../assets/js/le-hoi.js" defer></script>
 <script src="../assets/js/phong-chieu.js" defer></script>
 <script src="../assets/js/chia-se.js" defer></script>
-<link rel="stylesheet" href="../assets/css/net-ve.css">
 </head><body id="top">
 {icons}
 {header}

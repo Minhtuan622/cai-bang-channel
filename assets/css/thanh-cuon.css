@@ -1,0 +1,32 @@
+/* Áp dụng cho cả khung nhìn và vùng cuộn lồng nhau, kể cả nội dung tạo sau khi tải. */
+:root{
+ --co-thanh-cuon:12px;
+ --sang-go:transparent;
+ --nen-thanh-cuon:var(--giay);
+ --mau-thanh-cuon:var(--go)
+}
+html.night{--sang-go:#f9ce883d}
+@media (forced-colors:none){
+ /* Firefox và danh sách chọn do trình duyệt dựng. */
+ *{scrollbar-color:var(--mau-thanh-cuon) var(--nen-thanh-cuon)}
+ select::picker(select){scrollbar-color:var(--mau-thanh-cuon) var(--nen-thanh-cuon)}
+ @supports selector(::-webkit-scrollbar){
+  /* Chromium ưu tiên scrollbar-color khác auto hơn bộ quy tắc WebKit. */
+  *{scrollbar-color:auto}
+  ::-webkit-scrollbar{width:var(--co-thanh-cuon);height:var(--co-thanh-cuon)}
+  ::-webkit-scrollbar-track{
+   background:linear-gradient(90deg,var(--nen-thanh-cuon),var(--rim),var(--nen-thanh-cuon))
+  }
+  ::-webkit-scrollbar-track:horizontal{
+   background:linear-gradient(var(--nen-thanh-cuon),var(--rim),var(--nen-thanh-cuon))
+  }
+  ::-webkit-scrollbar-thumb{
+   min-height:28px;min-width:28px;border:2px solid var(--nen-thanh-cuon);
+   border-radius:8px;background:linear-gradient(var(--sang-go),var(--sang-go)),var(--go-doc) var(--mau-thanh-cuon)
+  }
+  ::-webkit-scrollbar-thumb:horizontal{background-image:linear-gradient(var(--sang-go),var(--sang-go)),var(--truc-go)}
+  ::-webkit-scrollbar-thumb:hover{background:var(--mau-thanh-cuon)}
+  ::-webkit-scrollbar-thumb:active{background:var(--son)}
+  ::-webkit-scrollbar-corner{background:var(--nen-thanh-cuon)}
+ }
+}
