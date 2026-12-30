@@ -202,6 +202,51 @@
    }
   }finally{pic.close()}
  }
+ // Tọa độ trong EXIF của ảnh JPEG, đọc ngay trên máy. Không có thì trả về null.
+ async function readGps(file){
+  try{
+   const v=new DataView(await file.slice(0,262144).arrayBuffer())
+   if(v.getUint16(0)!==0xffd8)return null
+   for(let at=2;at+10<v.byteLength;at+=2+v.getUint16(at+2)){
+    if(v.getUint16(at)!==0xffe1||v.getUint32(at+4)!==0x45786966)continue
+    const tiff=at+10,le=v.getUint16(tiff)===0x4949
+    const u16=o=>v.getUint16(tiff+o,le),u32=o=>v.getUint32(tiff+o,le)
+    const tags=ifd=>new Map(Array.from({length:u16(ifd)},(_,i)=>[u16(ifd+2+i*12),ifd+10+i*12]))
+    const pointer=tags(u32(4)).get(0x8825)
+    if(pointer===undefined)return null
+    const gps=tags(u32(pointer))
+    const degrees=(ref,value)=>{
+     const p=u32(gps.get(value))
+     const n=[0,1,2].reduce((sum,i)=>sum+u32(p+i*8)/u32(p+i*8+4)/60**i,0)
+     return 'SW'.includes(String.fromCharCode(v.getUint8(tiff+gps.get(ref))))?-n:n
+    }
+    const lat=degrees(1,2),lon=degrees(3,4)
+    return Number.isFinite(lat)&&Number.isFinite(lon)&&(lat||lon)?{lat,lon}:null
+   }
+  }catch{}
+  return null
+ }
+ // Điền sẵn tọa độ (mục Địa điểm) hoặc chọn địa điểm gần nhất (ảnh, ký sự, video).
+ function placeFromGps(gps,type){
+  if(!gps)return ''
+  if(gps.lat<7||gps.lat>24||gps.lon<101||gps.lon>116)return ' Ảnh chụp ngoài khung bản đồ Việt Nam.'
+  // Làm tròn khoảng 1 km: đủ cho bản đồ, không lộ đúng nhà.
+  const lat=gps.lat.toFixed(2),lon=gps.lon.toFixed(2)
+  if(type==='place'){
+   form.elements.lat.value=lat;form.elements.lon.value=lon
+   return ' Đã điền tọa độ '+lat+', '+lon+' (làm tròn khoảng 1 km).'
+  }
+  const select=form.elements.place
+  if(!select)return ''
+  const km=x=>Math.hypot((x.lat-gps.lat)*111,(x.lon-gps.lon)*111*Math.cos(gps.lat*Math.PI/180))
+  const near=records.filter(x=>x.type==='place').sort((a,b)=>km(a)-km(b))[0]
+  if(near&&km(near)<=10){
+   if(select.value)return ''
+   select.value=near.id
+   return ' Đã gắn địa điểm “'+near.title+'” theo vị trí ảnh.'
+  }
+  return ' Ảnh chụp ở '+lat+', '+lon+', chưa có địa điểm nào gần đó. Muốn ghim, tạo mục Địa điểm rồi chọn ảnh này.'
+ }
  async function canSwitch(){return !dirty||await hoiBang('Bỏ phần đang gõ chưa lưu?','Bỏ')}
  form.addEventListener('input',()=>{dirty=true;refresh()})
  try{
@@ -391,13 +436,16 @@
   upload.onchange=async()=>{
    const f=upload.files[0]
    if(!f)return
+   let found=''
    save.disabled=true
    try{
     if(f.size>41943040)throw Error()
+    const gps=await readGps(f)
     image=await shrink(f)
+    found=placeFromGps(gps,type)
     picker.selectedIndex=-1
     update()
-    msg.textContent='Đã thu nhỏ ảnh còn khoảng '+Math.round(image.length*.75/1024)+' KB.'
+    msg.textContent='Đã thu nhỏ ảnh còn khoảng '+Math.round(image.length*.75/1024)+' KB.'+found
    }catch{msg.textContent='Không đọc được ảnh. Thử ảnh JPG, PNG hoặc WebP dưới 40 MB.'}
    finally{save.disabled=false}
   }

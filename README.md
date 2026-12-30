@@ -37,7 +37,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 - `nhat-ky-anh.html` hiển thị bộ lọc và thư viện ảnh.
 - `hoi-quan.html` chứa các liên kết cộng đồng và lối vào trang góp chuyện.
 - `journal.js` chứa danh sách ảnh, chú thích và các bộ ảnh. Tệp ảnh nằm trong `assets/img/photos/`.
-- Ảnh tải lên ở Tổng quản đường tự thu nhỏ (cạnh dài tối đa 1600, khoảng 250 KB) và được đăng thành tệp riêng trong `assets/img/tai-len/`; `content.json` chỉ giữ đường dẫn. Gỡ mục thì ảnh không còn dùng cũng được xóa.
+- Ảnh tải lên ở Tổng quản đường tự thu nhỏ (cạnh dài tối đa 1600, khoảng 250 KB) và được đăng thành tệp riêng trong `assets/img/tai-len/`; `content.json` chỉ giữ đường dẫn. Gỡ mục thì ảnh không còn dùng cũng được xóa. Nếu ảnh có GPS, trang soạn điền sẵn tọa độ (làm tròn khoảng 1 km) hoặc chọn địa điểm trong vòng 10 km; ảnh đăng lên không kèm GPS.
 - `so-tay.html` là sổ tay thương hiệu.
 - `gop-chuyen.html` và `gop-chuyen.js` cho khách ghép ảnh và lời kể thành bưu thiếp ngay trên thiết bị. Khách tự gửi ảnh qua ứng dụng chia sẻ hoặc Messenger. Trang không tự lưu bài gửi.
 - Khách có thể chọn ảnh từ máy hoặc từ Google Drive nếu ứng dụng Drive đã tích hợp với trình chọn tệp của thiết bị. Trang không kết nối trực tiếp với tài khoản Drive và không cần khóa API.
