@@ -107,3 +107,15 @@
    update()
  })
 }
+
+// Cho phép cài trang lên màn hình chính và mở lại khi mất mạng.
+{
+ const base=document.currentScript.src
+ for(const [rel,file] of [['manifest','manifest.webmanifest'],['apple-touch-icon','fast/app-apple.png']]){
+  const link=document.createElement('link')
+  link.rel=rel
+  link.href=new URL(file,base)
+  document.head.append(link)
+ }
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',base)).catch(()=>{}))
+}
