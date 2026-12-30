@@ -14,8 +14,8 @@
   hero.append(stage)
   const select=stage.querySelector('select')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const dayModes={auto:'Tự động',cloud:'Trời nhiều mây',fog:'Sương sớm',light:'Nắng chiều',wind:'Lá bay',rain:'Mưa phùn',off:'Tắt hiệu ứng'}
-  const nightModes={auto:'Tự động',cloud:'Trời nhiều mây',sky:'Trăng sao',meteor:'Sao băng',light:'Đom đóm',fog:'Sương đêm',wind:'Gió trúc',rain:'Mưa đêm',off:'Tắt hiệu ứng'}
+  const dayModes={auto:'Theo trời',cloud:'Trời nhiều mây',fog:'Sương sớm',light:'Nắng chiều',wind:'Lá bay',rain:'Mưa phùn',off:'Tắt hiệu ứng'}
+  const nightModes={auto:'Theo trời',cloud:'Trời nhiều mây',sky:'Trăng sao',meteor:'Sao băng',light:'Đom đóm',fog:'Sương đêm',wind:'Gió trúc',rain:'Mưa đêm',off:'Tắt hiệu ứng'}
   const chosen={day:'auto',night:'auto'}
   function loadWeather(){
     chosen.day=chosen.night='auto'
@@ -52,7 +52,7 @@
     const next=select.value==='auto'?auto:select.value
     if(next!==mode)epoch=t
     mode=next
-    select.options[0].text='Tự động · '+modes[auto]
+    select.options[0].text='Theo trời · '+modes[auto]
     select.parentElement.querySelector('span').textContent=modes[mode]
     stage.dataset.effect=mode==='light' && night?'fireflies':mode
     resume()

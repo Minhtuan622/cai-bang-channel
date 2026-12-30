@@ -95,18 +95,18 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 
 ## Tranh Tổng đàn
 
-- Trong Cài đặt, chọn thời tiết riêng cho ngày và đêm. Tự động dùng Open-Meteo tại Bình Long, lưu 30 phút. Chế độ tiết kiệm và khi mất kết nối dùng mùa và giờ Việt Nam. Tháng 2–4 là xuân, 5–7 là hạ, 8–10 là thu, 11–1 là đông. Có thể tắt cây cỏ riêng.
+- Trong Bài trí, chọn thời tiết riêng cho ngày và đêm. Tự động dùng Open-Meteo tại Bình Long, lưu 30 phút. Chế độ tiết kiệm và khi mất kết nối dùng mùa và giờ Việt Nam. Tháng 2–4 là xuân, 5–7 là hạ, 8–10 là thu, 11–1 là đông. Có thể tắt cây cỏ riêng.
 - `le-hoi.js` dùng giờ Việt Nam. Bảng ngày dương tương ứng bảy dịp âm lịch từ 2025 đến 2099 được tính ngoại tuyến bằng `getSolarDate` của `@dqcai/vn-lunar` 1.0.1 (mùng 1 tháng Giêng, 10/3, 5/5, 15/8, 15/1, 15/4 và 15/7). Mỗi dòng gồm bảy cặp tháng và ngày dạng MMDD.
 - Trang trí Tết từ 5 ngày trước mùng 1 đến hết mùng 7, Trung thu từ 13 đến 15 tháng 8 âm lịch, Tết Dương lịch từ 31/12 đến hết 1/1. Giáng sinh hiện ngày 24 và 25/12. Khi trùng dịp, ưu tiên mùng 1 Tết và Giỗ Tổ, sau đó là ngày lễ dương lịch, ngày âm lịch và các ngày trang trí lân cận.
-- Vào Hội quán → [Cài đặt](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
+- Vào Hội quán → [Bài trí](cai-dat.html) → **Trang trí lễ hội** để xem thử một trong 27 dịp, tắt hoặc trở về lịch Việt Nam. Tổng đàn có thêm nút đèn lồng. Chế độ xem thử giữ trong tab hiện tại. Để chia sẻ, thêm `?le=teachers`, `?le=sep`, `?le=children`, `?le=christmas` hoặc mã trong `holidays` vào liên kết. Tùy chọn tắt được lưu trên thiết bị.
 - Nét vẽ nằm trong `assets/img/muc/`. Trong `assets/js/le-hoi.js`, chỉnh `spots` và `framing` cho từng cảnh, `motif` và `second` cho từng dịp. Ảnh nhật ký giữ nguyên. Các SVG cũ trong `holiday/` được giữ làm tư liệu.
 - Khi tạo trang mới, thêm `le-hoi.js` với thuộc tính defer sau `menu.js` (sau `weather.js` ở Tổng đàn). Trang trong `chuyen/` nhận script từ `tao_trang.py`.
 
 ### Giờ Việt Nam, dấu chân và âm cảnh
 
-- `lu-khach.js` tính giờ theo UTC+7, giờ Tý từ 23 giờ đến trước 1 giờ. Bảng tháng âm Việt Nam từ 11/01/2024 đến hết năm 2100 dùng dữ liệu @dqcai/vn-lunar 1.0.1. Tranh ở Tổng đàn và Cài đặt mô phỏng tuần trăng theo ngày âm, quy ước mùng 1 trăng mới và ngày 15 trăng tròn.
+- `lu-khach.js` tính giờ theo UTC+7, giờ Tý từ 23 giờ đến trước 1 giờ. Bảng tháng âm Việt Nam từ 11/01/2024 đến hết năm 2100 dùng dữ liệu @dqcai/vn-lunar 1.0.1. Tranh ở Tổng đàn và Bài trí mô phỏng tuần trăng theo ngày âm, quy ước mùng 1 trăng mới và ngày 15 trăng tròn.
 - `cb-footsteps` ghi các ngày và mục đã ghé trong localStorage, gộp các bài viết vào Chuyện giang hồ. Có thể xem tại Hội quán → Dấu chân lữ khách.
-- Cài đặt → Âm cảnh dùng Web Audio để tạo tiếng thiên nhiên. Mặc định tắt. Nếu trình duyệt chặn tự phát khi chuyển trang, bấm Phát âm cảnh. Khôi phục mặc định không xóa dấu chân.
+- Bài trí → Âm cảnh dùng Web Audio để tạo tiếng thiên nhiên. Mặc định tắt. Nếu trình duyệt chặn tự phát khi chuyển trang, bấm Phát âm cảnh. Khôi phục mặc định không xóa dấu chân.
 - `truc-lam.js` dựng rừng trúc sáng và tối cho 404.html. Các đường dẫn trang lỗi luôn bắt đầu bằng /cai-bang-channel/.
 
 ### Tửu quán và Dịch trạm
@@ -123,7 +123,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Tên và mô tả ngắn, ngày đăng theo giờ Việt Nam, nhóm nội dung theo từ khóa, ảnh bìa và trang chia sẻ được lấy hoặc tạo khi nhập. Không ghi đè bản đã sửa. Bộ lọc Shorts nhận diện thẻ #shorts trong tiêu đề.
 - **Cùng câu chuyện** trong trang quản trị ghép video, ký sự và ảnh có cùng tên nhóm. Ký sự dùng đúng đường dẫn của video cũng được liên kết. Các ảnh có sẵn trong Nhật ký có thể chọn làm ảnh ký sự. Một số giải có tên rõ trong tiêu đề sẽ được nhóm tự động.
 - **Bang sử** gom video và ký sự có ngày theo năm. Lời dẫn cột mốc là tùy chọn. **Quần hùng** dùng loại nội dung thành viên, cho phép sửa tên, danh xưng, lời chào và ảnh.
-- **Thư viện truyền thông** dùng logo chính thức và gói assets/brand/cai-bang.zip. Khi thay tài nguyên gốc, cập nhật cả tệp ZIP.
+- **Tàng thư các** dùng logo chính thức và gói assets/brand/cai-bang.zip. Khi thay tài nguyên gốc, cập nhật cả tệp ZIP.
 - feed.xml gồm tối đa 50 bài và video mới nhất. tao_trang.py tạo lại feed, trang chia sẻ và sitemap. Kiểm tra bằng python3 -B -m unittest discover -s tools.
 
 ### Video và Bang sử
@@ -135,7 +135,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 
 ## Cái hồn của trang
 
-`hon.js` và `hon.css` lo tranh Tổng đàn đổi theo bốn buổi, mây, nước, đèn lồng, lời đề từ và dấu mộc. Lời đề từ là loại nội dung "Lời đề từ" trong Tổng quản đường, chỉ nhập câu anh em đã nói thật; chưa có câu nào thì khối này ẩn. Cài đặt cho tắt chuyển động và bật tiết kiệm dữ liệu.
+`hon.js` và `hon.css` lo tranh Tổng đàn đổi theo bốn buổi, mây, nước, đèn lồng, lời đề từ và dấu mộc. Lời đề từ là loại nội dung "Lời đề từ" trong Tổng quản đường, chỉ nhập câu anh em đã nói thật; chưa có câu nào thì khối này ẩn. Bài trí cho tắt chuyển động và bật tiết kiệm dữ liệu.
 
 `xem-lai.js` thêm "Xem tiếp hành trình" (tiến độ lưu trên máy khách) và "Giang hồ năm ấy" (video, ảnh, ký sự cách hôm nay không quá ba ngày ở các năm trước) lên Tổng đàn. Chọn "Địa điểm trên bản đồ" cho video, ký sự, ảnh để chúng hiện ở ghim tương ứng. Loại "Chuyện sau ống kính" hiện ở trang Hậu trường.
 
@@ -147,7 +147,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 
 ## Cài lên điện thoại
 
-`manifest.webmanifest`, `sw.js` và các ảnh `assets/img/small/app-*.png` cho phép thêm trang vào màn hình chính (Chrome: menu → Cài đặt ứng dụng; Safari: Chia sẻ → Thêm vào MH chính). `sw.js` luôn ưu tiên bản trên mạng, chỉ dùng bản đã lưu khi mất mạng. `theme.js` gắn các thẻ này cho mọi trang.
+`manifest.webmanifest`, `sw.js` và các ảnh `assets/img/small/app-*.png` cho phép thêm trang vào màn hình chính (Chrome: menu → Bài trí ứng dụng; Safari: Chia sẻ → Thêm vào MH chính). `sw.js` luôn ưu tiên bản trên mạng, chỉ dùng bản đã lưu khi mất mạng. `theme.js` gắn các thẻ này cho mọi trang.
 
 ## Tên miền riêng (chưa bật)
 

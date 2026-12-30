@@ -13,7 +13,7 @@
      b.title=name
      b.onclick=async()=>{
        try{await navigator.clipboard.writeText(value);findId('copied').textContent='Đã chép '+value}
-       catch{chepTay('Sao chép mã màu',value)}
+       catch{chepTay('Chép mã màu',value)}
      }
    }
    return

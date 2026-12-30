@@ -91,8 +91,8 @@
     ['story','Khách nghe chuyện','Mở một bài Giang hồ ký sự','ky-su.html'],
     ['map','Vạn dặm đường','Ghé từng điểm trên Bản đồ hành tẩu','ban-do.html#hanh-trinh'],
     ['fortune','Thiên cơ tử','Lắc ống quẻ ở Hội quán','xin-que.html'],
-    ['card','Danh chấn giang hồ','Tải hoặc chia sẻ danh thiếp','danh-thiep.html'],
-    ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','gop-chuyen.html#luu-but']
+    ['card','Danh chấn giang hồ','Mang về hoặc truyền tay danh thiếp','danh-thiep.html'],
+    ['guest','Nhất bút thành thơ','Cất một trang bản thảo ở Khách điếm','gop-chuyen.html#luu-but']
   ]
   const root=new URL('../../',document.currentScript.src)
   const boardURL=new URL('thanh-tuu.html',root).href
@@ -200,7 +200,7 @@
     if(notice.showPopover)notice.setAttribute('popover','manual')
     notice.innerHTML=`<div class="stamp" aria-hidden="true"><img alt=""></div>
       <div><small></small><strong role="status" aria-live="polite"></strong><a></a></div>
-      <button aria-label="Đóng thông báo">×</button>`
+      <button aria-label="Đóng tin báo">×</button>`
     notice.querySelector('img').src=new URL('assets/img/small/logo.webp',root)
     const label=item.mail?'Dịch trạm báo tin':item.key?'Cái Bang phong tặng':'Cáo thị mới'
     notice.querySelector('small').textContent=label
@@ -251,7 +251,7 @@
     inbox.innerHTML=`<div class="letters">
       <button aria-label="Đóng phi thư" autofocus>×</button>
       <small>Hội quán Cái Bang</small><h2 id="inbox-label">Phi thư</h2>
-      <label class="mute-letter"><input type="checkbox"> Hiện thông báo nổi</label>
+      <label class="mute-letter"><input type="checkbox"> Hiện tin báo nổi</label>
       <div class="letters-body"></div>
       <a class="quiet">Thành tựu hành tẩu →</a></div>`
     const toggle=inbox.querySelector('input')

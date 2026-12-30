@@ -71,13 +71,13 @@
     el('copy-lot').focus({preventScroll:true})
   }
   el('copy-lot').onclick=async()=>{
-    try{await navigator.clipboard.writeText(copy);el('lot-status').textContent='Đã sao chép quẻ.'}
+    try{await navigator.clipboard.writeText(copy);el('lot-status').textContent='Đã chép quẻ.'}
     catch{
       const range=document.createRange()
       range.selectNodeContents(el('fortune'))
       getSelection().removeAllRanges()
       getSelection().addRange(range)
-      el('lot-status').textContent='Chọn Sao chép để lưu phần chữ đã bôi sáng.'
+      el('lot-status').textContent='Chọn chép để lưu phần chữ đã bôi sáng.'
     }
   }
   sync()

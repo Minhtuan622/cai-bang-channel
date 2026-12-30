@@ -4,7 +4,7 @@ import re
 
 links = {
     './': 'Tổng đàn',
-    'thoai-ban.html': 'Video',
+    'thoai-ban.html': 'Thoại bản',
     'chuyen-giang-ho.html': 'Chuyện giang hồ',
     'nhat-ky-anh.html': 'Nhật ký ảnh',
     've-cai-bang.html': 'Về kênh',
@@ -21,15 +21,15 @@ groups = {
     },
     'hoi-quan.html': {
         'cao-thi.html': 'Cáo thị',
-        'cai-dat.html': 'Cài đặt',
+        'cai-dat.html': 'Bài trí',
         'goc-vui.html': 'Góc vui',
     },
     've-cai-bang.html': {
         'bang-su.html': 'Bang sử',
         'quan-hung.html': 'Quần hùng',
         'do-nghe.html': 'Đồ nghề hành tẩu',
-        'so-tay.html': 'Sổ tay thương hiệu',
-        'thu-vien.html': 'Thư viện truyền thông',
+        'so-tay.html': 'Sổ tay bổn bang',
+        'thu-vien.html': 'Tàng thư các',
     },
 
 }
