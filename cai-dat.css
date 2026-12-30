@@ -6,7 +6,6 @@
 .scene-preview .weather{height:100%}
 .scene-preview .weather canvas{mask-image:none}
 .scene-preview .weather label{display:none}
-.scene-preview .fest-art{left:16%;width:19%}
 .preferences p{font:var(--text-small);margin-top:12px;color:var(--text);opacity:.78}
 .preferences-list{min-width:0}
 .preferences fieldset{margin:0;padding:0 0 24px;border:none;min-width:0}

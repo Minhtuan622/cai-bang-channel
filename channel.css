@@ -344,53 +344,39 @@ header.wrap #theme{font-size:0;display:flex;align-items:center;justify-content:c
  dialog[open] #writ>button{right:2px;top:1px;width:36px;height:36px}
 }
 
-/* Seasonal ornaments stay in the page margins, outside photographs and controls. */
-.fest-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
-.fest-ribbon,.fest-end,.fest-rails{display:none}
+/* Trang trí lễ Tết: khoác lên các phần sẵn có (menu, tiêu đề, thẻ, chân trang), không chen thêm khối. */
 html[data-festival]{--festival:#842e23;--thread:#ffd288;--festival-ink:#ffefd4}
 html[data-palette=gold]{--festival:#683a20;--thread:#edbd70}
 html[data-palette=rose]{--festival:#85394b;--thread:#ffd0a6}
 html[data-palette=jade]{--festival:#23514b;--thread:#f2ce89}
 html[data-palette=bronze]{--festival:#493d33;--thread:#dfc29b}
-html.night[data-festival]{--festival:color-mix(in srgb,#0d1625 53%,var(--band-color,#763429));--festival-ink:#ffdfa8}
-html.night[data-palette=jade]{--band-color:#255450}
-html.night[data-palette=gold]{--band-color:#785027}
-html.night[data-palette=rose]{--band-color:#803453}
-html.night[data-palette=bronze]{--band-color:#473c31}
-[data-festival] .fest-ribbon,[data-festival] .fest-end{
- display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.8vw,34px);text-align:center
+html.night[data-festival]{--festival-ink:#ffdfa8}
+html.night[data-palette=red]{--festival:#4a1f22}
+html.night[data-palette=jade]{--festival:#17363a}
+html.night[data-palette=gold]{--festival:#45301f}
+html.night[data-palette=rose]{--festival:#512737}
+html.night[data-palette=bronze]{--festival:#302a27}
+[data-festival] body{overflow-x:clip}
+[data-festival] header.wrap{padding-bottom:18px}
+[data-festival] header.wrap::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--festival);box-shadow:0 0 0 100vmax var(--festival);clip-path:inset(0 -100vmax)}
+[data-festival] header.wrap::after{content:"";position:absolute;bottom:0;left:50%;width:100vw;height:18px;transform:translateX(-50%);background:var(--fest-edge) repeat-x center top;pointer-events:none}
+[data-festival] header.wrap .logo{background:radial-gradient(closest-side,#fff3d92e,transparent)}
+[data-festival] header.wrap .social>:is(a,button){color:var(--festival-ink)}
+[data-festival] header.wrap .social svg{fill:currentColor}
+[data-festival] header.wrap .social :is(.find,.toggle) svg{fill:none;stroke:currentColor}
+@media(min-width:961px){
+ [data-festival] header.wrap #menu>a,[data-festival] header.wrap .nav-group>:is(a,button){color:var(--festival-ink)}
 }
-[data-festival] .fest-ribbon{
- position:relative;background:linear-gradient(105deg,#0002,transparent 40% 60%,#0002),var(--festival);
- color:var(--festival-ink);min-height:68px;padding:8px 4%;border-block:3px double var(--thread)
+@media(min-width:1280px){
+ [data-festival] header.wrap::before{background:var(--fest-mark) no-repeat left 116px center/46px,var(--fest-mark) no-repeat right 232px center/46px,var(--festival)}
 }
-.fest-ribbon strong,.fest-end p{font:500 clamp(23px,2.1vw,36px)/1.15 'Cormorant Garamond',serif;text-wrap:balance}
-.fest-ribbon small{display:block;font:600 11px/1.45 Manrope,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--thread);margin-top:3px}
-.fest-emblem{height:48px;width:48px;flex:none;overflow:visible}
-.fest-cloud{width:min(21vw,270px);height:auto;color:var(--thread);opacity:.83}
-.fest-cloud:last-child{transform:scaleX(-1)}
-.fest-detail{display:inline-block;margin-inline-start:.32em;vertical-align:middle;line-height:0;pointer-events:none}
-.fest-detail svg{width:.88em;height:.88em}
-[data-festival] .fest-end{padding-block:32px 40px;color:var(--wood-brown)}
-.fest-end .fest-cloud{color:var(--wood-brown);opacity:.48}
-.fest-end p{font-size:clamp(21px,1.8vw,31px);max-width:36ch}
-.fest-end .fest-emblem{width:58px;height:58px}
-.night .fest-emblem,.night .fest-rails svg{filter:drop-shadow(0 0 5px #ffb45340)}
-@media(min-width:1150px){
- [data-festival] .fest-rails{display:block;position:relative;height:0;z-index:1;pointer-events:none}
- .fest-rails svg{position:absolute;top:52px;left:1.2%;width:min(3.4vw,56px);height:auto;overflow:visible;opacity:.86}
- .fest-rails svg:last-child{left:auto;right:1.2%;top:92px}
- .fest-rails:before,.fest-rails:after{content:"";position:absolute;top:0;width:1px;height:56px;left:calc(1.2% + min(1.7vw,28px));background:var(--wood-brown);opacity:.55}
- .fest-rails:after{left:auto;right:calc(1.2% + min(1.7vw,28px));height:96px}
-}
-@media(max-width:760px){
- .fest-cloud{display:none}
- .fest-ribbon .fest-emblem{width:35px;height:35px}
- .fest-ribbon strong{font-size:21px}
- .fest-ribbon small{font-size:10px}
- [data-festival] .fest-ribbon{min-height:58px;padding:7px 10px}
- .fest-detail svg{max-width:32px;max-height:32px}
-}
+[data-festival] main h2{color:var(--festival)}
+html.night[data-festival] main h2{color:var(--thread)}
+[data-festival] .almanac{border-bottom:0;padding-bottom:26px;background:var(--fest-edge) repeat-x left bottom,linear-gradient(var(--festival),var(--festival)) left bottom/100% 18px no-repeat}
+.fest-chip:empty,.fest-end:empty{display:none}
+.fest-chip{font:600 13px/1.5 var(--font-body);color:var(--festival-ink);background:var(--festival);border:1px solid var(--thread);border-radius:99px;padding:5px 14px;margin-right:auto}
+[data-festival] :is(.paths a,#tin-moi article){border-top:4px solid var(--festival)}
+.fest-end{order:-1;width:100%;max-width:40ch;margin:0 0 14px;padding-top:28px;font:italic 500 clamp(20px,1.8vw,28px)/1.3 var(--font-display);background:var(--fest-edge) repeat-x center top,linear-gradient(var(--festival),var(--festival)) top/100% 18px no-repeat}
 
 .almanac,.travel-links,#foot-places,.volume{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
 .almanac{justify-content:space-between;padding-block:16px;border-bottom:1px solid var(--rim)}
