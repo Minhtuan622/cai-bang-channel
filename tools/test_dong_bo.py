@@ -73,3 +73,24 @@ class ImportTest(unittest.TestCase):
         one = daily([], info, '2026-01-01')
         self.assertEqual(daily(one, info, '2026-01-01'), one)
         self.assertEqual(one[0]['views'], 3)
+
+    def test_content_errors(self):
+        from kiem_tra import check_content
+        good = dict(type='event', id='a', title='A', text='B', date='2026-01-01')
+        self.assertEqual(check_content([good]), [])
+        bad = dict(good, date='2026-13-01', place='gone')
+        self.assertEqual(len(check_content([good, bad])), 3)
+
+    def test_subscribers_survive_a_failed_fetch(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import dong_bo
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'data').mkdir()
+            target = Path(folder)/'data'/'thong-ke.json'
+            target.write_text(json.dumps({'subscribers': '74'}))
+            with patch.object(dong_bo, 'ROOT', Path(folder)), patch.object(dong_bo, 'fetch', side_effect=OSError):
+                dong_bo.statistics(b'<feed/>', [], self.channel)
+            self.assertEqual(json.loads(target.read_text())['subscribers'], '74')

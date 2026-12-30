@@ -13,5 +13,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -B -m unittest discover -s tools
       - run: python3 -B tools/dung_trang.py
       - run: python3 -B tools/kiem_tra.py ${{ github.event_name == 'push' && '--offline' || '' }}
