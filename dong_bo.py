@@ -88,6 +88,23 @@ def merge(records, seen, entries):
     return sorted(new, key=lambda r:r['published'], reverse=True) + records
 
 
+def announce(rows, before, now=None):
+    """Thêm cáo thị cho video vừa lên kênh; video cũ nhập bù thì không báo."""
+    now = now or datetime.now(TZ)
+    known = {r['id'] for r in before}
+    news = []
+    for row in rows:
+        if row['type'] != 'video' or row['id'] in known or 'tin-'+row['id'] in known:
+            continue
+        stamp = datetime.fromisoformat(row.get('published') or row['date'])
+        if not stamp.tzinfo:
+            stamp = stamp.replace(tzinfo=TZ)
+        if now - stamp <= timedelta(days=3):
+            news.append(dict(type='news', id='tin-'+row['id'], title='Video mới: '+re.sub(r'\s*#\S+', '', row['title']),
+                             text=row['text'], video=row['video']))
+    return news + rows
+
+
 def large_cover(vid):
     # YouTube returns a small placeholder for videos without a large poster.
     folder = ROOT/'fast'/'video'
@@ -219,7 +236,17 @@ def statistics(xml, rows, channel):
             record.update(views=int(views[1]),asOf=stamp)
     for vid, record in info['videos'].items():
         record['cover'] = any((ROOT/'fast'/'video'/(vid+ext)).is_file() for ext in ('.webp','.jpg'))
+    info['history'] = daily(prior.get('history',[]), info, stamp[:10])
     target.write_text(json.dumps(info,indent=2,sort_keys=True)+'\n')
+
+
+def daily(history, info, day):
+    """Một dòng mỗi ngày, giữ hơn một năm để so theo tuần và tháng."""
+    row = {'date': day, 'videos': len(info['videos']),
+           'views': sum(v.get('views', 0) for v in info['videos'].values())}
+    if info.get('subscribers'):
+        row['subscribers'] = info['subscribers']
+    return [r for r in history if r['date'] != day][-399:] + [row]
 
 
 def public_date(text, vid, channel):
@@ -328,6 +355,7 @@ def run():
         merged=merge(merged,seen,archive)
         seen.update(known)
     print(f'{channel} · Thêm {len(merged)-len(data)} video')
+    merged = announce(merged,data)
     covers(merged)
     statistics(xml or b'<feed/>',merged,channel)
     if merged != data:
