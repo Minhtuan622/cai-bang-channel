@@ -104,7 +104,7 @@ function showLatestTale(parent,item){
    const wide=art==='len-duong'
    const fast=wide?1440:720
    const full=wide?(file.endsWith('-dem.webp')?1254:2172):1024
-   if(!navigator.connection?.saveData){
+   if(!window.bangSaver){
      pic.sizes=wide?'(max-width:760px) 175vw, min(86vw, 1290px)':'(max-width:760px) 118vw, min(57vw, 865px)'
      pic.srcset=full>fast?'fast/'+file+' '+fast+'w, '+file+' '+full+'w':file+' '+full+'w'
    }
