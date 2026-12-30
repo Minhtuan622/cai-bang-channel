@@ -17,7 +17,7 @@
 .dau-hoi h1::before,.dau-hoi h1::after{content:"";width:9%;height:5px;background:var(--go);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
 .dau-hoi h1::before{rotate:180deg}
 .lang>p{font-size:15px;line-height:1.5;margin:0 auto 24px}
-.ban-hoi{position:relative;display:grid;grid-template-columns:repeat(4,1fr);container-type:inline-size}
+.ban-hoi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);container-type:inline-size}
 .tranh-hoi{grid-column:1/-1;aspect-ratio:2;background:var(--canh-hoi) center/100% 100%;box-shadow:0 6px 14px #3c23121c;outline:1px solid var(--go);outline-offset:3px}
 @media(min-width:700px),(min-resolution:1.6dppx){
  .tranh-hoi{--canh-hoi:url(../img/hoi-lang.webp)}
@@ -31,7 +31,7 @@
 .co-hoi{position:absolute;left:var(--x);top:var(--y);translate:-50% -70%;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff1cd;padding:4px 14px 4px 6px;background:#302117;box-shadow:0 3px 6px #22150766;border:1px solid #edc181;white-space:nowrap}
 .co-hoi::after{content:"";position:absolute;top:100%;left:50%;translate:-50%;border:7px solid transparent;border-top-color:#302117}
 .co-hoi b{font:600 clamp(18px,1.8vw,24px)/1.1 var(--font-display)}
-.diem-hoi::before{content:"";position:absolute;left:var(--x);top:var(--y);width:29%;height:18cqw;translate:-50% 0}
+.diem-hoi::before{content:"";position:absolute;left:var(--x);top:var(--y);width:26%;height:18cqw;translate:-50% 0}
 .diem-hoi i{display:inline-grid;place-items:center;font:700 15px var(--font-body);width:26px;height:26px;background:#92341d;color:#fff3d1;border:1px solid #eac388;border-radius:3px;rotate:-4deg}
 .noi-hoi{font:700 12px/26px var(--font-body);text-transform:uppercase;letter-spacing:.13em;color:var(--go)}
 .noi-hoi i{display:none}
@@ -66,3 +66,11 @@
  .diem-hoi strong{font-size:clamp(22px,6vw,28px)}
  .diem-hoi small{max-width:16ch}
 }
+.d5{--x:52%;--y:9cqw}
+.d6{--x:49%;--y:29cqw}
+.d6::before{height:12cqw;width:19%}
+.d5 .co-hoi::before,.d6 .co-hoi::before{content:"";position:absolute;top:calc(100% + 9px);left:50%;translate:-50%;width:clamp(24px,4cqw,52px);aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(1px 2px 2px #34180488)}
+.d5 .co-hoi::before{background-image:url(../img/qua-con.svg);aspect-ratio:2/3}
+.d6 .co-hoi::before{background-image:url(../img/muc/coin.webp)}
+.cong-hoi small{max-width:32ch}
+@media(max-width:620px){.cong-hoi small{max-width:15ch}.d5 .co-hoi::before,.d6 .co-hoi::before{top:calc(100% + 5px);width:20px}}

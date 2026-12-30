@@ -1,0 +1,156 @@
+// Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
+export function throwBall(x,y,wind,t){
+  return [450+(x-450)*t+wind*t*t,490+(y-490)*t-360*t*(1-t)]
+}
+export function strike(x,y,coins){
+  let px=450,py=510,dx=x-px,dy=y-py
+  const distance=Math.hypot(dx,dy)
+  let vx=dx/distance,vy=dy/distance,left=distance
+  const frames=[],hits=[]
+  while(left>0 && px>-35&&px<935&&py>-35&&py<615){
+    const step=Math.min(3,left)
+    px+=vx*step
+    py+=vy*step
+    left-=step
+    for(const c of coins){
+      const d=Math.hypot(c.x-px,c.y-py)
+      if(d>=63||hits.includes(c))continue
+      const nx=(c.x-px)/d,ny=(c.y-py)/d
+      const dot=vx*nx+vy*ny
+      if(dot<=0)continue
+      hits.push(c)
+      vx-=.52*dot*nx
+      vy-=.52*dot*ny
+      const speed=Math.hypot(vx,vy)
+      left*=speed
+      vx/=speed
+      vy/=speed
+    }
+    frames.push([px,py,hits.length])
+  }
+  return {frames,hits}
+}
+
+// Hai cặp cùng hướng để có thể thu cả tám xu trong sáu lượt.
+export function layout(offset){
+  const pair=d=>[[450+d,246],[450+d*1.36,151]]
+  return [...pair(-148+offset),...pair(148+offset),[378,95],[522,95],[450-offset,202],[450+offset,335]]
+}
+
+if(typeof document!=='undefined'){
+  const get=id=>document.getElementById(id)
+  const con=!!get('cot'),field=get('bai'),button=get('choi'),power=get('luc'),aim=get('huong')
+  const controls=[power,aim,button],limit=con?5:6
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+  const shift=(id,x,y,extra='')=>get(id).setAttribute('transform','translate('+x+' '+y+') '+extra)
+  const title=button.textContent
+  let round,score,busy=false,over=false,wind,tx,ty,coins,x,y,drag
+  function guide(){
+    x=450+aim.value*4
+    y=420-3.8*power.value
+    get('huong-so').textContent=aim.value==0?'Giữa':(aim.value<0?'← ':'→ ')+Math.abs(aim.value)
+    get('luc-so').textContent=power.value+'%'
+    shift('tam',x,y)
+    shift('vat',450,con?490:510)
+    get('net').setAttribute('d',con?'M450 490 Q'+(450+x)/2+' '+((490+y)/2-180)+' '+x+' '+y:'M450 510 L'+x+' '+y)
+  }
+  function begin(){
+    score=round=wind=0
+    over=false
+    button.textContent=title
+    aim.value=0
+    power.value=50
+    if(!con){
+      get('tien').replaceChildren()
+      const offset=Math.round(Math.random()*36)-18
+      coins=layout(offset).map(([x,y])=>{
+        const el=document.createElementNS('http://www.w3.org/2000/svg','image')
+        el.setAttribute('href','assets/img/muc/coin.webp')
+        for(const [key,v] of Object.entries({x:x-32,y:y-32,width:64,height:64}))el.setAttribute(key,v)
+        get('tien').append(el)
+        return {x,y,el}
+      })
+    }
+    next('Chạm vào '+(con?'vòng để ngắm, rồi bấm Ném.':'đồng xu để ngắm, rồi bấm Đánh.'))
+  }
+  function next(message){
+    over=round===limit||(!con&&!coins.length)
+    get('diem').textContent='Điểm '+score+'/'+(con?5:8)
+    get('luot').textContent=over?'Hết ván':'Lượt '+(round+1)+'/'+limit
+    get('tin').textContent=message+(over?' '+(score===(con?5:8)?'Trọn vẹn!':'Bạn được '+score+' điểm.'):'')
+    get('tam').style.display=get('net').style.display=over?'none':''
+    busy=false
+    power.disabled=aim.disabled=over
+    button.disabled=false
+    if(over){button.textContent='Chơi lại';get('phong').textContent='';return}
+    if(con){
+      tx=round?255+Math.random()*390:345
+      ty=round?124+Math.random()*140:178
+      wind=[0,34,68,102,136][round]*(Math.random()<.5?-1:1)
+      get('phong').textContent=wind?'Gió '+(wind>0?'→ ':'← ')+['','¼','½','¾','1'][round]+' vòng':'Lặng gió'
+      shift('cot',tx,ty)
+    }else get('phong').textContent='Còn '+coins.length+' xu'
+    guide()
+  }
+  function point(e){
+    if(busy||over||drag!==e.pointerId)return
+    const r=field.firstElementChild.getBoundingClientRect()
+    aim.value=Math.round(((e.clientX-r.left)*900/r.width-450)/4)
+    power.value=Math.round((420-(e.clientY-r.top)*580/r.height)/3.8)
+    guide()
+  }
+  field.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||busy||over)return
+    field.setPointerCapture(e.pointerId)
+    drag=e.pointerId
+    point(e)
+  }
+  field.onpointermove=point
+  field.onlostpointercapture=()=>{drag=null}
+  power.oninput=aim.oninput=guide
+  button.onclick=()=>{
+    if(busy)return
+    if(over){begin();return}
+    busy=true
+    round++
+    for(const c of controls)c.disabled=true
+    get('net').style.display=get('tam').style.display='none'
+    const instant=reduced.matches||document.documentElement.classList.contains('still')
+    const start=performance.now(),duration=con?920:700
+    const shot=con?null:strike(x,y,coins)
+    const dx=x+wind-tx,dy=y-ty
+    let shown=0
+    function frame(now){
+      const t=instant?1:clamp((now-start)/duration,0,1)
+      if(con){
+        const [a,b]=throwBall(x,y,wind,t)
+        shift('vat',a,b,'scale('+(1-.55*t)+') rotate('+(-25*Math.sin(t*6))+')')
+      }else{
+        const index=Math.round((shot.frames.length-1)*(2*t-t*t))
+        const [a,b,n]=shot.frames[index]
+        shift('vat',a,b,'rotate('+Math.round(t*360)+')')
+        while(shown<n){
+          const el=shot.hits[shown++].el
+          if(instant)el.remove()
+          else el.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-46px)',opacity:0}],{duration:280}).onfinish=()=>el.remove()
+        }
+      }
+      if(t<1){requestAnimationFrame(frame);return}
+      let message
+      if(con){
+        const hit=Math.hypot(dx,dy)<=40
+        if(hit)score++
+        message=hit?'Lọt vòng! +1 điểm.':Math.abs(dx)>Math.abs(dy)?(dx>0?'Lệch phải.':'Lệch trái.'):(dy>0?'Ném hơi thấp.':'Ném hơi cao.')
+      }else{
+        score+=shown
+        coins=coins.filter(c=>!shot.hits.includes(c))
+        message=shown?'Thu được '+shown+' xu.':'Trượt rồi!'
+      }
+      get('tin').textContent=message
+      setTimeout(()=>next(message),instant?0:480)
+    }
+    requestAnimationFrame(frame)
+  }
+  begin()
+}
