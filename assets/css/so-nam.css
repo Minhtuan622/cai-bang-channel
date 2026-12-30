@@ -33,3 +33,7 @@
 .nam-tabs a{padding:9px 14px;border:1px solid var(--go);font:var(--text-small)}
 .nam-tabs a:is(:hover,[aria-current]){background:var(--wood-brown);color:var(--giay)}
 .nam-loi{white-space:pre-line}
+/* Giữ chỗ trong lúc chờ nội dung, để phần dưới không bị đẩy. */
+.nam-tabs:empty{min-height:44px}
+.nam-dem:empty{min-height:104px}
+#nam-so{min-height:100vh}
