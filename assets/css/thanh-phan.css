@@ -41,8 +41,8 @@ html{scrollbar-color:var(--wood-brown) transparent}
 }
 
 /* Nút chọn tệp */
-:root input[type=file]{font:inherit;color:var(--text-muted);background:var(--giay);border:1px dashed var(--go);border-radius:2px;padding:7px}
-:root input[type=file]::file-selector-button{font:600 14px/1.4 var(--font-body);margin-right:12px;padding:8px 16px;color:var(--warm-black);background:var(--sunset-amber);border:0;border-radius:2px;cursor:pointer}
+:root :is(main,#studio) input[type=file]{font:inherit;color:var(--text-muted);background:var(--giay);border:1px dashed var(--go);border-radius:2px;padding:7px}
+:root :is(main,#studio) input[type=file]::file-selector-button{font:600 14px/1.4 var(--font-body);margin-right:12px;padding:8px 16px;color:var(--warm-black);background:var(--sunset-amber);border:0;border-radius:2px;cursor:pointer}
 
 /* Mục mở rộng: mũi thẻ xoay khi mở */
 :root summary{list-style:none;cursor:pointer}
