@@ -14,13 +14,17 @@ groups = {
         'chuyen-giang-ho.html#chuyen': 'Ba hồi chuyện ảnh',
         'thoai-ban.html': 'Thoại bản · Video',
         'ky-su.html': 'Giang hồ ký sự',
+        'hau-truong.html': 'Hậu trường',
         'tim-kiem.html': 'Tìm kiếm',
         've-que.html': 'Về quê ăn Tết',
     },
     'hoi-quan.html': {
         'cao-thi.html': 'Cáo thị',
         've-cai-bang.html': 'Về Cái Bang',
+        'bang-su.html': 'Bang sử',
+        'quan-hung.html': 'Quần hùng',
         'so-tay.html': 'Sổ tay thương hiệu',
+        'thu-vien.html': 'Thư viện truyền thông',
         'cai-dat.html': 'Cài đặt',
         'goc-vui.html': 'Góc vui',
     }

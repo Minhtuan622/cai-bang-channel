@@ -17,13 +17,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - run: python3 -B -m unittest test_dong_bo
       - run: python3 dong_bo.py
       - run: python3 tao_trang.py
       - name: Xuất bản khi có thay đổi
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add fast/video content.json youtube.json chuyen sitemap.xml
+          git add fast/video content.json youtube.json chuyen sitemap.xml feed.xml
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

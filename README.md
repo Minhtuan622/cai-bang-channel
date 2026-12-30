@@ -91,3 +91,13 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Sửa truyện trong `stories`, lời nhắn ngẫu nhiên trong `sips` ở `tuu-quan.js`. Nút Nghe kể dùng giọng tiếng Việt có sẵn qua Web Speech API. Tiếng mưa chỉ áp dụng trong quán và không đổi âm cảnh đã lưu.
 - `dich-tram.js` lưu từng thư trong localStorage với tiền tố `cb-envelope-`. Hẹn giờ theo ngày tại Việt Nam (UTC+7). Niêm phong là hiệu ứng và giới hạn mở trong giao diện. Thư không được mã hóa, không gửi lên máy chủ, không đồng bộ hay sao lưu.
 - `menu.js` kiểm tra ngày hẹn khi tải trang, quay lại tab hoặc qua nửa đêm. Chuông Phi thư hiển thị số thư đã đến hạn chưa mở. Nếu tắt thông báo nổi, vẫn có thể mở chuông hoặc vào Dịch trạm → Hòm thư.
+
+### Tự động hóa nội dung
+
+- GitHub Actions → **Đồng bộ YouTube** chạy ở phút 23 mỗi 6 giờ theo UTC, có thể chạy sớm bằng Run workflow. GitHub có thể xếp hàng trễ hoặc tạm ngưng lịch sau 60 ngày kho công khai không hoạt động.
+- Nguồn là RSS công khai của @caibangvlog. YouTube thường chỉ trả về 15 mục gần nhất. Không xóa video cũ khi ra khỏi RSS. Dùng Tổng quản đường nếu cần bổ sung video cũ, sửa mô tả hoặc gỡ video đã ẩn. Mã từng thấy nằm trong youtube.json để không nhập lại video đã gỡ.
+- Tên và mô tả ngắn, ngày đăng theo giờ Việt Nam, nhóm nội dung theo từ khóa, ảnh bìa và trang chia sẻ được lấy hoặc tạo khi nhập. Không ghi đè bản đã sửa. Bộ lọc Shorts nhận diện thẻ #shorts trong tiêu đề.
+- **Cùng câu chuyện** trong trang quản trị ghép video, ký sự và ảnh có cùng tên nhóm. Ký sự dùng đúng đường dẫn của video cũng được liên kết. Các ảnh có sẵn trong Nhật ký có thể chọn làm ảnh ký sự. Một số giải có tên rõ trong tiêu đề sẽ được nhóm tự động.
+- **Bang sử** gom video và ký sự có ngày theo năm. Lời dẫn cột mốc là tùy chọn. **Quần hùng** dùng loại nội dung thành viên, cho phép sửa tên, danh xưng, lời chào và ảnh.
+- **Thư viện truyền thông** dùng logo chính thức và gói nhan-dien/cai-bang.zip. Khi thay tài nguyên gốc, cập nhật cả tệp ZIP.
+- feed.xml gồm tối đa 50 bài và video mới nhất. tao_trang.py tạo lại feed, trang chia sẻ và sitemap. Kiểm tra bằng python3 -B -m unittest test_dong_bo.

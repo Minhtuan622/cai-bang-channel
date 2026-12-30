@@ -12,7 +12,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   results.replaceChildren()
   if(!words.length){found.textContent='';return}
   const list=items.filter(x=>{
-   const hay=plain([x.title,x.text,x.category,x.rubik?'rubik':''].join(' '))
+   const hay=plain([x.title,x.text,x.category,x.series,x.rubik?'rubik':''].join(' '))
    return words.every(w=>hay.includes(w))
   })
   found.textContent=list.length?'Tìm thấy '+list.length+' chuyện.':'Chưa thấy chuyện nào khớp. Thử từ khác ngắn hơn nhé.'

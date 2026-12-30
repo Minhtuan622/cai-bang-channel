@@ -53,18 +53,21 @@ function showRecord(parent,item,detail=false){
 // Each chapter keeps its own painting, in daylight and under the moon.
 const chapterArt={'Du lịch':'hoi-du-ky','Đời thường':'hoi-doi-thuong','Tâm sự':'hoi-tam-su'}
 // New videos fall back to YouTube until their cover is added to fast/video.
+function videoId(url){
+ return url?.match(/(?:[?&]v=|youtu\.be\/|\/(?:shorts|live|embed)\/)([\w-]{11})/)?.[1]
+}
 function videoCover(parent,item){
- const id=item.video.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/)([\w-]{11})/)?.[1]
+ const id=videoId(item.video)
  if(!id)return
  const pic=node('img',parent,'','cover')
  pic.alt=''
  pic.loading='lazy'
  pic.decoding='async'
  pic.onerror=()=>{
-  pic.onerror=()=>pic.remove()
+  pic.onerror=()=>{pic.onerror=null;pic.src='fast/chia-se.jpg'}
   pic.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'
  }
- pic.src='fast/video/'+id+'.webp'
+ pic.src='fast/video/'+id+(item.published?'.jpg':'.webp')
 }
 function showLatestTale(parent,item){
  const art=chapterArt[item.category]||'len-duong'
@@ -85,6 +88,7 @@ function showLatestTale(parent,item){
  node('p',copy,item.text)
  const links=node('div',copy,'','row')
  node('a',links,'Xem trên YouTube','watch').href=item.video
+ node('a',links,'Xem câu chuyện →','quiet').href='chuyen/'+item.id+'.html'
  node('a',links,'Chuyện khác trong Thoại bản →','quiet').href='thoai-ban.html'
  parent.hidden=false
 }
@@ -101,7 +105,7 @@ function showTale(parent,item){
  node('p',copy,[item.category,item.rubik&&'Rubik',item.date?.slice(0,4)].filter(Boolean).join(' · '),'eyebrow')
  node('a',node('h3',copy),item.title).href=item.video
  node('p',copy,item.text)
- pages.then(ids=>{if(ids.includes(item.id))node('a',copy,'Trang riêng để chia sẻ →','quiet').href='chuyen/'+item.id+'.html'})
+ pages.then(ids=>{if(ids.includes(item.id))node('a',copy,item.series?'Cùng loạt · '+item.series+' →':'Trang riêng để chia sẻ →','quiet').href='chuyen/'+item.id+'.html'})
  const link=node('a',row,'Xem ↗','quiet')
  link.href=item.video
  link.setAttribute('aria-label','Xem trên YouTube: '+item.title)
@@ -110,10 +114,10 @@ async function initChannel(){
  const data=await catalog
  const rows=type=>data.filter(x=>x.type===type)
  if(!findId('edit'))window.bangLetters?.bulletins(rows('news'))
- const tales=rows('video').filter(x=>youtubeLink.test(x.video)).sort((a,b)=>(b.date||'').localeCompare(a.date||''))
+ const tales=rows('video').filter(x=>youtubeLink.test(x.video)).sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
  if(findId('chuyen-moi')&&tales.length)showLatestTale(findId('chuyen-moi'),tales[0])
  if(findId('shelves')){
-  const shelves={'Tất cả':()=>true}
+  const shelves={'Tất cả':()=>true,'Shorts':x=>/#shorts?\b/i.test(x.title)}
   for(const name of Object.keys(chapterArt))shelves[name]=x=>x.category===name
   shelves['Đại hội Rubik']=x=>x.rubik
   for(const [name,fits] of Object.entries(shelves)){
@@ -264,10 +268,15 @@ async function initChannel(){
    if(!target.children.length)node('p',target,empty)
   }
  }
- if(document.querySelector('dialog')){
+ if(typeof entries!=='undefined'&&document.querySelector('dialog')){
   const additions=rows('photo').reverse()
-  for(const x of additions)entries.unshift([x.photo,x.category,x.title,x.title,x.text,x.camera,x.date])
+  for(const x of additions)entries.unshift([x.photo,x.category,x.title,x.title,x.text,x.camera,x.date,x])
   items=entries
+  if(grid){
+    const id=new URLSearchParams(location.search).get('anh')
+    const pos=id?entries.findIndex(x=>x[7]?.id===id||x[0]===id):-1
+    if(id&&pos>=0){viewing=entries;show(pos)}
+  }
   if(grid && additions.length){
    document.querySelector('#nhat-ky small').textContent=entries.length+' tấm'
    render()

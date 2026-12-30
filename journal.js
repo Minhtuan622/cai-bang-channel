@@ -243,6 +243,7 @@ function show(i){
   const info=$('#camera')
   info.textContent=[entry[5],entry[6]].filter(Boolean).join(' · ')
   if(entry[7])videoLink(info,entry[7].video)
+  if(entry[7]?.series)node('a',info,'Cùng câu chuyện →','quiet').href='hau-truong.html?nhom='+encodeURIComponent(entry[7].series)
   if(entry[7]?.type==='post')node('a',info,'Đọc ký sự →','quiet').href='bai-viet.html?id='+encodeURIComponent(entry[7].id)
   $('dialog h3').textContent=entry[2]
   $('#chapter-name').textContent=one?'Rút từ tay nải':chapter?.name||''

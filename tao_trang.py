@@ -1,13 +1,17 @@
 """Tạo trang tĩnh cho từng ký sự và video, để liên kết chia sẻ có đúng ảnh và tiêu đề."""
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
+import xml.etree.ElementTree as ET
 from html import escape
+from urllib.parse import quote
 import base64
 import json
 import re
 
 SITE = 'https://minhtuan622.github.io/cai-bang-channel/'
 YOUTUBE = re.compile(r'^https://(www\.)?(youtube\.com|youtu\.be)/')
-VIDEO_ID = re.compile(r'(?:[?&]v=|youtu\.be/|/shorts/)([\w-]{11})')
+VIDEO_ID = re.compile(r'(?:[?&]v=|youtu\.be/|/shorts/|/live/|/embed/)([\w-]{11})')
 root = Path(__file__).parent
 out = root / 'chuyen'
 
@@ -47,6 +51,33 @@ def picture(item):
     return '', SITE + 'fast/chia-se.jpg'
 
 
+def related(item):
+    def code(record):
+        video = VIDEO_ID.search(record.get('video',''))
+        return video[1] if video else None
+    def match(other):
+        return (item.get('series') and item['series']==other.get('series')) or (code(item) and code(item)==code(other))
+    links = []
+    for other in items:
+        if other==item or not match(other):
+            continue
+        name = 'Ký sự' if other['type']=='post' else 'Video'
+        links.append(f'<a href="{other["id"]}.html"><small>{name}</small>{escape(other["title"])} →</a>')
+    if item['type']=='video':
+        for shot in records:
+            if shot['type'] not in ('photo','post') or not shot.get('photo') or not match(shot):
+                continue
+            photo = shot['photo']
+            if re.fullmatch('[a-z]+',photo):
+                href = f'../photos/{photo}.jpg'
+            elif shot['type']=='post':
+                href = f'{shot["id"]}.jpg'
+            else:
+                href = '../nhat-ky-anh.html?anh='+shot['id']
+            links.insert(0,f'<a href="{escape(href)}"><small>Ảnh hậu trường</small>{escape(shot["title"])} ↗</a>')
+    return '<aside class="companions"><h2>Cùng câu chuyện</h2>'+''.join(links)+'</aside>' if links else ''
+
+
 def page(item):
     image, share = picture(item)
     title = escape(item['title'])
@@ -58,10 +89,13 @@ def page(item):
     watch = (f'<a class="watch" href="{escape(video)}">Xem trên YouTube</a>\n'
              if YOUTUBE.match(video) else '')
     back = 'thoai-ban.html">← Thoại bản' if item['type'] == 'video' else 'ky-su.html">← Giang hồ ký sự'
+    if item.get('series'):
+        watch += '<a class="quiet" href="../tim-kiem.html?q='+quote(item['series'])+'">Cùng loạt '+escape(item['series'])+' →</a>'
     return f'''<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<link rel="alternate" type="application/rss+xml" title="Cái Bang Channel" href="https://minhtuan622.github.io/cai-bang-channel/feed.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Cái Bang Channel</title>
 <link rel="canonical" href="{url}">
@@ -97,13 +131,15 @@ def page(item):
 <div class="row">
 {watch}<button class="quiet" id="share">Chia sẻ</button>
 </div>
+{related(item)}
 </article><a class="quiet" href="../{back}</a></main>
 {footer}
 </body></html>
 '''
 
 
-items = [x for x in json.loads((root / 'content.json').read_text())
+records = json.loads((root / 'content.json').read_text())
+items = [x for x in records
          if x.get('type') in ('post', 'friend', 'video') and re.fullmatch(r'[\w-]+', x.get('id', ''))]
 out.mkdir(exist_ok=True)
 for old in out.iterdir():
@@ -117,3 +153,27 @@ text = re.sub(r'<url><loc>[^<]*/chuyen/[^<]*</loc></url>\n', '', sitemap.read_te
 entries = ''.join(f'<url><loc>{SITE}chuyen/{i}.html</loc></url>\n' for i in sorted(x['id'] for x in items))
 sitemap.write_text(text.replace('</urlset>', entries + '</urlset>'))
 print(f'Đã tạo {len(items)} trang trong chuyen/')
+
+# Keep the readers' feed in step with the public video and post pages.
+rss = ET.Element('rss', version='2.0')
+channel = ET.SubElement(rss, 'channel')
+ET.SubElement(channel,'title').text = 'Cái Bang Channel'
+ET.SubElement(channel,'link').text = SITE
+ET.SubElement(channel,'description').text = 'Video và ký sự mới của Cái Bang Channel'
+ET.SubElement(channel,'language').text = 'vi'
+records = sorted((r for r in items if r['type'] in ('post','video')),
+                 key=lambda r:r.get('published') or r.get('date',''), reverse=True)
+for row in records[:50]:
+    article = ET.SubElement(channel,'item')
+    ET.SubElement(article,'title').text = row['title']
+    link = SITE+'chuyen/'+row['id']+'.html'
+    ET.SubElement(article,'link').text = link
+    ET.SubElement(article,'guid').text = link
+    ET.SubElement(article,'description').text = summary(row.get('text',''))
+    if row.get('date'):
+        stamp = datetime.fromisoformat(row.get('published') or row['date'])
+        if not stamp.tzinfo:
+            stamp = stamp.replace(tzinfo=timezone(timedelta(hours=7)))
+        ET.SubElement(article,'pubDate').text = format_datetime(stamp)
+ET.indent(rss)
+ET.ElementTree(rss).write(root/'feed.xml', encoding='utf-8', xml_declaration=True)
