@@ -1,0 +1,68 @@
+/* Cổng vào ở Góc vui và bản đồ Hội làng */
+:root{--canh-hoi:url(../img/small/hoi-lang.webp)}
+:root.night{--canh-hoi:url(../img/small/hoi-lang-dem.webp)}
+.cong-hoi{
+ display:grid;align-content:center;justify-items:start;margin-top:32px;
+ background:linear-gradient(90deg,var(--giay) 2%,color-mix(in srgb,var(--giay) 94%,transparent) 25%,transparent 72%),var(--canh-hoi) center 40%/cover;
+ padding:clamp(20px,3vw,44px);border-block:1px solid var(--go);color:var(--text)
+}
+.cong-hoi span{font:600 clamp(42px,5vw,68px)/1.1 var(--font-display)}
+.cong-hoi small{font-size:15px;margin:8px 0 14px}
+.cong-hoi b{color:#fff5db;background:#89321f;padding:6px 18px;font-size:15px;border:3px double #ffebc4}
+.cong-hoi:hover b{background:#572113}
+.lang{max-width:1280px;margin-bottom:clamp(46px,6vw,90px);text-align:center}
+.dau-hoi{position:relative;margin:26px auto 6px}
+.dau-hoi a{position:absolute;left:0;top:50%;translate:0 -50%;font-size:15px;line-height:44px}
+.dau-hoi h1{display:flex;gap:20px;align-items:center;justify-content:center;font:600 clamp(46px,6vw,74px)/1.1 var(--font-display)}
+.dau-hoi h1::before,.dau-hoi h1::after{content:"";width:9%;height:5px;background:var(--go);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
+.dau-hoi h1::before{rotate:180deg}
+.lang>p{font-size:15px;line-height:1.5;margin:0 auto 24px}
+.ban-hoi{position:relative;display:grid;grid-template-columns:repeat(4,1fr);container-type:inline-size}
+.tranh-hoi{grid-column:1/-1;aspect-ratio:2;background:var(--canh-hoi) center/100% 100%;box-shadow:0 6px 14px #3c23121c;outline:1px solid var(--go);outline-offset:3px}
+@media(min-width:700px),(min-resolution:1.6dppx){
+ .tranh-hoi{--canh-hoi:url(../img/hoi-lang.webp)}
+ .night .tranh-hoi{--canh-hoi:url(../img/hoi-lang-dem.webp)}
+}
+.diem-hoi{display:grid;justify-items:center;align-content:start;margin-top:26px;padding:4px 8px;line-height:1.4}
+.d1{--x:24%;--y:10cqw}
+.d2{--x:83%;--y:10cqw}
+.d3{--x:21%;--y:29cqw}
+.d4{--x:76%;--y:28cqw}
+.co-hoi{position:absolute;left:var(--x);top:var(--y);translate:-50% -70%;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff1cd;padding:4px 14px 4px 6px;background:#302117;box-shadow:0 3px 6px #22150766;border:1px solid #edc181;white-space:nowrap}
+.co-hoi::after{content:"";position:absolute;top:100%;left:50%;translate:-50%;border:7px solid transparent;border-top-color:#302117}
+.co-hoi b{font:600 clamp(18px,1.8vw,24px)/1.1 var(--font-display)}
+.diem-hoi::before{content:"";position:absolute;left:var(--x);top:var(--y);width:29%;height:18cqw;translate:-50% 0}
+.diem-hoi i{display:inline-grid;place-items:center;font:700 15px var(--font-body);width:26px;height:26px;background:#92341d;color:#fff3d1;border:1px solid #eac388;border-radius:3px;rotate:-4deg}
+.noi-hoi{font:700 12px/26px var(--font-body);text-transform:uppercase;letter-spacing:.13em;color:var(--go)}
+.noi-hoi i{display:none}
+.diem-hoi strong{font:600 clamp(26px,2.7vw,37px)/1.25 var(--font-display)}
+.diem-hoi em{font:400 21px var(--font-body);color:var(--go)}
+.diem-hoi small{font-size:14px}
+.diem-hoi:is(:hover,:focus-visible) .co-hoi{background:#8b311b;outline:2px solid #ffefc2;outline-offset:2px}
+.diem-hoi:is(:hover,:focus-visible) .co-hoi::after{border-top-color:#8b311b}
+.diem-hoi:is(:hover,:focus-visible) strong{color:var(--go)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .co-hoi{transition:transform .18s}
+ html:not(.still) .diem-hoi:is(:hover,:focus-visible) .co-hoi{transform:translateY(-4px)}
+}
+@media(max-width:800px){
+ .ban-hoi{grid-template-columns:1fr 1fr}
+ .diem-hoi{margin-top:20px}
+ .diem-hoi small{font-size:13px}
+ .dau-hoi h1::before,.dau-hoi h1::after{display:none}
+}
+@media(max-width:620px){
+ .cong-hoi{background:linear-gradient(90deg,var(--giay),transparent 96%),var(--canh-hoi) center/cover}
+ .cong-hoi small{max-width:148px;line-height:1.6;font-weight:600}
+ .lang{width:92%}
+ .dau-hoi{margin-top:8px}
+ .dau-hoi a{position:static;translate:none;display:block;text-align:left}
+ .lang>p{font-size:14px;max-width:29ch;margin-bottom:16px}
+ .co-hoi{padding:2px;border-radius:4px}
+ .co-hoi b{display:none}
+ .noi-hoi i{display:inline-grid;margin-right:7px;font-size:12px;width:20px;height:20px}
+ .noi-hoi{font-size:11px}
+ .diem-hoi{padding-inline:2px}
+ .diem-hoi strong{font-size:clamp(22px,6vw,28px)}
+ .diem-hoi small{max-width:16ch}
+}
