@@ -1,5 +1,5 @@
 // CSS/JS có phiên bản theo nội dung. HTML và dữ liệu luôn ưu tiên mạng.
-const KHO='cai-bang-v1',TOI_DA=120
+const KHO='cai-bang-v1',TOI_DA=240
 const opened=caches.open(KHO)
 self.addEventListener('install',e=>{
  self.skipWaiting()
@@ -24,10 +24,18 @@ self.addEventListener('fetch',e=>{
    const saved=await cache.match(request)
    if(saved)return {response:saved}
   }
-  try{
+  const load=async()=>{
    const response=await fetch(request)
    const write=response.ok&&cache?keep(cache,request,response.clone()).catch(()=>{}):null
    return {response,write}
+  }
+  // Ảnh và phông đã có thì hiện ngay, rồi âm thầm lấy bản mới cho lần sau.
+  if(cache&&request.cache!=='reload'&&/\/assets\/(img|fonts)\//.test(url.pathname)){
+   const saved=await cache.match(request)
+   if(saved)return {response:saved,write:load().then(t=>t.write).catch(()=>{})}
+  }
+  try{
+   return await load()
   }catch{
    const saved=await cache?.match(request)
    return {response:saved||(request.mode==='navigate'&&await cache?.match('./'))||Response.error()}
