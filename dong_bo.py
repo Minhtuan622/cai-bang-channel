@@ -201,14 +201,41 @@ def statistics(xml, rows, channel):
     target.write_text(json.dumps(info,indent=2,sort_keys=True)+'\n')
 
 
+def public_date(text, vid, channel):
+    """Read structured HTML dates or the explicit publication label under a video."""
+    from html.parser import HTMLParser
+    tags={}
+    class Meta(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            attrs=dict(attrs)
+            if tag in ('meta','link') and 'itemprop' in attrs:
+                tags[attrs['itemprop']]=attrs.get('content',attrs.get('href'))
+    Meta().feed(text)
+    if tags.get('channelId',channel)!=channel or tags.get('videoId',vid)!=vid:
+        return None
+    for field in ('datePublished','uploadDate'):
+        date=tags.get(field)
+        if date and re.match(r'^\d{4}-\d\d-\d\d',date):
+            return datetime.fromisoformat(date.replace('Z','+00:00')).astimezone(TZ).isoformat() if 'T' in date else date
+    for label in re.findall(r'"(?:dateText|publishDateText)"\s*:\s*\{\s*"(?:simpleText|content)"\s*:\s*"([^"]+)"',text):
+        try:
+            return str(datetime.strptime(label,'%b %d, %Y').date())
+        except ValueError:
+            pass
+    return None
+
+
 def archive_date(vid, channel):
     """Read the public release date, never a relative age or the import date."""
-    for path in ('watch?v='+vid, 'shorts/'+vid):
+    for path in ('watch?v='+vid+'&hl=en', 'watch?v='+vid, 'shorts/'+vid):
         try:
             with urlopen(f'{YT}/{path}',timeout=10) as response:
                 text=response.read(6000000).decode(errors='replace')
         except OSError:
             continue
+        if date:=public_date(text,vid,channel):
+            return date
+        print(vid,len(text), 'player', 'ytInitialPlayerResponse' in text, 'meta', 'datePublished' in text,'channel',channel in text,'date label', 'dateText' in text)
         match=re.search(r'var ytInitialPlayerResponse\s*=\s*',text)
         if not match:
             continue
@@ -242,6 +269,7 @@ def history(channel, known):
         title=card.get('title')
         if not title or card.get('availability') in ('private','subscriber_only','premium_only','needs_auth','unlisted') or card.get('live_status') in ('is_upcoming','is_live'):
             continue
+        print(vid,title,card.get('upload_date'),card.get('timestamp'))
         date=archive_date(vid,channel)
         if not date:
             print('::warning::Chưa xác nhận ngày phát hành '+vid)
