@@ -3,7 +3,7 @@
  const date=x=>x.date?.split('-').reverse().join('/')||''
  const photoFor=x=>x.type==='photo'?'nhat-ky-anh.html?anh='+encodeURIComponent(x.id):photoURL(x.photo)
  const number=n=>String(n).padStart(2,'0')
- const list=findId('history-list'),team=findId('team'),behind=findId('behind')
+ const team=findId('team'),behind=findId('behind')
  if(findId('palette')){
    const tokens=await fetch('assets/brand/tokens.json').then(r=>r.json())
    for(const {name,value} of tokens.color.tokens.slice(0,6)){
@@ -20,10 +20,7 @@
  }
  const data=await catalog
  const videos=data.filter(x=>x.type==='video')
- const stories=data.filter(x=>x.type==='post')
- const events=data.filter(x=>x.type==='event')
- const all=[...videos,...stories,...events].sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
- const numbers=findId('numbers')
+  const numbers=findId('numbers')
  if(team){
    const people=data.filter(x=>x.type==='member')
    numbers.textContent=people.length+' thành viên'
@@ -46,43 +43,6 @@
      node('h2',card,x.title)
      node('p',card,x.text)
    })
- }
- if(list){
-   numbers.textContent=videos.length+' video　·　'+stories.length+' ký sự'
-   const years=[...new Set(all.map(x=>x.date?.slice(0,4)).filter(Boolean))]
-   const dates=findId('years')
-   for(const year of years){
-     node('a',dates,year).href='#nam-'+year
-     const group=node('section',list)
-     group.id='nam-'+year
-     const heading=node('div',group)
-     node('h2',heading,year)
-     const entries=all.filter(x=>x.date?.startsWith(year))
-     const notes=node('div',group)
-     const first=entries.find(x=>x.type==='event')||entries.find(x=>x.milestone)||entries[0]
-     const feature=node(first.type==='event'?'div':'a',notes,'','feature')
-     if(first.type!=='event')feature.href=linkTo(first)
-     if(first.type==='video')videoCover(feature,first)
-     else if(first.photo)node('img',feature).src=thumbnail(first.photo)
-     const copy=node('div',feature)
-     node('small',copy,date(first)+' · '+(first.category||'Cột mốc'),'eyebrow')
-     node('h3',copy,first.title)
-     node('p',copy,first.milestone||(first.type==='event'?first.text:first.text.split('\n')[0]))
-     for(const x of entries.filter(x=>x!==first)){
-       if(x.type==='event'){
-         const row=node('div',notes,'','entry')
-         node('small',row,date(x)+' · Cột mốc')
-         const caption=node('span',row,x.title)
-         node('small',caption,x.text,'milestone')
-         continue
-       }
-       const a=node('a',notes,'','entry')
-       a.href=linkTo(x)
-       node('small',a,date(x)+' · '+(x.type==='video'?'Video':'Ký sự'))
-       const item=node('span',a,x.title+' →')
-       if(x.milestone)node('small',item,x.milestone,'milestone')
-     }
-   }
  }
  if(behind){
    const shots=data.filter(x=>['post','photo'].includes(x.type))

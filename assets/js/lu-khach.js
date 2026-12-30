@@ -1,6 +1,6 @@
 (()=>{
  const base=new URL('../../',document.currentScript.src)
- const places={'hoi-dap.html':'Hỏi đáp','bang-su.html':'Bang sử','quan-hung.html':'Quần hùng','thu-vien.html':'Thư viện truyền thông','hau-truong.html':'Hậu trường','':'Tổng đàn','tuu-quan.html':'Tửu quán','dich-tram.html':'Dịch trạm','chuyen-giang-ho.html':'Chuyện giang hồ','nhat-ky-anh.html':'Nhật ký ảnh','ban-do.html':'Bản đồ hành tẩu','hoi-quan.html':'Hội quán','ve-que.html':'Về quê ăn Tết','so-nam.html':'Sổ cuối năm','do-nghe.html':'Đồ nghề hành tẩu','ve-cai-bang.html':'Về Cái Bang','so-tay.html':'Sổ tay thương hiệu','gop-chuyen.html':'Góp chuyện','thoai-ban.html':'Thoại bản','ky-su.html':'Giang hồ ký sự','xin-que.html':'Xin quẻ','danh-thiep.html':'Danh thiếp','thanh-tuu.html':'Thành tựu','cao-thi.html':'Cáo thị','luu-but.html':'Khách điếm','bang-huu.html':'Bằng hữu','goc-vui.html':'Góc vui'}
+ const places={'bang-su.html':'Bang sử','quan-hung.html':'Quần hùng','thu-vien.html':'Thư viện truyền thông','hau-truong.html':'Hậu trường','':'Tổng đàn','tuu-quan.html':'Tửu quán','dich-tram.html':'Dịch trạm','chuyen-giang-ho.html':'Chuyện giang hồ','nhat-ky-anh.html':'Nhật ký ảnh','ban-do.html':'Bản đồ hành tẩu','hoi-quan.html':'Hội quán','ve-que.html':'Về quê ăn Tết','do-nghe.html':'Đồ nghề hành tẩu','ve-cai-bang.html':'Về Cái Bang','so-tay.html':'Sổ tay thương hiệu','gop-chuyen.html':'Góp chuyện','thoai-ban.html':'Thoại bản','ky-su.html':'Giang hồ ký sự','xin-que.html':'Xin quẻ','danh-thiep.html':'Danh thiếp','thanh-tuu.html':'Thành tựu','cao-thi.html':'Cáo thị','goc-vui.html':'Góc vui'}
  const path=location.pathname.slice(base.pathname.length).replace(/^index\.html$/,'')
  const place=path.startsWith('chuyen/') && !document.querySelector('.lost')?'chuyen-giang-ho.html':path
  const dayMs=86400000
@@ -27,7 +27,7 @@
    let list={},persistent=true
    try{list=JSON.parse(localStorage.getItem(key))||{}}catch{persistent=false}
    const days=new Set(Array.isArray(list.days)?list.days:[])
-   const visited=new Set(Array.isArray(list.visited)?list.visited:[])
+   const visited=new Set(Array.isArray(list.visited)?list.visited.filter(x=>Object.hasOwn(places,x)):[])
    if(Object.hasOwn(places,place)&&(!days.has(today)||!visited.has(place))){
      days.add(today)
      visited.add(place)

@@ -18,7 +18,6 @@ groups = {
         'hau-truong.html': 'Hậu trường',
         've-que.html': 'Về quê ăn Tết',
         'chuyen/du-ky.html': 'Tủ du ký',
-        'so-nam.html': 'Sổ cuối năm',
     },
     'hoi-quan.html': {
         'cao-thi.html': 'Cáo thị',
@@ -31,13 +30,12 @@ groups = {
         'do-nghe.html': 'Đồ nghề hành tẩu',
         'so-tay.html': 'Sổ tay thương hiệu',
         'thu-vien.html': 'Thư viện truyền thông',
-        'hoi-dap.html': 'Hỏi đáp',
     },
 
 }
 # Các trang trong Góc vui không nằm trên menu nhưng vẫn thuộc Hội quán.
-vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'dau-chan.html', 'tuu-quan.html',
-       'dich-tram.html', 'luu-but.html', 'gop-chuyen.html', 'bang-huu.html'}
+vui = {'xin-que.html', 'danh-thiep.html', 'thanh-tuu.html', 'tuu-quan.html',
+       'dich-tram.html', 'gop-chuyen.html'}
 root = Path(__file__).resolve().parent.parent / 'pages'
 header = re.compile(r'<header class="wrap">.*?</header>', re.S)
 template = header.search((root / 'chinh' / 'index.html').read_text()).group()

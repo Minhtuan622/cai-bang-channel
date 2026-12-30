@@ -138,6 +138,6 @@ def render(years,groups,picture,video_id,save):
         dates=sorted({r['date'][:4] for r in rows if r.get('date')})
         intro=g['intro'] or next((r['text'].split('\n')[0] for r in rows if r.get('text') and r['type']=='post'),'')
         body=hero('Du ký  ·  '+' / '.join(dates),g['name'],intro,count(rows),'hoi-du-ky')
-        body+='<div class="volume-tabs"><a href="du-ky.html">← Tủ du ký</a>'+''.join(f'<a href="../so-nam.html?nam={y}">Nhìn lại {y}</a>' for y in dates if y in years)+'</div>'
+        body+='<div class="volume-tabs"><a href="du-ky.html">← Tủ du ký</a>'+''.join(f'<a href="../bang-su.html?nam={y}">Nhìn lại {y}</a>' for y in dates if y in years)+'</div>'
         body+=parts(rows)
         save(key,g['name'],intro or count(rows),body,cover(rows))

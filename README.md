@@ -50,7 +50,7 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 ## Mỗi tính năng một trang
 
-`hoi-quan.html` và `chuyen-giang-ho.html` là trang dẫn lối. Từng tính năng nằm ở trang riêng: `xin-que`, `danh-thiep`, `thanh-tuu`, `dau-chan`, `cao-thi`, `luu-but`, `bang-huu`, `thoai-ban`, `ky-su`. Khi thêm tính năng, tạo trang mới, thêm vào `sync_menu.py`, thẻ lối vào ở trang dẫn, `lu-khach.js` và `sitemap.xml`. `redirects.js` chuyển các liên kết dạng `#` cũ sang trang mới.
+`hoi-quan.html` và `chuyen-giang-ho.html` là trang dẫn lối. Từng tính năng nằm ở trang riêng: `xin-que`, `danh-thiep`, `thanh-tuu`, `cao-thi`, `thoai-ban`, `ky-su`. Khi thêm tính năng, tạo trang mới, thêm vào `sync_menu.py`, thẻ lối vào ở trang dẫn, `lu-khach.js` và `sitemap.xml`. `redirects.js` chuyển các liên kết dạng `#` cũ sang trang mới.
 
 `tim-kiem.html` tìm trong video và ký sự của `data/content.json`, không phân biệt dấu. Nút kính lúp trên thanh đầu trang dẫn tới đó.
 
@@ -158,9 +158,9 @@ Chỉ làm sau khi đã mua tên miền, ví dụ `caibangchannel.vn`.
 3. Trong kho → Settings → Pages, nhập tên miền ở Custom domain rồi bật Enforce HTTPS khi ô này sáng.
 4. Đổi mọi địa chỉ `https://minhtuan622.github.io/cai-bang-channel/` và đường dẫn `/cai-bang-channel/` (trang 404, `sitemap.xml`, `tao_trang.py`, `kiem_tra.py`) sang tên miền mới, chạy lại `tao_trang.py`, rồi khai báo lại trong Google Search Console.
 
-### Sổ cuối năm và Tủ du ký
+### Bang sử và Tủ du ký
 
-Mỗi lần dựng trang, `tools/du_ky.py` đọc nội dung, album địa danh và ngày chụp trong nhật ký. Trang `so-nam.html?nam=2023` mở một năm cụ thể. Chỉ tư liệu có ngày mới vào sổ.
+Mỗi lần dựng trang, `tools/du_ky.py` đọc nội dung, album địa danh và ngày chụp trong nhật ký. Trang `bang-su.html?nam=2023` mở một năm cụ thể. Chỉ tư liệu có ngày mới vào sổ.
 Trong quản trị, điền cùng tên ở ô **Tủ du ký** để gom bài, ảnh và video. Nội dung chung mã YouTube cũng đi cùng nhau. Các địa danh có ít nhất hai tư liệu được gom riêng, có thể trải qua nhiều năm. Mở `chuyen/du-ky.html` để xem các cuốn sau khi dựng.
 
 ### Nét vẽ giao diện

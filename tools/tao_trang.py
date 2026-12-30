@@ -254,7 +254,7 @@ def save_edition(key,title,description,body,lead):
 {icons}
 {header}
 <main class="wrap volumes"><article data-kind="volume">{body}</article>
-<div class="endpaper"><a href="../so-nam.html">Các năm</a><button id="share">Chia sẻ trang này ↗</button><a href="du-ky.html">Tủ du ký</a></div>
+<div class="endpaper"><a href="../bang-su.html">Các năm</a><button id="share">Chia sẻ trang này ↗</button><a href="du-ky.html">Tủ du ký</a></div>
 </main>
 {footer}
 </body></html>'''
