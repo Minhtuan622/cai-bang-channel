@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
 concurrency:
   group: tao-trang
   cancel-in-progress: false
@@ -21,15 +20,11 @@ jobs:
       - name: Cài công cụ đọc danh sách video công khai
         run: echo 'yt-dlp==2026.12.12 --hash=sha256:76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974' | python3 -m pip install --require-hashes --no-deps -r /dev/stdin
       - run: python3 tools/dong_bo.py
-      - run: python3 tools/tao_trang.py
       - name: Xuất bản khi có thay đổi
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          git add data assets/img/small/video chuyen sitemap.xml feed.xml
+          git add data assets/img/small/video
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Đồng bộ video và trang chia sẻ"
           git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
