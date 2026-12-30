@@ -201,6 +201,58 @@ def statistics(xml, rows, channel):
     target.write_text(json.dumps(info,indent=2,sort_keys=True)+'\n')
 
 
+def archive_date(vid, channel):
+    """Read the public release date, never a relative age or the import date."""
+    for path in ('watch?v='+vid, 'shorts/'+vid):
+        try:
+            with urlopen(f'{YT}/{path}',timeout=10) as response:
+                text=response.read(6000000).decode(errors='replace')
+        except OSError:
+            continue
+        match=re.search(r'var ytInitialPlayerResponse\s*=\s*',text)
+        if not match:
+            continue
+        try:
+            player,_=json.JSONDecoder().raw_decode(text[match.end():])
+        except ValueError:
+            continue
+        meta=player.get('microformat',{}).get('playerMicroformatRenderer',{})
+        details=player.get('videoDetails',{})
+        if details.get('videoId',vid)!=vid or meta.get('externalChannelId',details.get('channelId'))!=channel:
+            continue
+        date=meta.get('publishDate') or meta.get('uploadDate')
+        if date:
+            return datetime.fromisoformat(date.replace('Z','+00:00')).astimezone(TZ).isoformat() if 'T' in date else date
+    return None
+
+
+def history(channel, known):
+    from yt_dlp import YoutubeDL
+    # Flat metadata only. The uploads playlist follows continuation pages.
+    opts=dict(extract_flat=True,skip_download=True,quiet=True,socket_timeout=15)
+    with YoutubeDL(opts) as yt:
+        playlist=yt.extract_info(f'{YT}/playlist?list=UU{channel[2:]}',download=False)
+    cards={r['id']:r for r in playlist['entries'] if r and re.fullmatch(r'[a-zA-Z0-9_-]{11}',r.get('id',''))}
+    print('Danh sách tải lên:',len(cards),'video, chưa đối chiếu:',len(cards.keys()-known))
+    if not cards.keys() & known:
+        raise ValueError('Không khớp danh sách tải lên')
+    for vid,card in cards.items():
+        if vid in known or card.get('channel_id') not in (None,channel):
+            continue
+        title=card.get('title')
+        if not title or card.get('availability') in ('private','subscriber_only','premium_only','needs_auth','unlisted') or card.get('live_status') in ('is_upcoming','is_live'):
+            continue
+        date=archive_date(vid,channel)
+        if not date:
+            print('::warning::Chưa xác nhận ngày phát hành '+vid)
+            continue
+        if date>datetime.now(TZ).isoformat():
+            continue
+        print('Bổ sung',vid,date)
+        yield dict(type='video',id=vid,title=title,date=date[:10],published=date,
+                   video=f'{YT}/watch?v={vid}',text='Xem trọn video trên kênh Cái Bang.',**classify(title))
+
+
 def run():
     source, state = ROOT/'content.json', ROOT/'youtube.json'
     data = json.loads(source.read_text())
@@ -214,6 +266,13 @@ def run():
     if not cfg and not any(x['id'] in {r['id'] for r in data if r['type']=='video'} for x in entries):
         raise ValueError('Chưa khớp video với danh mục hiện tại')
     merged = merge(data, seen, entries)
+    known = seen | {m[1] for r in merged if r['type']=='video' and (m:=ID.search(r.get('video','')))}
+    try:
+        archive=list(history(channel,known))
+    except Exception as error:
+        print('::warning::Không đọc được kho video, vẫn nhập RSS:',error)
+    else:
+        merged=merge(merged,seen,archive)
     print(f'{channel} · Thêm {len(merged)-len(data)} video')
     covers(merged)
     statistics(xml,merged,channel)

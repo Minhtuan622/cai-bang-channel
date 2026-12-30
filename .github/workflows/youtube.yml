@@ -12,12 +12,14 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
       - run: python3 -B -m unittest test_dong_bo
+      - name: Cài công cụ đọc danh sách video công khai
+        run: echo 'yt-dlp==2026.12.12 --hash=sha256:76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974' | python3 -m pip install --require-hashes --no-deps -r /dev/stdin
       - run: python3 dong_bo.py
       - run: python3 tao_trang.py
       - name: Xuất bản khi có thay đổi
