@@ -39,7 +39,7 @@
   document.addEventListener('focusin', event => {
     if (event.target === toggle) return
     if (!menu.contains(event.target)) setMenu(false)
-    else if (!event.target.closest('.nav-group')?.querySelector('.expand[aria-expanded=true]')) expand(null)
+    else if (!mobile.matches && !event.target.closest('.nav-group')?.querySelector('.expand[aria-expanded=true]')) expand(null)
   })
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return
