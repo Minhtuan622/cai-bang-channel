@@ -8,12 +8,6 @@
 .more-scrolls{border-block:1px solid var(--rim);padding:22px 0}
 .archives a:not(.watch):hover{text-decoration:underline;text-underline-offset:4px}
 .archives h2{font:600 clamp(32px,3vw,46px)/1.16 var(--font-display);margin-bottom:14px}
-#years{justify-content:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:32px}
-#years a{font:600 23px/1 var(--font-display);border:1px solid var(--go);padding:10px 20px;background:var(--giay)}
-#history-list section{display:grid;grid-template-columns:18% 82%;scroll-margin-top:16px}
-#history-list h2{position:sticky;top:12px;color:var(--wood-brown);font-size:clamp(42px,5vw,76px)}
-#history-list section>div+div{padding:0 0 58px 6%;border-left:1px solid var(--go);position:relative}
-#history-list section>div+div:before{content:'';position:absolute;left:-7px;top:24px;width:13px;height:13px;background:var(--sunset-amber);transform:rotate(45deg)}
 .feature,.entry,.clip{display:flex;align-items:center;gap:24px;padding-bottom:18px}
 .feature img{width:32%;aspect-ratio:1.65;object-fit:cover}
 .feature h3{font-weight:600;margin:4px 0 10px}
@@ -49,13 +43,9 @@
  .opening>img{height:auto;aspect-ratio:2}
  .opening{gap:32px}
  #team{grid-template-columns:repeat(2,1fr)}
- #history-list section{display:block}
- #history-list h2{position:static}
  .feature,.entry{display:block}
  .feature img{width:100%}
  .entry small{display:block}
- #years a{padding:10px 13px}
- #years{gap:7px}
  .clip{gap:14px}
  .clip img{width:28%}
 }

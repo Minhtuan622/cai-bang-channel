@@ -33,7 +33,8 @@
 <script src="assets/js/phong-chieu.js" defer></script>
 <script src="assets/js/channel.js" defer></script>
 <link rel="stylesheet" href="assets/css/su-quan.css">
-<script src="assets/js/su-quan.js" defer></script>
+<script src="assets/js/so-nam.js" defer></script>
+<link rel="stylesheet" href="assets/css/so-nam.css">
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -53,7 +54,6 @@
 <a href="hau-truong.html">Hậu trường</a>
 <a href="ve-que.html">Về quê ăn Tết</a>
 <a href="chuyen/du-ky.html">Tủ du ký</a>
-<a href="so-nam.html">Sổ cuối năm</a>
 </div></div>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
 <div class="nav-group"><button class="expand parent-active" type="button" aria-expanded="false" aria-controls="ve-cai-bang-links">Về kênh</button><div class="subnav" id="ve-cai-bang-links" hidden>
@@ -63,7 +63,6 @@
 <a href="do-nghe.html">Đồ nghề hành tẩu</a>
 <a href="so-tay.html">Sổ tay thương hiệu</a>
 <a href="thu-vien.html">Thư viện truyền thông</a>
-<a href="hoi-dap.html">Hỏi đáp</a>
 </div></div>
 <div class="nav-group"><button class="expand" type="button" aria-expanded="false" aria-controls="hoi-quan-links">Hội quán</button><div class="subnav" id="hoi-quan-links" hidden>
 <a href="hoi-quan.html">Hội quán</a>
@@ -80,13 +79,18 @@
 <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu chính"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
 </div>
 </header>
-<main class="wrap archives">
+<main class="archives">
+<div class="wrap">
  <div class="opening">
- <div><p class="eyebrow">Những năm tháng ấy</p><h1>Bang sử</h1><p>Hồi đầu, tụi mình xách máy đi một vòng Bình Long. Lật lại từng năm, bạn sẽ gặp cả chảo chả cá, ly cà phê và mấy cục Rubik.</p><div id="numbers"></div></div>
+ <div><p class="eyebrow">Những năm tháng ấy</p><h1>Bang sử</h1><p>Hồi đầu, tụi mình xách máy đi một vòng Bình Long. Lật lại từng năm, bạn sẽ gặp cả chảo chả cá, ly cà phê và mấy cục Rubik.</p></div>
  <img data-day="assets/img/small/len-duong.webp" data-night="assets/img/small/len-duong-dem.webp" alt="">
  </div>
- <nav id="years" aria-label="Chọn năm"></nav><div id="history-list"></div>
- <div class="more-scrolls"><a href="quan-hung.html">Quần hùng →</a><a href="hau-truong.html">Hậu trường →</a><a href="thu-vien.html">Thư viện truyền thông →</a></div>
+</div>
+<section class="wrap chapters"><p class="eyebrow">Gấp sổ một năm</p>
+<p class="note">Mời chư vị lần giở từng tháng.</p>
+<div class="nam-tabs"></div><dl class="nam-dem" id="nam-dem"></dl></section>
+<div class="wrap nam-so" id="nam-so"><p class="note">Đang mở tay nải…</p></div>
+<div class="wrap"><div class="more-scrolls"><a href="thoai-ban.html">Thoại bản →</a><a href="nhat-ky-anh.html">Nhật ký ảnh →</a><a href="quan-hung.html">Quần hùng →</a><a href="hau-truong.html">Hậu trường →</a><a href="thu-vien.html">Thư viện truyền thông →</a></div></div>
 </main>
 <footer class="wrap">
 <div class="wrap farewell">

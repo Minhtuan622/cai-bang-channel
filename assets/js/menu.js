@@ -92,7 +92,7 @@
     ['map','Vạn dặm đường','Ghé từng điểm trên Bản đồ hành tẩu','ban-do.html#hanh-trinh'],
     ['fortune','Thiên cơ tử','Lắc ống quẻ ở Hội quán','xin-que.html'],
     ['card','Danh chấn giang hồ','Tải hoặc chia sẻ danh thiếp','danh-thiep.html'],
-    ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','luu-but.html']
+    ['guest','Nhất bút thành thơ','Lưu một trang nháp ở Khách điếm','gop-chuyen.html#luu-but']
   ]
   const root=new URL('../../',document.currentScript.src)
   const boardURL=new URL('thanh-tuu.html',root).href

@@ -30,6 +30,9 @@
 <script src="assets/js/le-hoi.js" defer></script>
 <script src="assets/js/gop-chuyen.js" defer></script>
 <link rel="stylesheet" href="assets/css/channel.css">
+<script src="assets/js/hanh-tau.js" defer></script>
+<script src="assets/js/phong-chieu.js" defer></script>
+<script src="assets/js/channel.js" defer></script>
 
 </head>
 <body id="top">
@@ -50,7 +53,6 @@
 <a href="hau-truong.html">Hậu trường</a>
 <a href="ve-que.html">Về quê ăn Tết</a>
 <a href="chuyen/du-ky.html">Tủ du ký</a>
-<a href="so-nam.html">Sổ cuối năm</a>
 </div></div>
 <a href="nhat-ky-anh.html">Nhật ký ảnh</a>
 <div class="nav-group"><button class="expand" type="button" aria-expanded="false" aria-controls="ve-cai-bang-links">Về kênh</button><div class="subnav" id="ve-cai-bang-links" hidden>
@@ -60,7 +62,6 @@
 <a href="do-nghe.html">Đồ nghề hành tẩu</a>
 <a href="so-tay.html">Sổ tay thương hiệu</a>
 <a href="thu-vien.html">Thư viện truyền thông</a>
-<a href="hoi-dap.html">Hỏi đáp</a>
 </div></div>
 <div class="nav-group"><button class="expand parent-active" type="button" aria-expanded="false" aria-controls="hoi-quan-links">Hội quán</button><div class="subnav" id="hoi-quan-links" hidden>
 <a href="hoi-quan.html">Hội quán</a>
@@ -118,6 +119,10 @@
       <a class="quiet" href="https://m.me/caibangchannel" target="_blank" rel="noopener noreferrer">Nhắn cho Cái Bang ↗</a>
     </section>
   </div>
+<div class="wrap solo-block narrow"><section id="luu-but"><h2>Khách điếm</h2><p>Đề đôi câu vào sổ lưu bút. Bản nháp chỉ ở trên máy bạn. Muốn đăng lên sổ chung, hãy gửi qua Messenger để Cái Bang duyệt.</p><div id="notes" class="cho"></div>
+<form id="guest" class="paper"><label>Bút danh<input name="by" maxlength="44" required></label><label>Để lại đôi lời<textarea name="words" maxlength="600" required></textarea></label>
+<div id="guest-preview"></div><div class="row"><button type="button" id="keep-note" class="watch">Lưu nháp</button><button type="button" id="forget-note" hidden>Xóa bản nháp</button></div><button>Sao chép lưu bút</button><p role="status"></p><a class="quiet" href="https://m.me/caibangchannel" target="_blank" rel="noopener">Mở Messenger để dán và gửi ↗</a></form></section>
+<section id="bang-huu"><h2>Chuyện của bằng hữu</h2><div id="friends" class="cho"></div><p>Anh em trong bang sẽ đọc và hỏi ý bạn trước khi đăng. Nếu muốn giữ chuyện riêng, cứ dặn một câu trong tin nhắn.</p><a class="quiet" href="#story">Gửi một tấm bưu thiếp →</a></section></div>
 </main>
 <footer class="wrap">
 <div class="wrap farewell">

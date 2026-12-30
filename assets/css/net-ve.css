@@ -86,11 +86,7 @@ main :is(.opening,.landscape,.binding,.chapters,.scroll-art) .eyebrow:before{bor
 .record.prose[data-kind=post],.passage>div{background:linear-gradient(90deg,var(--rim),transparent 10px),linear-gradient(var(--giay-net),var(--giay-net)),var(--tho);padding:clamp(18px,4vw,44px);box-shadow:0 4px 18px var(--bong);border-right:1px solid var(--rim)}
 .record.prose[data-kind=post]>h1+p::first-letter,.passage h3+p::first-letter{font:600 2.1em/1 var(--font-display);color:var(--son)}
 .moc{outline:1px solid currentColor;outline-offset:3px;border-radius:4px 8px 3px 7px}
-#years a,.nam-tabs a{border-radius:2px;box-shadow:inset 0 3px var(--rim)}
 .nam-tabs a[aria-current]{background:#853323;color:#fff5d8;border:3px double #e8ba7d;rotate:-2deg}
-#history-list section>div+div:before,.nam-thang li:before{border-radius:2px;background:var(--son);border:2px solid var(--giay);outline:1px solid var(--son);rotate:-5deg}
-#history-list h2{padding-bottom:26px;background:url(../img/net-muc.svg) no-repeat bottom 16px left/77% 8px}
-#history-list section>div+div{padding-right:2%}
 #team article{box-shadow:0 4px 16px var(--bong)}
 #team .portrait{border-bottom:1px solid var(--go);mask-image:linear-gradient(#000 88%,#0008)}
 .night #team .portrait{filter:brightness(.88) saturate(.84)}
@@ -225,4 +221,3 @@ html:not([data-festival]) #menu .expand:is(:hover,[aria-expanded=true],.parent-a
 }
 @media(max-height:640px){#menu .subnav::after{aspect-ratio:5}}
 /* Gạch mực dưới năm ở Bang sử: ban đêm mực đen chìm vào nền nên đổi sang nét gỗ. */
-.night #history-list h2{background-image:linear-gradient(var(--go),var(--go));background-size:77% 3px}

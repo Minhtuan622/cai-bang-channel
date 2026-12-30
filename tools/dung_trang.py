@@ -56,6 +56,23 @@ def version_assets():
             page.write_text(updated)
 
 
+# Trang đã gom vào trang khác: địa chỉ cũ vẫn dẫn tới đúng chỗ.
+DA_GOM = {'so-nam.html': 'bang-su.html', 'dau-chan.html': 'thanh-tuu.html#dau-chan',
+          'luu-but.html': 'gop-chuyen.html#luu-but', 'bang-huu.html': 'gop-chuyen.html#bang-huu',
+          'hoi-dap.html': 've-cai-bang.html'}
+
+
+def redirects():
+    for old, new in DA_GOM.items():
+        path, _, anchor = new.partition('#')
+        (SITE / old).write_text(
+            '<!doctype html>\n<html lang="vi"><meta charset="utf-8"><title>Đã dời trang · Cái Bang Channel</title>'
+            '<meta name="robots" content="noindex">'
+            f'<script>location.replace("{path}"+location.search+(location.hash||"{"#" + anchor if anchor else ""}"))</script>'
+            f'<noscript><meta http-equiv="refresh" content="0; url={new}"></noscript>'
+            f'<a href="{new}">Trang này đã dời, bấm để ghé.</a></html>\n')
+
+
 def build():
     shutil.rmtree(SITE, ignore_errors=True)
     for folder in ('assets', 'data'):
@@ -67,6 +84,7 @@ def build():
         shutil.copy2(source, target)
     subprocess.run([sys.executable, '-B', REPO / 'tools' / 'tao_trang.py'], check=True)
     version_assets()
+    redirects()
 
 
 if __name__ == '__main__':

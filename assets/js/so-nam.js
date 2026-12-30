@@ -1,4 +1,4 @@
-// Sổ cuối năm: gom video, bài viết và cột mốc trong năm từ kho nội dung, nên tự cập nhật khi có chuyện mới.
+// Bang sử: gom video, bài viết và cột mốc trong năm từ kho nội dung, nên tự cập nhật khi có chuyện mới.
 (async()=>{
 
   const so=document.getElementById('nam-so'),dem=document.getElementById('nam-dem')
@@ -15,13 +15,12 @@
     trang=await fetch('chuyen/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])
   }catch{so.textContent='Không tải được nội dung. Hãy tải lại trang.';return}
   const years=Object.keys(kho).sort().reverse()
-  const requested=new URLSearchParams(location.search).get('nam')
+  const requested=new URLSearchParams(location.search).get('nam')||location.hash.match(/^#nam-(\d{4})$/)?.[1]
   const NAM=years.includes(requested)?requested:years[0]
   if(!NAM){baoTrong(so,'Chưa có chuyện nào được ghi.');return}
   const {rows:muc,books,heading}=kho[NAM]
   const tabs=document.querySelector('.nam-tabs')
-  document.querySelector('h1').textContent='Sổ cuối năm '+NAM
-  document.title='Sổ cuối năm '+NAM+' · Cái Bang Channel'
+  if(requested)document.title='Bang sử '+NAM+' · Cái Bang Channel'
   if(heading){
     document.querySelector('.chapters .eyebrow').textContent=heading[0]
     document.querySelector('.chapters .note').textContent=heading[1]
