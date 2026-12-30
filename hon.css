@@ -1,0 +1,33 @@
+/* Bốn buổi trên tranh Tổng đàn */
+.tu-thoi{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:multiply}
+html:not(.night) .hero[data-period=som] .tu-thoi{background:linear-gradient(180deg,#c9d8ee99,#f6dcd466 55%,transparent)}
+html:not(.night) .hero[data-period=chieu] .tu-thoi{background:linear-gradient(180deg,#f0a45a80,#f6c27a55 60%,#d9885044)}
+html:not(.night) .hero[data-period=dem] .tu-thoi{background:linear-gradient(180deg,#8b93b880,#c9b8a844)}
+.night .tu-thoi{mix-blend-mode:screen}
+.night .hero[data-period=som] .tu-thoi{background:linear-gradient(0deg,#6a4a5a55,transparent 60%)}
+.night .hero[data-period=chieu] .tu-thoi{background:linear-gradient(0deg,#8a4a2a55,transparent 65%)}
+
+/* Mây trôi, nước gợn, đèn lồng đung đưa */
+.tu-thoi .may{position:absolute;left:-30%;width:28%;height:9%;top:14%;border-radius:50%;background:#fff;filter:blur(22px);opacity:.75;animation:may-troi 70s linear infinite}
+.tu-thoi .may+.may{top:34%;width:20%;animation-duration:105s;animation-delay:-52s;opacity:.55}
+.night .tu-thoi .may{background:#8fa6cc;opacity:.3}
+.tu-thoi .nuoc{position:absolute;left:36%;bottom:3%;width:15%;height:9%;background:repeating-linear-gradient(0deg,transparent 0 5px,#ffffffb0 5px 6px);mask:radial-gradient(closest-side,#000,transparent);animation:nuoc-gon 3.5s linear infinite}
+.tu-thoi .den{position:absolute;top:0;left:47%;width:clamp(22px,2.4vw,36px);height:clamp(50px,5.4vw,81px);color:#5a2c14;transform-origin:top center;animation:den-dua 5s ease-in-out infinite}
+@keyframes may-troi{to{translate:560% 0}}
+@keyframes nuoc-gon{to{background-position:0 12px}}
+@keyframes den-dua{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+@media(max-width:760px){.tu-thoi .den{left:auto;right:5%;top:42%}.tu-thoi .nuoc{left:12%;width:30%}}
+@media(prefers-reduced-motion:reduce){.tu-thoi .may,.tu-thoi .nuoc{display:none}.tu-thoi .den{animation:none}}
+.still .tu-thoi .may,.still .tu-thoi .nuoc,.still .weather canvas:not(.moon-shade){display:none}
+.still .tu-thoi .den{animation:none}
+.still *,.still *::before,.still *::after{animation:none!important}
+
+/* Lời đề từ */
+.de-tu{text-align:center;padding-block:26px 6px}
+.de-tu p{font:500 clamp(24px,2.6vw,34px)/1.35 var(--font-display);margin:0 auto 6px;max-width:34ch}
+.de-tu cite{font-style:normal;font-size:14px;color:var(--wood-brown)}
+
+/* Dấu mộc đỏ cuối ký sự */
+.moc{display:grid;place-content:center;width:74px;height:74px;margin:28px 0 8px auto;rotate:-5deg;color:#a8321f;border:3px solid;border-radius:6px;outline:1px solid;outline-offset:-7px;font:700 19px/1.1 var(--font-display);text-transform:uppercase;text-align:center;opacity:.88}
+.night .moc{color:#e2735c}
+.preferences .switches label{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px}

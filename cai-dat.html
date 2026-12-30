@@ -28,6 +28,8 @@
 <script src="weather.js" defer></script>
 <script src="le-hoi.js" defer></script>
 <script src="cai-dat.js" defer></script>
+<link rel="stylesheet" href="hon.css">
+<script src="hon.js" defer></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -97,6 +99,12 @@
    <legend>Trang trí lễ hội</legend>
    <select aria-label="Trang trí lễ hội" id="festival-setting"></select>
    <p>Chọn một dịp để xem thử trong tab này. Chọn “Theo lịch Việt Nam” để trang tự thay áo đúng ngày.</p>
+  </fieldset>
+  <fieldset class="switches">
+   <legend>Chuyển động và dữ liệu</legend>
+   <label>Tranh chuyển động<input type="checkbox" role="switch" id="motion-setting"></label>
+   <label>Tiết kiệm dữ liệu<input type="checkbox" role="switch" id="saver-setting"></label>
+   <p>Tắt chuyển động để đỡ tốn pin. Tiết kiệm dữ liệu dùng ảnh nhẹ hơn và tắt luôn chuyển động, hợp khi dùng mạng di động.</p>
   </fieldset>
   <fieldset id="am-canh">
    <legend>Âm cảnh giang hồ</legend>

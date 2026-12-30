@@ -109,3 +109,7 @@ Bản đồ sử dụng đường bờ biển Natural Earth 1:50m (public domain
 - Trong [Quản trị](quan-tri.html), xem tổng quan và các mục cần kiểm tra sau khi mở bản thảo. Chọn loại mốc Bang sử để thêm sự kiện độc lập. Nút **Xem trước** không lưu hoặc xuất bản.
 - Trình phát chỉ kết nối YouTube khi khách bấm xem. Tiến độ lưu trong trình duyệt theo từng video với tiền tố `cb-watch-`. Liên kết chia sẻ mở YouTube ở giây đã chọn.
 - Sau khi đổi menu hoặc mẫu bài, chạy `python3 sync_menu.py` và `python3 tao_trang.py`. Ảnh chia sẻ của các trang chính nằm trong `fast/share/`.
+
+## Cái hồn của trang
+
+`hon.js` và `hon.css` lo tranh Tổng đàn đổi theo bốn buổi, mây, nước, đèn lồng, lời đề từ và dấu mộc. Lời đề từ là loại nội dung "Lời đề từ" trong Tổng quản đường, chỉ nhập câu anh em đã nói thật; chưa có câu nào thì khối này ẩn. Cài đặt cho tắt chuyển động và bật tiết kiệm dữ liệu.

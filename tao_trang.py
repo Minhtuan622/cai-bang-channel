@@ -120,6 +120,8 @@ def page(item):
                 image, share = '../'+poster, SITE+poster
                 break
     title = escape(item['title'])
+    seal = ('<div class="moc" role="img" aria-label="Dấu mộc Cái Bang"><span>Cái</span><span>Bang</span></div>\n'
+            if item['type'] in ('post', 'friend') else '')
     description = escape(summary(item.get('text', '')))
     url = f'{SITE}chuyen/{item["id"]}.html'
     meta = ' · '.join(filter(None, [item.get('category'), '/'.join(reversed(item.get('date', '').split('-')))]))
@@ -163,6 +165,7 @@ def page(item):
 <script src="../le-hoi.js" defer></script>
 <script src="../hanh-tau.js" defer></script>
 <link rel="stylesheet" href="../channel.css">
+<link rel="stylesheet" href="../hon.css">
 <script src="../phong-chieu.js" defer></script>
 <script src="../chia-se.js" defer></script>
 </head>
@@ -173,7 +176,7 @@ def page(item):
 {img}<div class="eyebrow">{escape(meta)}</div>
 <h1 class="page-title">{title}</h1>
 <p>{escape(item.get('text', ''))}</p>
-<div class="row">
+{seal}<div class="row">
 {watch}<button class="quiet" id="share">Chia sẻ</button>
 </div>
 {related(item)}{recommend(item)}

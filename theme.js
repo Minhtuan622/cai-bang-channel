@@ -18,7 +18,11 @@
  let {night,manual}=loadTheme()
  root.classList.toggle('night',night)
  // The full artwork lives beside fast/. Keep the compact files on data saver.
- const compact=navigator.connection?.saveData
+ let saver=Boolean(navigator.connection?.saveData)
+ try{saver=saver||localStorage.getItem('cb-saver')==='1'}catch{}
+ window.bangSaver=saver
+ root.classList.toggle('saver',saver)
+ const compact=saver
  const original=src=>compact?src:src.replace(/^fast\//,'')
  // Start just the selected cover before the parser reaches the gallery.
  if(document.currentScript.dataset.hero){
@@ -65,7 +69,7 @@
    // Fetch the alternate theme only when the visitor reaches for the switch.
    let warmed=false
    function warmTheme(){
-     if(warmed || navigator.connection?.saveData)return
+     if(warmed || saver)return
      warmed=true
      for(const item of art){
        if(item.img.getBoundingClientRect().top>innerHeight)continue
