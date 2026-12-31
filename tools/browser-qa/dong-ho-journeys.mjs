@@ -17,7 +17,17 @@ try{
    await context.route('**/*',route=>{let allowed=false;try{allowed=new URL(route.request().url()).origin===base.origin}catch{}return allowed?route.continue():route.abort()})
    await context.addInitScript(({sentinels})=>{if(location.origin==='null')return;if(!sessionStorage.getItem('dh-qa-seed')){for(const [k,v] of Object.entries(sentinels))localStorage.setItem(k,v);sessionStorage.setItem('dh-qa-seed','1')}localStorage.setItem('bang-night','false')},{sentinels})
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000)
-   const activate=loc=>touch?loc.tap():loc.click(),canvas=page.locator('#dh-canvas')
+   const canvas=page.locator('#dh-canvas')
+   const activate=async loc=>{
+     if(!touch)return loc.click()
+     await loc.scrollIntoViewIfNeeded()
+     await loc.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+     await loc.tap()
+   }
+   const stage=async expected=>{
+     await page.waitForFunction(value=>document.getElementById('dh-canvas')?.dataset.stage===value,expected)
+     assert.equal(await canvas.getAttribute('data-stage'),expected)
+   }
    const point=async(x,y)=>{await canvas.scrollIntoViewIfNeeded();const r=await canvas.boundingBox();return {x:r.x+x*r.width/720,y:r.y+y*r.height/540}}
    const drag=async(x,y,xx,yy)=>{
      const a=await point(x,y),b=await point(xx,yy)
@@ -58,21 +68,25 @@ try{
        }
        assert.equal(await page.locator('#dh-place').isDisabled(),false)
        await activate(page.locator('#dh-place'))
-       assert.equal(await canvas.getAttribute('data-stage'),'align')
+       await stage('align')
        if(i===1){
          await activate(page.locator('[data-align="right"]'))
+         await page.waitForFunction(()=>document.getElementById('dh-offset')?.textContent.includes('ngang +4 · dọc 0'))
          await activate(page.locator('[data-align="right"]'))
+         await page.waitForFunction(()=>document.getElementById('dh-offset')?.textContent.includes('ngang +8 · dọc 0'))
          await activate(page.locator('[data-align="up"]'))
+         await page.waitForFunction(()=>document.getElementById('dh-offset')?.textContent.includes('ngang +8 · dọc +4'))
          assert.match(await page.locator('#dh-offset').textContent(),/ngang \+8 · dọc \+4/)
          await page.locator('.dh-board').screenshot({path:resolve(out,'dong-ho-align-'+width+'.png')})
        }else await activate(page.locator('#dh-center'))
        await activate(page.locator('#dh-rub'))
-       assert.equal(await canvas.getAttribute('data-stage'),'rub')
+       await stage('rub')
        assert.equal(await page.locator('#dh-peel').isDisabled(),true)
        if(i===0)await drag(235,225,375,225)
        else for(const y of [140,240,340,430])await drag(85,y,635,y)
        assert.equal(await page.locator('#dh-peel').isDisabled(),false)
        await activate(page.locator('#dh-peel'))
+       await stage(i===3?'done':'ink')
        if(i===0){
          await page.waitForFunction(before=>document.getElementById('dh-preview')?.toDataURL()!==before,firstImage)
          await page.locator('.dh-print').screenshot({path:resolve(out,'dong-ho-first-layer-'+width+'.png')})
@@ -89,6 +103,9 @@ try{
      assert.deepEqual(layers.map(x=>x.plate),['vang','do','luc','muc'])
      assert.equal(layers[1].dx,8);assert.equal(layers[1].dy,4)
      assert.ok(layers[0].coverage.some(x=>x>0));assert.ok(layers[0].coverage.some(x=>x===0))
+     // Physical block cell (x=255,y=225) is outside the initial keyboard dab.
+     // Its mirrored print cell must receive ink and rubbing from the real drag.
+     assert.ok(layers[0].coverage[7*24+15]>0,'actual drag transferred ink outside keyboard dab')
      row.firstCoverage=layers[0].coverage.filter(x=>x>0).length;row.layers=layers.length
      const [download]=await Promise.all([page.waitForEvent('download'),activate(page.locator('#dh-download'))])
      assert.equal(download.suggestedFilename(),'tranh-dong-ho-cai-bang.png')

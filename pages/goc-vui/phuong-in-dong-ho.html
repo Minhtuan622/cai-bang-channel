@@ -36,18 +36,6 @@
 <h2 id="dh-workshop-heading">Ván in của phường</h2>
 <p id="dh-stage-caption" class="dh-caption">Ván vàng · chấm mực lên phần nổi</p>
 <div class="dh-board"><canvas id="dh-canvas" width="720" height="540" tabindex="0" aria-label="Bàn in tương tác: chấm mực, đặt giấy, căn dấu và chà giấy" aria-describedby="dh-help dh-keys"></canvas></div>
-<div class="dh-controls">
-<label for="dh-pressure">Lực chấm và chà <output id="dh-pressure-label">Vừa</output></label><input id="dh-pressure" type="range" min="20" max="100" step="10" value="60">
-<label for="dh-radius">Bề rộng tay xoa <output id="dh-radius-label">Vừa</output></label><input id="dh-radius" type="range" min="42" max="114" step="12" value="78">
-</div>
-<p class="dh-note" id="dh-help">Kéo trên ván để chấm mực; một vùng được chấm nhiều lần sẽ đậm hơn.</p>
-<details class="dh-keys"><summary>Điều khiển bằng bàn phím</summary><p id="dh-keys">Đặt tiêu điểm lên mặt ván. Dùng mũi tên di chuyển điểm chấm/chà; nhấn Space để chấm hoặc chà tại điểm đó. Giữ Shift cùng mũi tên để thao tác liên tục. Ở bước căn giấy, mũi tên dịch giấy từng nấc, hay dùng các nút căn giấy bên dưới. Không cần thao tác đúng giờ.</p></details>
-</div>
-<div class="dh-panel">
-<h2>Chim bên sen</h2><p class="dh-note">Họa tiết minh họa tự thiết kế cho Hội làng, không phải bản sao tranh cổ.</p>
-<ol id="dh-plate-list" class="dh-plates" aria-label="Thứ tự các ván in"></ol>
-<div class="dh-print"><canvas id="dh-preview" width="720" height="540" role="img" aria-label="Tờ tranh sau các lượt in đã bóc"></canvas></div>
-<p id="dh-impressions" class="dh-caption">Chưa bóc lượt in nào.</p>
 <div class="dh-actions">
 <button id="dh-place" class="dh-primary" type="button" disabled>Đặt giấy</button>
 <button id="dh-rub" class="dh-primary" type="button" hidden>Bắt đầu chà giấy</button>
@@ -62,6 +50,18 @@
 </div>
 <div class="dh-actions"><button type="button" id="dh-reset-plate">Lau ván, làm lại</button><button type="button" id="dh-undo-peel" disabled>In lại ván trước</button></div>
 <p id="dh-status" role="status"></p>
+<div class="dh-controls">
+<label for="dh-pressure">Lực chấm và chà <output id="dh-pressure-label">Vừa</output></label><input id="dh-pressure" type="range" min="20" max="100" step="10" value="60">
+<label for="dh-radius">Bề rộng tay xoa <output id="dh-radius-label">Vừa</output></label><input id="dh-radius" type="range" min="42" max="114" step="12" value="78">
+</div>
+<p class="dh-note" id="dh-help">Kéo trên ván để chấm mực; một vùng được chấm nhiều lần sẽ đậm hơn.</p>
+<details class="dh-keys"><summary>Điều khiển bằng bàn phím</summary><p id="dh-keys">Đặt tiêu điểm lên mặt ván. Dùng mũi tên di chuyển điểm chấm/chà; nhấn Space để chấm hoặc chà tại điểm đó. Giữ Shift cùng mũi tên để thao tác liên tục. Ở bước căn giấy, mũi tên dịch giấy từng nấc, hay dùng các nút căn giấy bên dưới. Không cần thao tác đúng giờ.</p></details>
+</div>
+<div class="dh-panel">
+<h2>Chim bên sen</h2><p class="dh-note">Họa tiết minh họa tự thiết kế cho Hội làng, không phải bản sao tranh cổ.</p>
+<ol id="dh-plate-list" class="dh-plates" aria-label="Thứ tự các ván in"></ol>
+<div class="dh-print"><canvas id="dh-preview" width="720" height="540" role="img" aria-label="Tờ tranh sau các lượt in đã bóc"></canvas></div>
+<p id="dh-impressions" class="dh-caption">Chưa bóc lượt in nào.</p>
 <div class="dh-finish" id="dh-finish" hidden>
 <label for="dh-name">Tên bản in (không bắt buộc)</label><input id="dh-name" type="text" maxlength="40" autocomplete="off" placeholder="Bản in của tôi">
 <div class="dh-actions"><button class="dh-primary" id="dh-save" type="button">Lưu tranh</button><button id="dh-copy" type="button" disabled>Lưu bản sao</button><button id="dh-download" type="button">Tải PNG</button></div>
