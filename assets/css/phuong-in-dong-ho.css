@@ -62,3 +62,11 @@
 .dh-ink-preview figcaption{font-size:12px;line-height:1.4;text-align:center;color:var(--text-muted);margin:4px 0}
 @media(max-width:560px){.dh-ink-panel{grid-template-columns:minmax(0,1fr) 104px;gap:6px;padding:8px}.dh-ink-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.dh-ink-panel{grid-template-columns:minmax(0,1fr)}.dh-ink-options{grid-template-columns:repeat(3,minmax(0,1fr))}.dh-ink-preview{max-width:132px;justify-self:center}}
+
+/* Tính năng tùy chọn lưu riêng bản đang in, không làm mất vùng thao tác. */
+.dh-draft-panel{padding:8px 11px;margin:8px 0 12px;border:1px solid var(--rim);background:var(--giay)}
+.dh-draft-panel h3{font:600 20px/1.25 var(--font-display);margin:0 0 6px}
+.dh-draft-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.dh-draft-actions button{flex:1 1 auto;padding:6px 9px}
+.phuong-in-dong-ho #dh-draft-toggle[aria-pressed=true]{outline:2px solid var(--go);outline-offset:-2px;background:color-mix(in srgb,var(--go) 12%,var(--giay))}
+.dh-draft-panel .dh-note{margin:6px 0 0;font-size:13px}
