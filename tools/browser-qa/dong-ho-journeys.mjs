@@ -17,12 +17,32 @@ try{
    await context.route('**/*',route=>{let allowed=false;try{allowed=new URL(route.request().url()).origin===base.origin}catch{}return allowed?route.continue():route.abort()})
    await context.addInitScript(({sentinels})=>{if(location.origin==='null')return;if(!sessionStorage.getItem('dh-qa-seed')){for(const [k,v] of Object.entries(sentinels))localStorage.setItem(k,v);sessionStorage.setItem('dh-qa-seed','1')}localStorage.setItem('bang-night','false')},{sentinels})
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000)
+   // One CDP input session per page: do not detach after a gesture and mix
+   // independent touchscreen helpers. These are real trusted touch events.
+   const input=touch?await context.newCDPSession(page):null
+   await page.addInitScript(()=>{
+     const trace=[];window.__dhQaTrace=trace
+     for(const type of ['pointerdown','pointerup','pointercancel','gotpointercapture','lostpointercapture','touchstart','touchend','touchcancel','mousedown','mouseup','click']){
+       document.addEventListener(type,e=>{
+         const target=e.target
+         const item={type,target:target?.id||target?.tagName,clientX:e.clientX??null,clientY:e.clientY??null,pointerId:e.pointerId??null,pointerType:e.pointerType??null,primary:e.isPrimary??null,captured:!!target?.hasPointerCapture?.(e.pointerId),touches:e.touches?.length??null,stage:document.getElementById('dh-canvas')?.dataset.stage??null,scrollY:window.scrollY,trusted:e.isTrusted}
+         queueMicrotask(()=>{item.prevented=e.defaultPrevented})
+         trace.push(item);if(trace.length>200)trace.shift()
+       },true)
+     }
+   })
    const canvas=page.locator('#dh-canvas')
    const activate=async loc=>{
      if(!touch)return loc.click()
      await loc.scrollIntoViewIfNeeded()
      await loc.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
-     await loc.tap()
+     const hit=await loc.evaluate(e=>{
+       const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,target=document.elementFromPoint(x,y)
+       return {x,y,ok:target===e||e.contains(target),target:target?.id||target?.tagName}
+     })
+     assert.ok(hit.ok,'touch tap target is obscured by '+hit.target)
+     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hit.x,y:hit.y,id:1,radiusX:2,radiusY:2,force:.5}]})
+     await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
    }
    const stage=async expected=>{
      await page.waitForFunction(value=>document.getElementById('dh-canvas')?.dataset.stage===value,expected)
@@ -32,10 +52,11 @@ try{
    const drag=async(x,y,xx,yy)=>{
      const a=await point(x,y),b=await point(xx,yy)
      if(touch){
-       const cdp=await context.newCDPSession(page)
-       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1,radiusX:2,radiusY:2,force:.5}]})
-       for(let n=1;n<=12;n++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(b.x-a.x)*n/12,y:a.y+(b.y-a.y)*n/12,id:1,radiusX:2,radiusY:2,force:.5}]})
-       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach()
+       const hit=await canvas.evaluate((e,p)=>document.elementFromPoint(p.x,p.y)===e,a)
+       assert.ok(hit,'touch drag does not start on the block')
+       await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1,radiusX:2,radiusY:2,force:.5}]})
+       for(let n=1;n<=12;n++)await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(b.x-a.x)*n/12,y:a.y+(b.y-a.y)*n/12,id:1,radiusX:2,radiusY:2,force:.5}]})
+       await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
      }else{await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:12});await page.mouse.up()}
    }
    try{
@@ -116,7 +137,7 @@ try{
      assert.deepEqual(await record(page),saved)
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow after reopen')
      assert.deepEqual(errors,[]);row.ok=true
-   }catch(e){row.error=e.stack||String(e);process.exitCode=1;await page.screenshot({path:resolve(out,'dong-ho-fail-'+width+'.png'),fullPage:true}).catch(()=>{})}
+   }catch(e){row.error=e.stack||String(e);row.events=await page.evaluate(()=>window.__dhQaTrace||[]).catch(()=>[]);process.exitCode=1;await page.screenshot({path:resolve(out,'dong-ho-fail-'+width+'.png'),fullPage:true}).catch(()=>{})}
    finally{report.push(row);await context.close()}
  }
 }finally{await browser.close();writeFileSync(resolve(out,'dong-ho-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2))}

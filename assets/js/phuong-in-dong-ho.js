@@ -83,14 +83,18 @@ export function installDongHo(doc=document,win=window){
  const force=e=>pressure()*(e?.pointerType==='pen'&&e.pressure>0?.7+.6*e.pressure:1)
  canvas.addEventListener('pointerdown',e=>{
    if(stroke||sheet.stage==='done'||e.button!==0||!e.isPrimary)return
-   e.preventDefault();canvas.focus({preventScroll:true});const p=position(e);cursor=p;stroke={id:e.pointerId,previous:sheet,last:p,dx:sheet.dx,dy:sheet.dy,origin:p}
-   try{canvas.setPointerCapture(e.pointerId)}catch{}
+   // touch-action:none already suppresses scrolling gestures on the worktable.
+   // Do not cancel a touch pointerdown: its compatibility click state must not
+   // leak into the next button tap. Touch pointers have implicit capture.
+   if(e.pointerType!=='touch'){e.preventDefault();canvas.focus({preventScroll:true})}
+   const p=position(e);cursor=p;stroke={id:e.pointerId,previous:sheet,last:p,dx:sheet.dx,dy:sheet.dy,origin:p}
+   if(e.pointerType!=='touch')try{canvas.setPointerCapture(e.pointerId)}catch{}
    if(sheet.stage!=='align')sheet=brushSheet(sheet,p.x,p.y,force(e),radius())
    requestDraw()
  })
  canvas.addEventListener('pointermove',e=>{
    if(!stroke||stroke.id!==e.pointerId)return
-   e.preventDefault();const p=position(e);cursor=p
+   if(e.pointerType!=='touch')e.preventDefault();const p=position(e);cursor=p
    if(sheet.stage==='align'){
      sheet=setRegistration(sheet,stroke.dx+p.x-stroke.origin.x,stroke.dy-p.y+stroke.origin.y)
    }else sheet=brushLine(sheet,stroke.last,p,force(e),radius())
@@ -99,7 +103,9 @@ export function installDongHo(doc=document,win=window){
  function finish(e,cancel=false){
    if(!stroke||stroke.id!==e.pointerId)return
    if(cancel)sheet=stroke.previous
-   stroke=null;update()
+   stroke=null
+   try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)}catch{}
+   update()
  }
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true))
  canvas.addEventListener('focus',requestDraw);canvas.addEventListener('blur',requestDraw)
