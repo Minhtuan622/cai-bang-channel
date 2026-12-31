@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gánh tò he · Cái Bang Channel</title>
+<link rel="canonical" href="https://minhtuan622.github.io/cai-bang-channel/ganh-to-he.html">
+<meta name="description" content="Tự tay nặn tò he từ những khối bột màu bên Hội làng Cái Bang.">
+<meta property="og:title" content="Gánh tò he · Cái Bang Channel">
+<meta property="og:description" content="Một góc làng quê để tự tay tạo những con tò he đầy màu sắc.">
+<meta property="og:url" content="https://minhtuan622.github.io/cai-bang-channel/ganh-to-he.html">
+<meta property="og:image" content="https://minhtuan622.github.io/cai-bang-channel/assets/img/small/share/hoi-lang.jpg">
+<meta property="og:image:alt" content="Hội làng Cái Bang">
+<meta property="og:locale" content="vi_VN">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="assets/img/small/icon.png">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/channel.css">
+<link rel="stylesheet" href="assets/css/ganh-to-he.css">
+<script src="assets/js/menu.js" defer></script>
+<script type="module" src="assets/js/ganh-to-he.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
+</svg>
+<header class="wrap"></header>
+<main class="wrap ganh-to-he">
+<div class="tohe-dau"><a href="hoi-lang.html">← Hội làng</a><p class="eyebrow">Dưới bóng gốc đa</p><h1>Gánh tò he</h1><p>Bột gạo, màu sắc, vài ngón tay và một hình hài do chính bạn nặn nên.</p></div>
+<section id="tohe-workshop" class="tohe-workshop" aria-labelledby="tohe-heading">
+<div class="tohe-stage">
+<figure class="tohe-scene">
+<div class="tohe-sculpt">
+<canvas id="tohe-canvas" width="720" height="600" tabindex="0" aria-label="Mặt bàn nặn tò he, thao tác bằng chuột, cảm ứng hoặc bàn phím" aria-describedby="tohe-gesture tohe-keys">Trình duyệt cần hỗ trợ canvas để nặn tò he.</canvas>
+</div>
+<button type="button" class="tohe-bowl tohe-bowl-son" data-bowl="son" aria-label="Lấy bột đỏ son từ bát" title="Lấy bột đỏ son"></button>
+<button type="button" class="tohe-bowl tohe-bowl-vang" data-bowl="vang" aria-label="Lấy bột vàng nghệ từ bát" title="Lấy bột vàng nghệ"></button>
+<button type="button" class="tohe-bowl tohe-bowl-luc" data-bowl="luc" aria-label="Lấy bột xanh lá từ bát" title="Lấy bột xanh lá"></button>
+<button type="button" class="tohe-bowl tohe-bowl-cham" data-bowl="cham" aria-label="Lấy bột chàm từ bát" title="Lấy bột chàm"></button>
+<button type="button" class="tohe-bowl tohe-bowl-trang" data-bowl="trang" aria-label="Lấy bột trắng gạo từ bát" title="Lấy bột trắng gạo"></button>
+<button type="button" class="tohe-bowl tohe-bowl-nau" data-bowl="nau" aria-label="Lấy bột nâu đất từ bát" title="Lấy bột nâu đất"></button>
+</figure>
+<div class="tohe-caption"><span id="tohe-selected">Chưa chọn khối bột</span><span id="tohe-pieces">0 / 18 khối</span></div>
+<div id="tohe-toolbar" class="tohe-toolbar" role="group" aria-label="Cách nặn bột">
+<button type="button" data-tool="shape" aria-pressed="true">Nặn / kéo</button>
+<button type="button" data-tool="roll" aria-pressed="false">Vo tròn</button>
+<button type="button" data-tool="press" aria-pressed="false">Ấn vân tay</button>
+<button type="button" data-tool="move" aria-pressed="false">Di chuyển / ghép</button>
+</div>
+<p id="tohe-gesture" class="tohe-hint">Chạm khối bột rồi kéo cạnh ra ngoài hoặc vào trong để nặn.</p>
+<details class="tohe-keys"><summary>Hướng dẫn bàn phím</summary><p id="tohe-keys">Chọn khối bột ở danh sách. Đặt tiêu điểm trên mặt bàn. Với Nặn / kéo, dùng mũi tên để kéo cạnh tương ứng, giữ Shift để thu cạnh vào. Với Vo tròn, dùng phím mũi tên để vo. Với Di chuyển / ghép, dùng mũi tên để dịch khối. Với Ấn vân tay, dùng mũi tên để dịch điểm ấn và phím Space để tạo vân. Có thể hoàn tác sau từng thao tác.</p></details>
+</div>
+<div class="tohe-panel">
+<h2 id="tohe-heading">Bàn tay người nặn</h2>
+<p class="tohe-note">Mô phỏng bột mềm hai chiều: nặn từng khối, ghép nhiều khối chồng lên nhau để tạo một hình của riêng bạn.</p>
+<div class="tohe-colors" role="group" aria-label="Màu bột mới" id="tohe-colors"></div>
+<label for="tohe-size">Lượng bột mới <output id="tohe-size-label" for="tohe-size">Vừa</output></label>
+<input id="tohe-size" type="range" min="24" max="88" step="4" value="48">
+<div class="tohe-actions"><button class="tohe-primary" type="button" id="tohe-add">Lấy bột mới</button><button type="button" id="tohe-recolor">Đổi màu khối chọn</button></div>
+<label for="tohe-piece-select">Khối bột đang nặn</label><select id="tohe-piece-select"><option value="">Chưa có khối bột</option></select>
+<label for="tohe-strength">Lực nặn <output id="tohe-strength-label" for="tohe-strength">Vừa</output></label>
+<input id="tohe-strength" type="range" min="20" max="100" step="10" value="60">
+<div class="tohe-actions"><button type="button" id="tohe-front">Đưa lên trước</button><button type="button" id="tohe-remove">Bỏ khối</button></div>
+<div class="tohe-actions"><button type="button" id="tohe-undo" disabled>Hoàn tác</button><button type="button" id="tohe-redo" disabled>Làm lại</button></div>
+<label class="tohe-stick"><input id="tohe-stick" type="checkbox" checked> Gắn que tre</label>
+<label for="tohe-name">Tên tò he (không bắt buộc)</label><input id="tohe-name" type="text" maxlength="40" placeholder="Chú gà con của tôi" autocomplete="off">
+<div class="tohe-actions"><button id="tohe-save" class="tohe-primary" type="button">Lưu tò he</button><button id="tohe-copy" type="button" disabled>Lưu bản sao</button><button id="tohe-download" type="button">Tải hình PNG</button></div>
+<p id="tohe-status" role="status"></p>
+</div>
+</section>
+<section class="tohe-shelf" aria-labelledby="tohe-shelf-heading">
+<h2 id="tohe-shelf-heading">Giỏ tò he</h2>
+<p id="tohe-shelf-count">0 / 8 tác phẩm</p>
+<div id="tohe-gallery" class="tohe-gallery"></div>
+<div class="tohe-actions"><button type="button" id="tohe-new">Nặn hình mới</button><button type="button" id="tohe-refresh">Đọc lại giỏ</button></div>
+<p class="tohe-note">Chỉ lưu khi bạn bấm lưu. Tác phẩm ở trên trình duyệt này; không gửi lên máy chủ. Khi xóa dữ liệu trang, giỏ cũng mất đi. Bạn có thể tải PNG để giữ lại hình.</p>
+</section>
+<aside class="tohe-heritage"><h2>Chuyện gánh hàng rong</h2><p>Ở làng Xuân La, nghệ nhân dùng bột gạo và màu sắc để nặn hình con vật, cây cỏ và nhân vật. Tò he trên bàn này là hình mô phỏng sáng tạo, không thay cho kỹ thuật nặn thật. <a href="https://nongthon.vietnamtourism.gov.vn/lang-nghe-to-he-xuan-la-ve-dep-moc-mac-cua-nghe-thuat-dan-gian-viet/" target="_blank" rel="noopener noreferrer">Tìm hiểu nghề tò he Xuân La ↗</a></p></aside>
+<noscript><p>Gánh tò he cần JavaScript để nặn và lưu hình.</p></noscript>
+</main>
+<footer class="wrap"><div class="wrap farewell"><p>Giang hồ tái ngộ!</p><small><img src="assets/img/small/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small><a class="loi-quan-tri" href="quan-tri.html" rel="nofollow">Tổng quản đường</a></div></footer>
+</body>
+</html>

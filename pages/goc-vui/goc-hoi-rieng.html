@@ -30,6 +30,7 @@
 <section class="corner-workspace" aria-labelledby="corner-customize">
 <figure class="corner-figure">
 <div class="corner-frame">
+<div class="corner-picture">
 <svg id="corner-scene" viewBox="0 0 720 480" role="img" aria-labelledby="corner-scene-title corner-scene-desc" xmlns="http://www.w3.org/2000/svg">
 <title id="corner-scene-title">Góc hiên Hội làng của tôi</title>
 <desc id="corner-scene-desc">Tranh thủy mặc hiên nhà gỗ nhìn ra đường làng, có những vật dụng có thể thay đổi.</desc>
@@ -82,6 +83,8 @@
  <image href="assets/img/san/goc-hoi/v2/den-dau.webp" x="562" y="370" width="65" height="57"/>
 </g>
 </svg>
+<canvas id="corner-tohe-art" width="320" height="220" role="img" aria-label="Tò he riêng nằm trên chiếu" hidden></canvas>
+</div>
 </div>
 <figcaption id="corner-caption">Bản xem trước · Chưa thay đổi bố cục</figcaption>
 <div class="corner-visit-banner" id="corner-visit-banner" hidden>
@@ -96,7 +99,7 @@
 </div>
 <dialog id="corner-share-dialog" class="corner-dialog" aria-labelledby="corner-share-title">
  <form method="dialog" class="corner-dialog-head"><h2 id="corner-share-title">Mời bằng hữu ghé hiên</h2><button aria-label="Đóng" autofocus>×</button></form>
- <p>Gửi đường dẫn để bạn bè xem đúng bố cục và cảnh ngày hoặc đêm. Không có tên, hồ sơ hay dữ liệu giỏ diều trong mã.</p>
+ <p>Gửi đường dẫn để bạn bè xem đúng bố cục và cảnh ngày hoặc đêm. Không có tên, hồ sơ hay dữ liệu giỏ diều trong mã. Tò he trang trí riêng không đi cùng đường dẫn.</p>
  <label for="corner-share-link">Đường dẫn góc hiên</label><input id="corner-share-link" readonly spellcheck="false">
  <button type="button" id="corner-copy-link">Chép đường dẫn</button><p id="corner-share-status" role="status"></p>
 </dialog>
@@ -109,7 +112,7 @@
 </dialog>
 <dialog id="corner-card-dialog" class="corner-dialog" aria-labelledby="corner-card-title">
  <form method="dialog" class="corner-dialog-head"><h2 id="corner-card-title">Bưu thiếp góc hiên</h2><button aria-label="Đóng" autofocus>×</button></form>
- <p>Tải tranh đúng bố cục đang xem cùng mã để bằng hữu có thể ghé hiên. Chỉ tải về khi bạn chọn.</p>
+ <p>Tải tranh bố cục chia sẻ cùng mã để bằng hữu có thể ghé hiên. Tò he trang trí riêng không xuất hiện trong bưu thiếp. Chỉ tải về khi bạn chọn.</p>
  <button type="button" id="corner-card-png">Tải ảnh PNG</button>
  <button type="button" id="corner-card-svg">Tải tranh SVG</button>
  <p id="corner-card-status" role="status"></p>
@@ -129,6 +132,15 @@
 </div>
 <div class="corner-actions"><button type="button" id="corner-save" class="corner-primary">Lưu bố cục</button><button type="button" id="corner-undo">Về bản đã lưu</button><button type="button" id="corner-default">Mẫu ban đầu</button></div>
 <p id="corner-status" role="status"></p>
+<section id="corner-tohe-box" class="corner-tohe-box" aria-labelledby="corner-tohe-title" hidden>
+<h3 id="corner-tohe-title">Tò he trên hiên</h3>
+<label for="corner-tohe">Chọn tác phẩm riêng</label>
+<select id="corner-tohe"><option value="none">Không đặt tò he</option></select>
+<p id="corner-tohe-hint" class="corner-hint">Chọn tác phẩm đã lưu ở <a href="ganh-to-he.html">Gánh tò he →</a></p>
+<button type="button" id="corner-tohe-save" disabled>Lưu trang trí tò he</button>
+<p id="corner-tohe-status" role="status"></p>
+<p class="corner-hint">Một bản sao đặt riêng trên hiên, không xuất hiện khi ghé góc bằng hữu hoặc gửi bưu thiếp.</p>
+</section>
 <p class="corner-privacy">Bố cục nằm trên trình duyệt này. Chỉ ghi lại lựa chọn vật dụng và mẫu diều, không tải lên hoặc sửa giỏ diều. Xóa dữ liệu trang sẽ xóa góc riêng của bạn.</p>
 </div>
 </section>
