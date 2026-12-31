@@ -122,6 +122,72 @@ try{
   assert.equal(await p.locator('#diem').textContent(),'Điểm 1/5')
   results.push({game:'nem-con',hit:true,neutralMiss:true})
  }finally{await ctx.close()}
+ // Real keyboard-only aiming: inspect the browser accessibility tree, use native
+ // range arrows and Enter, then confirm descriptions follow restored/changed targets.
+ for(const [width,height] of [[320,640],[390,844],[768,1024],[1280,900]]){
+  const reduced=width!==1280,ctx=await context(reduced),p=await ctx.newPage()
+  await p.setViewportSize({width,height});p.setDefaultTimeout(12000)
+  const errors=[];p.on('pageerror',e=>errors.push(e.message))
+  const direction=n=>n===0?'Giữa':(n<0?'Trái ':'Phải ')+Math.abs(n)
+  const position=(x,y)=>direction(Math.round((x-450)/4))+', lực tương ứng '+Math.round((420-y)/3.8)+'%'
+  const description=p.locator('#vi-tri-vat')
+  const expectDescription=async(text)=>{
+   assert.equal(await description.textContent(),text)
+   assert.equal(await description.getAttribute('hidden'),'')
+   const session=await ctx.newCDPSession(p)
+   try{
+    const {root}=await session.send('DOM.getDocument')
+    for(const selector of ['#huong','#luc']){
+     assert.equal(await p.locator(selector).getAttribute('aria-describedby'),'vi-tri-vat')
+     const {nodeId}=await session.send('DOM.querySelector',{nodeId:root.nodeId,selector})
+     const {nodes}=await session.send('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false})
+     assert.equal(nodes[0].description?.value,text,'Actual accessible target description')
+    }
+   }finally{await session.detach()}
+  }
+  const key=async(selector,button)=>{await p.locator(selector).focus();await p.keyboard.press(button)}
+  const seed=async(id,data)=>{
+   await p.goto(new URL(id+'.html',base).href)
+   const raw=JSON.stringify({time:12345,detail:'Lượt lưu kiểm thử',data})
+   await p.evaluate(([id,raw])=>localStorage.setItem('cb-hoi-v1-'+id,raw),[id,raw]);await p.reload()
+   assert.deepEqual(await saved(p,id),data,'Restoration must not mutate saved geometry')
+  }
+  const aimFixture={round:1,score:0,tx:378,ty:178,wind:34,aim:'-25',power:'63',message:'Ván lưu kiểm thử.'}
+  const conText=d=>'Vị trí vòng trên sân: khoảng '+position(d.tx,d.ty)+'. '+(d.wind?'Gió đẩy sang '+(d.wind<0?'trái':'phải')+' khoảng '+Math.abs(d.wind)/4+' đơn vị hướng.':'Lặng gió.')+' Vị trí này chưa bù gió.'
+  const coinText=coins=>'Vị trí '+coins.length+' xu còn lại trên sân, xấp xỉ: '+coins.map(([x,y],i)=>'xu '+(i+1)+', '+position(x,y)).join('; ')+'.'
+  try{
+   await seed('nem-con',aimFixture)
+   await expectDescription(conText(aimFixture))
+   await key('#huong','ArrowLeft');await key('#luc','ArrowRight')
+   assert.equal(await p.locator('#huong').inputValue(),'-26');assert.equal(await p.locator('#huong').getAttribute('aria-valuetext'),'Trái 26')
+   assert.equal(await p.locator('#luc').inputValue(),'64');assert.equal(await p.locator('#luc').getAttribute('aria-valuetext'),'64 phần trăm')
+   await expectDescription(conText(aimFixture));await key('#choi','Enter')
+   await p.waitForFunction(()=>document.getElementById('luot').textContent==='Lượt 3/5')
+   assert.equal(await p.locator('#diem').textContent(),'Điểm 1/5')
+   const next=await saved(p,'nem-con');assert.equal(next.round,2);assert.equal(Math.abs(next.wind),68)
+   await expectDescription(conText(next));await p.reload();await expectDescription(conText(next))
+   await seed('nem-con',{...aimFixture,round:4,wind:136})
+   await key('#choi','Enter');await p.waitForFunction(()=>document.getElementById('luot').textContent==='Hết ván')
+   assert.equal(await description.textContent(),'Ván đã kết thúc.')
+   await key('#choi','Enter');await p.waitForFunction(()=>document.getElementById('luot').textContent==='Lượt 1/5')
+   await expectDescription(conText({tx:345,ty:178,wind:0}))
+   const coinFixture={round:1,score:6,coins:[[450,335],[378,95]],aim:'-1',power:'21',message:'Ván lưu kiểm thử.'}
+   await seed('danh-dao',coinFixture);await expectDescription(coinText(coinFixture.coins))
+   await key('#huong','ArrowRight');await key('#luc','ArrowRight')
+   assert.equal(await p.locator('#huong').getAttribute('aria-valuetext'),'Giữa')
+   assert.equal(await p.locator('#luc').getAttribute('aria-valuetext'),'22 phần trăm')
+   await key('#choi','Enter');await p.waitForFunction(()=>document.getElementById('luot').textContent==='Lượt 3/6')
+   const remaining=await saved(p,'danh-dao');assert.deepEqual(remaining.coins,[[378,95]]);assert.equal(remaining.score,7)
+   await expectDescription(coinText(remaining.coins));await p.reload();await expectDescription(coinText(remaining.coins))
+   await seed('danh-dao',{...remaining,round:5})
+   await key('#choi','Enter');await p.waitForFunction(()=>document.getElementById('luot').textContent==='Hết ván')
+   assert.equal(await description.textContent(),'Ván đã kết thúc.')
+   await key('#choi','Enter');await p.waitForFunction(()=>document.getElementById('luot').textContent==='Lượt 1/6')
+   assert.match(await description.textContent(),/^Vị trí 8 xu còn lại/)
+   await expectDescription(await description.textContent());assert.deepEqual(errors,[])
+   results.push({game:'aim-accessible',width,height,reduced,keyboard:true,axDescription:true,restored:true,reset:true})
+  }finally{await ctx.close()}
+ }
 }finally{
  await browser.close()
  writeFileSync(resolve(artifactDir,'feedback-journeys.json'),JSON.stringify(results,null,2))

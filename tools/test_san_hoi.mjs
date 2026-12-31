@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {layout,throwBall,strike,bindAimPointer,bindShotButton} from '../assets/js/san-hoi.js'
+import {layout,throwBall,strike,bindAimPointer,bindShotButton,directionText,targetText} from '../assets/js/san-hoi.js'
 import test from 'node:test'
 
 for(const wind of [-136,-102,-68,-34,0,34,68,102,136]){
@@ -58,4 +58,15 @@ test('touch shot fires once even without click; native click, keyboard and cance
  button.onpointerdown(ev(7));button.onpointercancel(ev(7));button.onpointerup(ev(7));button.onclick(ev(7));assert.equal(count,5)
  button.onpointerdown({...ev(8),isPrimary:false});button.onpointerup(ev(8));button.onclick({...ev(8),isPrimary:false});assert.equal(count,5)
  button.disabled=true;button.onpointerdown(ev(9));button.onpointerup(ev(9));button.onclick(ev(9));assert.equal(count,5)
+})
+
+
+test('target descriptions report exact current geometry without wind compensation or predictions',()=>{
+ assert.equal(directionText(-26),'Trái 26');assert.equal(directionText('0'),'Giữa');assert.equal(directionText(26),'Phải 26')
+ assert.equal(targetText(true,{tx:378,ty:178,wind:34}),'Vị trí vòng trên sân: khoảng Trái 18, lực tương ứng 64%. Gió đẩy sang phải khoảng 8.5 đơn vị hướng. Vị trí này chưa bù gió.')
+ assert.match(targetText(true,{tx:450,ty:230,wind:-68}),/Giữa, lực tương ứng 50%.*trái khoảng 17 đơn vị hướng/)
+ assert.match(targetText(true,{tx:450,ty:230,wind:0}),/Lặng gió/)
+ const coins=[{x:450,y:335},{x:378,y:95}];assert.equal(targetText(false,{coins}),'Vị trí 2 xu còn lại trên sân, xấp xỉ: xu 1, Giữa, lực tương ứng 22%; xu 2, Trái 18, lực tương ứng 86%.')
+ assert.equal(targetText(false,{coins:coins.slice(1)}),'Vị trí 1 xu còn lại trên sân, xấp xỉ: xu 1, Trái 18, lực tương ứng 86%.')
+ for(let offset=-18;offset<=18;offset++)assert.equal((targetText(false,{coins:layout(offset).map(([x,y])=>({x,y}))}).match(/xu \d+,/g)||[]).length,8)
 })

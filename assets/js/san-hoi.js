@@ -60,6 +60,21 @@ export function layout(offset){
   return [...pair(-148+offset),...pair(148+offset),[378,95],[522,95],[450-offset,202],[450+offset,335]]
 }
 
+// Vị trí vật thể trên sân được mô tả trong cùng thang đo của hai thanh ngắm.
+// Không bù gió hay dự đoán kết quả: người chơi vẫn tự chọn hướng và lực.
+export function directionText(value){
+  const n=Number(value)
+  return n===0?'Giữa':(n<0?'Trái ':'Phải ')+Math.abs(n)
+}
+export function targetText(con,{tx,ty,wind,coins=[]}){
+  const position=(x,y)=>directionText(Math.round((x-450)/4))+', lực tương ứng '+Math.round((420-y)/3.8)+'%'
+  if(con){
+    const breeze=wind?'Gió đẩy sang '+(wind<0?'trái':'phải')+' khoảng '+Math.abs(wind)/4+' đơn vị hướng.':'Lặng gió.'
+    return 'Vị trí vòng trên sân: khoảng '+position(tx,ty)+'. '+breeze+' Vị trí này chưa bù gió.'
+  }
+  return 'Vị trí '+coins.length+' xu còn lại trên sân, xấp xỉ: '+coins.map(({x,y},i)=>'xu '+(i+1)+', '+position(x,y)).join('; ')+'.'
+}
+
 // Luồng kéo ngắm: chỉ giữ đúng con trỏ đang thao tác và giải phóng ngay khi buông/hủy.
 export function bindAimPointer(field,ready,point){
   let drag=null
@@ -146,6 +161,8 @@ if(typeof document!=='undefined'){
     y=420-3.8*power.value
     get('huong-so').textContent=aim.value==0?'Giữa':(aim.value<0?'← ':'→ ')+Math.abs(aim.value)
     get('luc-so').textContent=power.value+'%'
+    aim.setAttribute('aria-valuetext',directionText(aim.value))
+    power.setAttribute('aria-valuetext',power.value+' phần trăm')
     shift('tam',x,y)
     field.classList.remove('tha')
     if(keepContact!==true)impact.replaceChildren()
@@ -200,6 +217,7 @@ if(typeof document!=='undefined'){
       save(id,null)
       button.textContent='Chơi lại'
       get('phong').textContent=''
+      get('vi-tri-vat').textContent='Ván đã kết thúc.'
       finish(id,'score',con?'Lọt vòng '+score+'/5 lần':'Thu được '+score+'/8 xu',score)
       recap.show(bestMoment,con?'Kết ván · '+score+'/5 lần lọt vòng':'Kết ván · '+score+'/8 xu')
       return
@@ -216,6 +234,7 @@ if(typeof document!=='undefined'){
         pole.setAttribute('d',pole.dataset.start+'V'+(568-ty))
       }
     }else get('phong').textContent='Còn '+coins.length+' xu'
+    get('vi-tri-vat').textContent=targetText(con,{tx,ty,wind,coins})
     if(round&&!saved)save(id,{round,score,wind,tx,ty,message,aim:aim.value,power:power.value,
       coins:coins?.map(c=>[c.x,c.y])},'Lượt '+(round+1)+'/'+limit+' · '+score+' điểm')
     guide(!con&&round>0&&!saved)

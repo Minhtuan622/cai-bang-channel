@@ -56,9 +56,10 @@
 <div class="dieu-khien">
 <div class="luot-hoi"><b id="luot"></b><span id="phong"></span><b id="diem"></b></div>
 <p id="tin" role="status"></p>
+<p id="vi-tri-vat" hidden></p>
 <div class="can">
-<label>Hướng <output id="huong-so"></output><input id="huong" type="range" min="-100" max="100" value="0"></label>
-<label>Lực <output id="luc-so"></output><input id="luc" type="range" min="0" max="100" value="50"></label>
+<label>Hướng <output id="huong-so"></output><input id="huong" aria-describedby="vi-tri-vat" type="range" min="-100" max="100" value="0"></label>
+<label>Lực <output id="luc-so"></output><input id="luc" aria-describedby="vi-tri-vat" type="range" min="0" max="100" value="50"></label>
 <button id="choi">Đánh</button>
 </div></div>
 </div>
