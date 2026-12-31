@@ -124,8 +124,57 @@ try{
   rows.push({width,height,javaScriptEnabled,destinations:destinations.length})
   await context.close()
  }
+ // The saved data-saver choice is present before the map CSS is loaded.
+ // Verify actual requests, not only the CSS declaration; test 2x DPR and
+ // the existing settings UI (which deliberately reloads when changing mode).
+ const mapPath=(compact,night)=>'/assets/img/'+(compact?'small/':'')+'hoi-lang'+(night?'-dem':'')+'.webp'
+ for(const [width,height] of sizes){
+  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,hasTouch:width<500,reducedMotion:'reduce',serviceWorkers:'block'})
+  await context.route('**/*',route=>{let local=false;try{local=new URL(route.request().url()).origin===base.origin}catch{}return local?route.continue():route.abort()})
+  await context.addInitScript(()=>{
+   if(!sessionStorage.getItem('qa-map-saver')){localStorage.setItem('cb-saver','1');localStorage.setItem('bang-night','false');sessionStorage.setItem('qa-map-saver','1')}
+   localStorage.setItem('bang-weather','rain')
+  })
+  const page=await context.newPage(),requests=[],errors=[]
+  page.on('request',r=>{const p=new URL(r.url()).pathname;if(/\/assets\/img\/(?:small\/)?hoi-lang(?:-dem)?\.webp$/.test(p))requests.push(p)})
+  page.on('pageerror',e=>errors.push(e.message))
+  const village=new URL('hoi-lang.html',base).href,settings=new URL('cai-dat.html',base).href
+  const verify=async(compact,night)=>{
+   const expected=mapPath(compact,night)
+   await page.waitForFunction(expected=>getComputedStyle(document.querySelector('.tranh-hoi')).backgroundImage.includes(expected),expected)
+   await page.waitForLoadState('load')
+   assert.ok(requests.some(p=>p.endsWith(expected)),JSON.stringify({width,expected,requests}))
+   if(compact)assert.ok(requests.every(p=>p.includes('/small/')),JSON.stringify({width,requests}))
+   const geometry=await page.locator('.ban-hoi').evaluate(el=>{
+    const r=el.getBoundingClientRect(),map=el.querySelector('.tranh-hoi').getBoundingClientRect()
+    return {aspect:map.width/map.height,hotspots:[...el.querySelectorAll('.diem-hoi')].map(a=>{const b=a.getBoundingClientRect();return [a.getAttribute('href'),(b.left-r.left)/r.width,(b.top-r.top)/map.height,b.width/r.width,b.height/map.height].map(v=>typeof v==='number'?Math.round(v*1000)/1000:v)})}
+   })
+   assert.ok(Math.abs(geometry.aspect-1.5)<.01);assert.equal(geometry.hotspots.length,9)
+   return geometry
+  }
+  try{
+   await page.goto(village);assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('saver')),true)
+   const compact=width<700,geometry=await verify(compact,false)
+   const theme=page.locator('#theme')
+   if(!await theme.isVisible())await page.locator('[aria-controls="hanh-trang"]').click()
+   const nightRequest=page.waitForRequest(r=>new URL(r.url()).pathname.endsWith(mapPath(compact,true)))
+   await theme.focus();await theme.press('Enter');await nightRequest
+   await page.waitForFunction(()=>document.documentElement.classList.contains('night'))
+   assert.deepEqual(await verify(compact,true),geometry)
+   // Turn mode off using its real control; reload applies the original full selection.
+   await page.goto(settings);const saver=page.locator('#saver-setting');assert.equal(await saver.isChecked(),true)
+   await saver.focus();await saver.press('Space')
+   await page.waitForFunction(()=>localStorage.getItem('cb-saver')===null&&!document.documentElement.classList.contains('saver'))
+   requests.length=0;await page.goto(village);assert.deepEqual(await verify(false,true),geometry)
+   await page.goto(settings);assert.equal(await saver.isChecked(),false);await saver.focus();await saver.press('Space')
+   await page.waitForFunction(()=>localStorage.getItem('cb-saver')==='1'&&document.documentElement.classList.contains('saver'))
+   requests.length=0;await page.goto(village);assert.deepEqual(await verify(compact,true),geometry)
+   assert.deepEqual(errors,[]);rows.push({width,height,dataSaver:true,dpr:2,compact,dayNight:true,hotspots:9})
+  }finally{await context.close()}
+ }
 }finally{
  await browser.close()
  writeFileSync(resolve(out,'wayfinding-results.json'),JSON.stringify(rows,null,2))
 }
-console.log('Wayfinding + material exhibit: '+rows.length+' viewport/script scenarios, '+(rows.length*destinations.length)+' navigations')
+const guideRows=rows.filter(r=>r.destinations)
+console.log('Wayfinding + material exhibit: '+guideRows.length+' viewport/script scenarios, '+(guideRows.length*destinations.length)+' navigations; map data saver: '+rows.filter(r=>r.dataSaver).length+' viewport scenarios')

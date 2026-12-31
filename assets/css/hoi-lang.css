@@ -24,9 +24,14 @@
 .lang>p{font-size:15px;line-height:1.5;margin:0 auto 24px}
 .ban-hoi{position:relative;container-type:inline-size}
 .tranh-hoi{grid-column:1/-1;aspect-ratio:3/2;background:var(--canh-hoi) center/100% 100%;box-shadow:0 6px 14px #3c23121c;outline:1px solid var(--go);outline-offset:3px}
-@media(min-width:700px),(min-resolution:1.6dppx){
+@media(min-width:700px){
  .tranh-hoi{--canh-hoi:url(../img/hoi-lang.webp?v=9)}
  .night .tranh-hoi{--canh-hoi:url(../img/hoi-lang-dem.webp?v=9)}
+}
+/* Màn hình nhỏ dùng tranh gọn khi khách đã chọn tiết kiệm dữ liệu, kể cả Retina. */
+@media(min-resolution:1.6dppx){
+ :root:not(.saver) .tranh-hoi{--canh-hoi:url(../img/hoi-lang.webp?v=9)}
+ :root.night:not(.saver) .tranh-hoi{--canh-hoi:url(../img/hoi-lang-dem.webp?v=9)}
 }
 /* Ba dải theo lối đi trong tranh. Cả cảnh lẫn vùng bấm cùng phóng trong .ban-hoi. */
 .diem-hoi{
