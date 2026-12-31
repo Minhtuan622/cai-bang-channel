@@ -149,7 +149,9 @@ export function coach(hint,share){
  return {panel,clear,message}
 }
 export function movesCode(history){
- return 'the='+history.slice(1).map(h=>(h.move||h.last).map(i=>i.toString(36).padStart(2,'0')).join('')).join('')
+ const turns=history.slice(1).map(h=>h.move||h.last)
+ if(turns.length>500||!turns.length||turns.some(m=>!Array.isArray(m)||m.length!==2||![0,1].every(index=>Object.hasOwn(m,index)&&Number.isInteger(m[index])&&m[index]>=0&&m[index]<=89)))return null
+ return 'the='+turns.map(m=>m.map(i=>i.toString(36).padStart(2,'0')).join('')).join('')
 }
 export function sharedState(first,legal,advance){
  const code=location.hash.slice(1)

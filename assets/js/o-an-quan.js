@@ -1,6 +1,6 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import {level,coach,rival} from './ban-hoi.js'
-import {save,read} from './giu-van.js'
+import {save,read,installInvalidSaveNotice} from './giu-van.js'
 import {handoff,readTurnCode,turnCode} from './ban-bang-huu.js'
 import {momentPanel,quanMoment} from './khoanh-khac.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
@@ -238,8 +238,7 @@ if(typeof document!=='undefined') {
   }
   mode.onchange=reset
   get('van-moi').onclick=reset
-  const saved=read('o-an-quan',({state:s,duo})=>typeof duo==='boolean'&&[0,1].includes(s.turn)&&
-    s.pits.length===12&&s.pits.every(Number.isInteger)&&s.kings.length===2&&s.score.length===2)?.data
+  const saved=read('o-an-quan')?.data
   if(saved){
     state=saved.state
     duo=saved.duo
@@ -251,6 +250,7 @@ if(typeof document!=='undefined') {
     mode.value=duo?'two':'cpu'
     turnReady(version)
   }else reset()
+  installInvalidSaveNotice('o-an-quan')
   handoff('oaq','Ô ăn quan',handoffRules,{
     current:()=>({ready:duo&&!busy&&!state.over&&selected===null,turns,
       reason:turns===null?'Ván cũ thiếu biên bản đầy đủ. Hãy bắt đầu ván hai người mới để chuyển lượt.':undefined}),

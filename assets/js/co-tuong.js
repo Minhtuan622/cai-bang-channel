@@ -1,7 +1,7 @@
 import puzzles from './the-co.js'
 import {finish,sound,clearResult} from './so-hoi.js'
 import {level,replay,coach,rival,movesCode,sharedState} from './ban-hoi.js'
-import {save,restoreBoard} from './giu-van.js'
+import {save,restoreBoard,installInvalidSaveNotice} from './giu-van.js'
 import {handoff,sameMove,repeated} from './ban-bang-huu.js'
 import {momentPanel,boardMoment} from './khoanh-khac.js'
 export {start, legal, after, check, targets}
@@ -322,6 +322,7 @@ if(typeof document!=='undefined'){
     refresh(true)
   }else reset()
   if(!special){
+    installInvalidSaveNotice('co-tuong')
     handoff('ct','Cờ tướng',handoffRules,{
       current:()=>({ready:duo&&!busy&&!end&&!board.inert&&selected===null,turns:history.slice(1).map(s=>s.move)}),
       isolated:()=>!!guest,
