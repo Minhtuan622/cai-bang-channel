@@ -22,6 +22,7 @@ groups = [
         ('xin-que','Xin quẻ','knot'), ('danh-thiep','Danh thiếp','flag'),
         ('tuu-quan','Tửu quán','bottle'), ('dich-tram','Dịch trạm','letter'),
         ('thanh-tuu','Thành tựu','coin'), ('gop-chuyen','Góp chuyện','tea'),
+        ('phuong-in-dong-ho','Phường in Đông Hồ','brush'),
     ]),
 ]
 

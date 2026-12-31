@@ -1,0 +1,132 @@
+// Mô phỏng định tính thao tác in mộc bản. Mỗi ô tích mực và lực chà độc lập.
+export const WIDTH=720,HEIGHT=540,COLS=24,ROWS=18,CELLS=COLS*ROWS,CELL=30,LIMIT=24,MAX_WORKS=8
+export const KEY='cb-dong-ho-v1',MOTIF='chim-sen'
+export const PLATES=Object.freeze([
+ Object.freeze({id:'vang',label:'Ván vàng',color:'#c9a34f'}),
+ Object.freeze({id:'do',label:'Ván đỏ',color:'#ae4c38'}),
+ Object.freeze({id:'luc',label:'Ván xanh',color:'#65785a'}),
+ Object.freeze({id:'muc',label:'Ván nét đen',color:'#3e3028'})
+])
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+const zero=()=>Array(CELLS).fill(0)
+const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
+const finite=Number.isFinite
+const validId=v=>Number.isInteger(v)&&v>=1&&v<=99999
+export function defaultSheet(){return {name:'',motif:MOTIF,impressions:[],ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}}
+export const plateOf=sheet=>PLATES[sheet.impressions.length]||null
+export function validCoverage(values){return Array.isArray(values)&&values.length===CELLS&&values.every(v=>Number.isInteger(v)&&v>=0&&v<=100)}
+export function hasCoverage(values){return values.some(v=>v>0)}
+export function applyBrush(values,x,y,pressure=.6,radius=86){
+ if(!validCoverage(values)||![x,y,pressure,radius].every(finite))return values
+ if(x<0||x>WIDTH||y<0||y>HEIGHT)return values
+ const strength=clamp(pressure,.2,1),r=clamp(radius,32,126)
+ const next=[...values]
+ for(let j=Math.max(0,Math.floor((y-r)/CELL));j<Math.min(ROWS,Math.ceil((y+r)/CELL));j++){
+   for(let i=Math.max(0,Math.floor((x-r)/CELL));i<Math.min(COLS,Math.ceil((x+r)/CELL));i++){
+     const d=Math.hypot(x-(i+.5)*CELL,y-(j+.5)*CELL)
+     if(d>=r)continue
+     // Mực/lực tích dần và đạt bão hòa, không cộng điểm, không mô phỏng số Newton.
+     const t=1-d/r,falloff=t*t*(3-2*t),amount=Math.max(1,Math.round(95*strength*falloff))
+     const at=j*COLS+i
+     next[at]=clamp(next[at]+amount,0,100)
+   }
+ }
+ return next
+}
+export function brushSheet(sheet,x,y,pressure,radius){
+ if(sheet.stage!=='ink'&&sheet.stage!=='rub')return sheet
+ const key=sheet.stage
+ const v=applyBrush(sheet[key],x,y,pressure,radius)
+ return v===sheet[key]?sheet:{...sheet,[key]:v}
+}
+export function brushLine(sheet,from,to,pressure,radius){
+ if(![from.x,from.y,to.x,to.y].every(finite))return sheet
+ const distance=Math.hypot(to.x-from.x,to.y-from.y)
+ const count=Math.min(160,Math.max(1,Math.ceil(distance/22)))
+ for(let i=1;i<=count;i++)sheet=brushSheet(sheet,from.x+(to.x-from.x)*i/count,from.y+(to.y-from.y)*i/count,pressure,radius)
+ return sheet
+}
+export function placePaper(sheet){
+ if(sheet.stage!=='ink'||!hasCoverage(sheet.ink)||!plateOf(sheet))return sheet
+ return {...sheet,stage:'align',dx:0,dy:0,rub:zero()}
+}
+export function setRegistration(sheet,dx,dy){
+ if(sheet.stage!=='align'||![dx,dy].every(finite))return sheet
+ return {...sheet,dx:clamp(Math.round(dx),-LIMIT,LIMIT)||0,dy:clamp(Math.round(dy),-LIMIT,LIMIT)||0}
+}
+export const startRub=sheet=>sheet.stage==='align'?{...sheet,stage:'rub'}:sheet
+export function mirrorCoverage(values){
+ if(!validCoverage(values))return null
+ return values.map((_,i)=>values[Math.floor(i/COLS)*COLS+COLS-1-i%COLS])
+}
+export function combineCoverage(ink,rub){
+ if(!validCoverage(ink)||!validCoverage(rub))return null
+ // Khi bóc giấy và xoay mặt trước lên, hình in đối xứng trái-phải với ván.
+ return mirrorCoverage(ink.map((v,i)=>Math.round(v*rub[i]/100)))
+}
+export function peelPaper(sheet){
+ const plate=plateOf(sheet)
+ if(sheet.stage!=='rub'||!plate||!hasCoverage(sheet.rub))return sheet
+ const coverage=combineCoverage(sheet.ink,sheet.rub)
+ if(!coverage)return sheet
+ const impressions=[...sheet.impressions,{plate:plate.id,dx:sheet.dx,dy:sheet.dy,coverage}]
+ return {...sheet,impressions,ink:zero(),rub:zero(),dx:0,dy:0,stage:impressions.length===PLATES.length?'done':'ink'}
+}
+export function redoPlate(sheet){
+ if(sheet.stage==='done'||!plateOf(sheet))return sheet
+ return {...sheet,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}
+}
+export function undoPeel(sheet){
+ if(!sheet.impressions.length)return sheet
+ const layers=sheet.impressions.slice(0,-1)
+ return {...sheet,impressions:layers,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}
+}
+function validImpression(item,index){
+ if(!plain(item)||item.plate!==PLATES[index]?.id||![item.dx,item.dy].every(v=>Number.isInteger(v)&&Math.abs(v)<=LIMIT)||!validCoverage(item.coverage))return null
+ return {plate:item.plate,dx:item.dx||0,dy:item.dy||0,coverage:[...item.coverage]}
+}
+export function validatePrint(p){
+ if(!plain(p)||typeof p.name!=='string'||p.name.length>40||p.motif!==MOTIF||!Array.isArray(p.impressions)||p.impressions.length!==PLATES.length)return null
+ const impressions=[]
+ for(let i=0;i<p.impressions.length;i++){const layer=validImpression(p.impressions[i],i);if(!layer)return null;impressions.push(layer)}
+ return {name:p.name,motif:MOTIF,impressions}
+}
+export function finishedPrint(sheet){return sheet.stage==='done'?validatePrint(sheet):null}
+export function readShelf(storage){
+ if(!storage)return {status:'unavailable',raw:null,works:[]}
+ try{
+   const raw=storage.getItem(KEY)
+   if(raw===null)return {status:'ok',raw,works:[]}
+   const invalid={status:'invalid',raw,works:[]}
+   if(typeof raw!=='string'||raw.length>100000)return invalid
+   let book;try{book=JSON.parse(raw)}catch{return invalid}
+   if(!plain(book)||book.v!==1||!Array.isArray(book.works)||book.works.length>MAX_WORKS)return invalid
+   const ids=new Set(),works=[]
+   for(const item of book.works){if(!plain(item)||!validId(item.id)||ids.has(item.id))return invalid;const print=validatePrint(item.print);if(!print)return invalid;ids.add(item.id);works.push({id:item.id,print})}
+   return {status:'ok',raw,works}
+ }catch{return {status:'unavailable',raw:null,works:[]}}
+}
+export function savePrint(shelf,print,id=null){
+ const p=validatePrint(print)
+ if(shelf.status!=='ok'||!p)return null
+ if(id!==null){if(!shelf.works.some(x=>x.id===id))return null;return {id,works:shelf.works.map(x=>x.id===id?{id,print:p}:x)}}
+ if(shelf.works.length>=MAX_WORKS)return null
+ const ids=new Set(shelf.works.map(x=>x.id));let next=1;while(ids.has(next))next++
+ return {id:next,works:[...shelf.works,{id:next,print:p}]}
+}
+export function writeShelf(storage,expected,works){
+ if(!storage)return {status:'unavailable'}
+ try{
+   if(storage.getItem(KEY)!==expected)return {status:'conflict'}
+   if(!Array.isArray(works)||works.length>MAX_WORKS)return {status:'invalid'}
+   const ids=new Set(),valid=[]
+   for(const item of works){
+     if(!plain(item)||!validId(item.id)||ids.has(item.id))return {status:'invalid'}
+     const print=validatePrint(item.print);if(!print)return {status:'invalid'}
+     ids.add(item.id);valid.push({id:item.id,print})
+   }
+   const raw=JSON.stringify({v:1,works:valid})
+   if(raw.length>100000)return {status:'invalid'}
+   storage.setItem(KEY,raw);return storage.getItem(KEY)===raw?{status:'ok',raw,works:valid}:{status:'unavailable'}
+ }catch{return {status:'unavailable'}}
+}

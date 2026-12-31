@@ -1,3 +1,4 @@
+import {installCornerPrint} from './goc-hoi-dong-ho.js'
 import {installCornerToHe} from './goc-hoi-to-he.js'
 import {buildCornerCard,cornerCardPng,downloadCornerCard} from './goc-hoi-thiep.js'
 import {defaultKite,readShelf,renderKite,encodeKiteDesign,decodeKiteDesign,STORAGE_KEY as KITE_KEY} from './xuong-dieu.js'
@@ -110,7 +111,7 @@ export function installCorner(doc=document,win=window){
  const controls=Object.fromEntries(['kite','lamp','mat','furniture'].map(k=>[k,get('corner-'+k)]))
  const save=get('corner-save'),undo=get('corner-undo'),reset=get('corner-default'),status=get('corner-status')
  let storage;try{storage=win.localStorage}catch{}
- const tohe=installCornerToHe(doc,win,storage)
+ const tohe=installCornerToHe(doc,win,storage),print=installCornerPrint(doc,win,storage)
  let saved=readCorner(storage),draft={...saved.layout},conflict=false,replaceInvalid=false,visitor=null
  const initialNote={invalid:'Bố cục cũ không đọc được. Chọn Mẫu ban đầu rồi Lưu nếu muốn thay thế dữ liệu đó.',unavailable:'Trình duyệt chưa cho phép lưu. Bạn vẫn có thể sắp xếp góc hiên trong phiên này.'}
  const refreshKites=()=>{
@@ -141,7 +142,7 @@ export function installCorner(doc=document,win=window){
   glow.toggleAttribute('hidden',shown.lamp==='none')
   glow.setAttribute('transform',shown.lamp==='oil'?'translate(285 334) scale(.5)':'')
   const optic=[CORNER_OPTIONS.lamp[shown.lamp],CORNER_OPTIONS.mat[shown.mat],CORNER_OPTIONS.furniture[shown.furniture],design?'Có diều treo hiên':'Không treo diều'].join(' · ')
-  tohe.render(visitor)
+  tohe.render(visitor);print.render(visitor)
   get('corner-scene-desc').textContent='Hiên nhà gỗ nhìn ra đường làng. '+optic
   get('corner-caption').textContent=(visitor?'Góc bằng hữu · ':'')+optic
   buttons()

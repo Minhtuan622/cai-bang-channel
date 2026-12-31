@@ -1,0 +1,179 @@
+import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,plateOf,hasCoverage,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
+import {renderPrint,renderBoard} from './dong-ho-ve.js'
+import {bindWorkshopButtons} from './dong-ho-touch.js'
+const HELP={
+ ink:'Miết ngang, dọc trên phần nổi của ván gỗ để chấm mực. Mực đậm dần theo lực và số lượt chấm.',
+ align:'Kéo tờ giấy trên ván hoặc dùng các nút mũi tên để căn dấu. Mép xanh trùng dấu cố định là vị trí giữa.',
+ rub:'Chà mặt sau giấy để mực từ ván bám vào giấy. Chỗ chưa chà sẽ ít hoặc không lên màu khi bóc.',
+ done:'Đã bóc cả bốn lượt in. Có thể lưu, tải hình hoặc in tờ mới theo ý bạn.'
+}
+const copy=x=>JSON.parse(JSON.stringify(x)),stable=x=>JSON.stringify(x),clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
+export function installDongHo(doc=document,win=window){
+ const $=id=>doc.getElementById(id),canvas=$('dh-canvas');if(!canvas)return
+ const ctx=canvas.getContext('2d'),preview=$('dh-preview').getContext('2d')
+ if(!ctx||!preview){$('dh-status').textContent='Trình duyệt chưa hỗ trợ mặt bàn in.';return}
+ const bind=bindWorkshopButtons(canvas.closest('main.phuong-in-dong-ho'),win)
+ let storage;try{storage=win.localStorage}catch{}
+ let sheet=defaultSheet(),shelf=readShelf(storage),savedId=null,baseline=stable(sheet),stroke=null,cursor={x:WIDTH/2,y:HEIGHT/2},frame=0,shownLayers=null
+ const status=msg=>$('dh-status').textContent=msg,pressure=()=>Number($('dh-pressure').value)/100,radius=()=>Number($('dh-radius').value)
+ const dirty=()=>baseline!==stable(sheet)
+ const safeLeave=()=>!dirty()||win.confirm('Tờ tranh đang in hoặc chưa lưu. Bạn có muốn bỏ bản đang làm không?')
+ function requestDraw(){
+   if(frame)return
+   frame=win.requestAnimationFrame(()=>{
+     frame=0
+     renderBoard(ctx,sheet,{cursor:doc.activeElement===canvas&&!stroke?cursor:null,radius:radius()})
+     if(shownLayers!==sheet.impressions){renderPrint(preview,sheet);shownLayers=sheet.impressions}
+   })
+ }
+ function signed(x){return x>0?'+'+x:String(x)}
+ function update(){
+   const stage=sheet.stage,p=plateOf(sheet)
+   canvas.dataset.stage=stage
+   $('dh-help').textContent=HELP[stage]
+   $('dh-stage-caption').textContent=stage==='done'?'Tờ tranh đã hoàn tất':p.label+' · '+({ink:'chấm mực lên mặt ván đối xứng',align:'căn giấy vào dấu',rub:'chà mặt sau giấy'})[stage]
+   $('dh-impressions').textContent=sheet.impressions.length===0?'Chưa bóc lượt in nào.':sheet.impressions.length===4?'Đã bóc cả bốn lượt in.':'Đã bóc '+sheet.impressions.length+' lượt in; các mảng màu đã hiện trên giấy.'
+   for(const [i,li] of [...$('dh-plate-list').children].entries()){
+     if(i===sheet.impressions.length)li.setAttribute('aria-current','step')
+     else li.removeAttribute('aria-current')
+     li.querySelector('small').textContent=i<sheet.impressions.length?'Đã bóc':i===sheet.impressions.length?'Đang in':'Chưa in'
+   }
+   $('dh-place').hidden=stage!=='ink';$('dh-place').disabled=!hasCoverage(sheet.ink)
+   $('dh-rub').hidden=stage!=='align'
+   $('dh-peel').hidden=stage!=='rub';$('dh-peel').disabled=!hasCoverage(sheet.rub)
+   $('dh-align-controls').hidden=stage!=='align'
+   $('dh-offset').textContent='Lệch bản in ngang '+signed(sheet.dx)+' · dọc '+signed(sheet.dy)
+   $('dh-reset-plate').disabled=stage==='done'
+   $('dh-undo-peel').disabled=!sheet.impressions.length
+   $('dh-finish').hidden=stage!=='done'
+   $('dh-copy').disabled=savedId===null
+   if($('dh-name').value!==sheet.name)$('dh-name').value=sheet.name
+   for(const id of ['dh-pressure','dh-radius'])$(id).disabled=!['ink','rub'].includes(stage)
+   requestDraw()
+ }
+ function change(next,msg){if(next===sheet)return;sheet=next;update();if(msg)status(msg)}
+ function openSheet(next,id){
+   if(!safeLeave())return
+   sheet=copy(next);savedId=id;baseline=stable(sheet);cursor={x:WIDTH/2,y:HEIGHT/2};update()
+   status(id===null?'Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.':'Đã mở bản in đã lưu trên thiết bị này.')
+ }
+ for(const p of PLATES){const li=doc.createElement('li'),ink=doc.createElement('i'),name=doc.createElement('span'),line=doc.createElement('small')
+   ink.setAttribute('aria-hidden','true');ink.style.setProperty('--dh-pigment',p.color);name.textContent=p.label;line.style.display='block';li.append(ink,name,line);$('dh-plate-list').append(li)
+ }
+ $('dh-pressure').oninput=()=>{$('dh-pressure-label').textContent=pressure()<=.4?'Nhẹ':pressure()>=.8?'Mạnh':'Vừa';requestDraw()}
+ $('dh-radius').oninput=()=>{$('dh-radius-label').textContent=radius()<=54?'Hẹp':radius()>=102?'Rộng':'Vừa';requestDraw()}
+ bind($('dh-place'),()=>change(placePaper(sheet),'Đã đặt giấy. Căn dấu trước khi chà.'))
+ bind($('dh-rub'),()=>change(startRub(sheet),'Chà mặt sau của tờ giấy rồi bóc để xem mảng màu.'))
+ bind($('dh-peel'),()=>{
+   const p=plateOf(sheet),next=peelPaper(sheet)
+   if(next===sheet)return
+   change(next,next.stage==='done'?'Đã bóc bản nét cuối cùng. Tờ tranh của bạn đã hoàn thành.':'Đã bóc '+p.label.toLowerCase()+'. Xem mảng màu vừa in trên tờ tranh bên cạnh, rồi chuẩn bị ván tiếp theo.')
+ })
+ function align(dir,amount=4){
+   const delta={left:[-amount,0],right:[amount,0],up:[0,amount],down:[0,-amount]}[dir]
+   if(delta)change(setRegistration(sheet,sheet.dx+delta[0],sheet.dy+delta[1]))
+ }
+ for(const b of doc.querySelectorAll('[data-align]'))bind(b,()=>align(b.dataset.align))
+ bind($('dh-center'),()=>change(setRegistration(sheet,0,0),'Đã căn giấy vào dấu giữa.'))
+ bind($('dh-reset-plate'),()=>{if((hasCoverage(sheet.ink)||sheet.stage!=='ink')&&!win.confirm('Lau mực và đặt lại giấy ở lượt in đang làm? Những mảng đã bóc vẫn còn.'))return;change(redoPlate(sheet),'Đã làm lại ván hiện tại.')})
+ bind($('dh-undo-peel'),()=>{if(!win.confirm('Bỏ lượt in đã bóc cuối cùng và in lại ván đó?'))return;savedId=null;change(undoPeel(sheet),'Đã trở lại ván trước. Bản lưu cũ (nếu có) vẫn ở giá tranh.')})
+ $('dh-name').oninput=e=>{sheet={...sheet,name:e.target.value.slice(0,40)}}
+ function position(e){
+   const r=canvas.getBoundingClientRect()
+   return {x:clamp((e.clientX-r.left)*WIDTH/r.width,0,WIDTH),y:clamp((e.clientY-r.top)*HEIGHT/r.height,0,HEIGHT)}
+ }
+ const force=e=>pressure()*(e?.pointerType==='pen'&&e.pressure>0?.7+.6*e.pressure:1)
+ canvas.addEventListener('pointerdown',e=>{
+   if(stroke||sheet.stage==='done'||e.button!==0||!e.isPrimary)return
+   // touch-action:none already suppresses scrolling gestures on the worktable.
+   // Do not cancel a touch pointerdown: its compatibility click state must not
+   // leak into the next button tap. Touch pointers have implicit capture.
+   if(e.pointerType!=='touch'){e.preventDefault();canvas.focus({preventScroll:true})}
+   const p=position(e);cursor=p;stroke={id:e.pointerId,previous:sheet,last:p,dx:sheet.dx,dy:sheet.dy,origin:p}
+   if(e.pointerType!=='touch')try{canvas.setPointerCapture(e.pointerId)}catch{}
+   if(sheet.stage!=='align')sheet=brushSheet(sheet,p.x,p.y,force(e),radius())
+   requestDraw()
+ })
+ canvas.addEventListener('pointermove',e=>{
+   if(!stroke||stroke.id!==e.pointerId)return
+   if(e.pointerType!=='touch')e.preventDefault();const p=position(e);cursor=p
+   if(sheet.stage==='align'){
+     sheet=setRegistration(sheet,stroke.dx+p.x-stroke.origin.x,stroke.dy-p.y+stroke.origin.y)
+   }else sheet=brushLine(sheet,stroke.last,p,force(e),radius())
+   stroke.last=p;requestDraw()
+ })
+ function finish(e,cancel=false){
+   if(!stroke||stroke.id!==e.pointerId)return
+   if(cancel)sheet=stroke.previous
+   stroke=null
+   try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)}catch{}
+   update()
+ }
+ canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true))
+ canvas.addEventListener('focus',requestDraw);canvas.addEventListener('blur',requestDraw)
+ canvas.addEventListener('keydown',e=>{
+   if(stroke||sheet.stage==='done')return
+   const dir={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key]
+   if(sheet.stage==='align'){if(dir){e.preventDefault();align(dir)}return}
+   if(e.key===' '){e.preventDefault();sheet=brushSheet(sheet,cursor.x,cursor.y,pressure(),radius());update();return}
+   if(!dir)return
+   e.preventDefault();const delta={left:[-24,0],right:[24,0],up:[0,-24],down:[0,24]}[dir]
+   const next={x:clamp(cursor.x+delta[0],0,WIDTH),y:clamp(cursor.y+delta[1],0,HEIGHT)}
+   if(e.shiftKey){sheet=brushLine(sheet,cursor,next,pressure(),radius());update()}
+   cursor=next;requestDraw()
+ })
+ function renderShelf(){
+   const box=$('dh-gallery');box.replaceChildren()
+   $('dh-shelf-count').textContent=shelf.status==='ok'?shelf.works.length+' / '+MAX_WORKS+' bức tranh':'Chưa đọc được giá tranh'
+   if(shelf.status!=='ok'||!shelf.works.length){const p=doc.createElement('p');p.className='dh-note';p.textContent=shelf.status==='ok'?'Giá tranh còn trống. Hãy lưu tác phẩm đầu tiên khi muốn.':'Giá tranh chưa đọc được; không ghi đè dữ liệu cũ. Bạn vẫn có thể tải PNG.';box.append(p);return}
+   for(const item of shelf.works){
+     const card=doc.createElement('article');card.className='dh-card'
+     const picture=doc.createElement('canvas');picture.width=WIDTH;picture.height=HEIGHT;picture.setAttribute('role','img');picture.setAttribute('aria-label','Bản in '+(item.print.name||item.id))
+     const c=picture.getContext('2d');if(c)renderPrint(c,item.print)
+     const h=doc.createElement('h3');h.textContent=item.print.name||'Bản in '+item.id
+     const controls=doc.createElement('div');controls.className='dh-actions'
+     const b=doc.createElement('button');b.type='button';b.textContent='Mở';b.setAttribute('aria-label','Mở '+h.textContent);bind(b,()=>openSheet({...defaultSheet(),...item.print,stage:'done'},item.id))
+     const del=doc.createElement('button');del.type='button';del.textContent='Xóa';del.setAttribute('aria-label','Xóa '+h.textContent);bind(del,()=>{
+       if(!win.confirm('Xóa bản in này khỏi giá tranh?'))return
+       const next=writeShelf(storage,shelf.raw,shelf.works.filter(x=>x.id!==item.id))
+       if(next.status!=='ok'){status('Không xóa được. Đọc lại giá tranh rồi thử lại.');return}
+       shelf=next;if(savedId===item.id){savedId=null;baseline='';update()}renderShelf();status('Đã xóa bản in khỏi giá tranh. Bản đang mở vẫn được giữ.')
+     })
+     controls.append(b,del);card.append(picture,h,controls);box.append(card)
+   }
+ }
+ function save(asCopy=false){
+   const print=finishedPrint(sheet)
+   if(!print){status('Bóc đủ bốn lượt in trước khi lưu.');return}
+   if(shelf.status!=='ok'){status('Giá tranh chưa đọc được. Bản đang in được giữ nguyên; bạn có thể tải PNG.');return}
+   const saved=savePrint(shelf,print,asCopy?null:savedId)
+   if(!saved){status('Giá tranh có thể đã đủ tám bức. Xóa một bản cũ hoặc tải PNG để giữ tác phẩm.');return}
+   const next=writeShelf(storage,shelf.raw,saved.works)
+   if(next.status!=='ok'){status(next.status==='conflict'?'Giá tranh vừa thay đổi ở tab khác. Đọc lại giá trước khi lưu; bản hiện tại được giữ nguyên.':'Không lưu được trên trình duyệt. Bạn vẫn có thể tải PNG.');return}
+   shelf=next;savedId=saved.id;baseline=stable(sheet);renderShelf();update();status('Đã lưu bản in trên thiết bị này.')
+ }
+ bind($('dh-save'),()=>save(false));bind($('dh-copy'),()=>save(true))
+ bind($('dh-new'),()=>openSheet(defaultSheet(),null))
+ bind($('dh-refresh'),()=>{
+   shelf=readShelf(storage)
+   if(savedId!==null&&!shelf.works.some(w=>w.id===savedId)){savedId=null;baseline=''}
+   else if(savedId!==null)baseline=stable({...defaultSheet(),...shelf.works.find(x=>x.id===savedId).print,stage:'done'})
+   renderShelf();update();status(shelf.status==='ok'?'Đã đọc lại giá tranh, giữ nguyên bản đang mở.':'Vẫn chưa đọc được giá tranh. Bản đang mở được giữ nguyên.')
+ })
+ win.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)status('Giá tranh có thể đã đổi ở tab khác. Đọc lại giá trước khi lưu.')})
+ bind($('dh-download'),()=>{
+   const print=finishedPrint(sheet);if(!print)return
+   try{
+     const c=doc.createElement('canvas');c.width=WIDTH;c.height=HEIGHT;const g=c.getContext('2d')
+     if(!g)throw Error('canvas')
+     renderPrint(g,print)
+     c.toBlob(blob=>{
+       if(!blob){status('Không tạo được hình PNG.');return}
+       const url=win.URL.createObjectURL(blob),a=doc.createElement('a')
+       a.href=url;a.download='tranh-dong-ho-cai-bang.png';doc.body.append(a);a.click();a.remove();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);status('Đã yêu cầu tải hình PNG.')
+     },'image/png')
+   }catch{status('Không tạo được hình PNG trên trình duyệt này.')}
+ })
+ update();renderShelf();status('Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.')
+}
+if(typeof document!=='undefined')installDongHo()

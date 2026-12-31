@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [feedback, friends, corner, heritage, moments, to-he, tohe-porch]
+        suite: [feedback, friends, corner, heritage, moments, to-he, tohe-porch, dong-ho, dong-ho-porch]
     steps:
       - uses: actions/checkout@v4
         with:
