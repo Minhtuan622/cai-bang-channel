@@ -90,3 +90,7 @@ html #corner-scene[data-visit-theme="day"] .corner-unlit{filter:none;opacity:1}
 #corner-print-save{padding:8px 12px;min-height:44px;max-width:100%;font:700 14px/1.4 var(--font-body);border:1px solid var(--go);color:var(--text);background:var(--giay)}
 #corner-print-save:disabled{opacity:.53;cursor:default}
 #corner-print-status{min-height:1.4em;margin:9px 0 12px;font:600 14px/1.5 var(--font-body);overflow-wrap:anywhere}
+
+/* Mốc tới bộ chọn tranh riêng: chừa khoảng đọc và thấy tiêu điểm sau khi mở. */
+#corner-print-title{scroll-margin-top:20px}
+#corner-print-title:focus{outline:2px solid var(--go);outline-offset:4px}

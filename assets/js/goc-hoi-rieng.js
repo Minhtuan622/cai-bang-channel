@@ -104,6 +104,19 @@ export function inkKite(target,design,doc){
  const {file,...size}=CORNER_KITE_PAPER[design.shape]
  layer(file,size,.76)
 }
+// Chỉ cuộn và đưa tiêu điểm tới mục đã mở rõ ràng bằng đường dẫn treo bản in.
+// Chờ lớp riêng được hiện; không chọn tác phẩm và không ảnh hưởng mã GH1.
+export function focusCornerPrintAnchor(doc,win,isVisiting=()=>false){
+ const box=doc.getElementById('corner-print-box'),title=doc.getElementById('corner-print-title')
+ const ready=()=>win.location.hash==='#corner-print-box'&&!isVisiting()&&box&&!box.hidden&&title
+ if(!ready())return false
+ win.requestAnimationFrame(()=>{
+  if(!ready())return
+  title.focus({preventScroll:true})
+  title.scrollIntoView({block:'start',inline:'nearest',behavior:'auto'})
+ })
+ return true
+}
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 export function installCorner(doc=document,win=window){
  const root=doc.querySelector('.corner');if(!root)return
@@ -232,7 +245,7 @@ export function installCorner(doc=document,win=window){
  }
  get('corner-card-png').addEventListener('click',()=>exportCard('png'))
  get('corner-card-svg').addEventListener('click',()=>exportCard('svg'))
- const visitHash=()=>{const hash=win.location.hash;if(!hash.startsWith('#goc=')){if(visitor)leaveVisit();return}
+ const visitHash=()=>{const hash=win.location.hash;if(!hash.startsWith('#goc=')){if(visitor)leaveVisit();focusCornerPrintAnchor(doc,win,()=>!!visitor);return}
   const entry=decodeCornerShare(hash.slice(5))
   if(entry)enterVisit(entry);else notify('Đường dẫn góc hiên không hợp lệ; bố cục của bạn vẫn nguyên vẹn.')
  }
