@@ -86,12 +86,17 @@ if(typeof document!=='undefined'){
   const cells=links.map((_,i)=>{
     const c=document.createElement('button')
     board.append(c)
-    c.onclick=()=>{
+    c.onclick=e=>{
       if(timer||end)return
       if(current().b[i]===current().side){
-        selected=selected===i?null:i
-        draw()
-      }else if(legal(current()).some(([a,z])=>selected===a&&i===z))play([selected,i])
+        const cancelled=selected===i
+        selected=cancelled?null:i
+        draw(cancelled?'Đã bỏ chọn quân.':'')
+      }else if(legal(current()).some(([a,z])=>selected===a&&i===z)){
+        const keyboard=e.detail===0&&document.activeElement===c
+        play([selected,i])
+        if(keyboard&&c.disabled&&!board.inert)board.focus({preventScroll:true})
+      }
     }
     return c
   })
@@ -102,19 +107,25 @@ if(typeof document!=='undefined'){
     const m=choose(current(),3)
     if(m)return {cells:m.map(i=>cells[i]),text:coord(m[0])+' → '+coord(m[1])}
   },()=>shared?location.hash.slice(1):history.length>1&&!end?movesCode(history):null)
-  function draw(){
+  function draw(announcement=''){
     const s=current(),{b,side,trap,last}=s,moves=legal(s)
     const count=b.filter(p=>p===1).length
     get('do').textContent='Đỏ · '+count
     get('cham').textContent='Chàm · '+(16-count)
-    get('bao').textContent=end||(timer?'Máy đang tính…':'Lượt '+color(side))
-    get('goi-y').textContent=end?'Chọn Ván mới để chơi tiếp.':trap!==null?'Bẫy mở! Phải gánh ở '+coord(trap)+'.':selected===null?'Chọn quân rồi chọn điểm đến.':'Đi từ '+coord(selected)+' đến một chấm xanh.'
+    const turn=end||(timer?'Máy đang tính…':'Lượt '+color(side))
+    if(get('bao').textContent!==turn)get('bao').textContent=turn
+    const hint=end?'Chọn Ván mới để chơi tiếp.':selected===null?'Chọn quân rồi chọn điểm đến.':'Đi từ '+coord(selected)+' đến một chấm xanh. Đã chọn '+color(b[selected])+' · '+moves.filter(m=>m[0]===selected).length+' nước đi.'
+    const trapHint=!end&&trap!==null?'Bẫy mở! Phải gánh ở '+coord(trap)+'.':''
+    const message=[announcement,trapHint,hint].filter(Boolean).join(' ')
+    if(get('goi-y').textContent!==message)get('goi-y').textContent=message
     cells.forEach((c,i)=>{
       for(const animation of c.getAnimations())animation.cancel()
       const valid=moves.some(([a,z])=>a===selected&&z===i)
       c.disabled=!!timer||!!end||(!valid&&!moves.some(m=>m[0]===i))
       c.className=[b[i]?'piece':'',b[i]>0?'red':'',selected===i?'picked':'',valid?'target':'',last?.includes(i)?'recent':'',trap===i?'bay':''].join(' ')
       c.setAttribute('aria-label',coord(i)+' · '+(b[i]?color(b[i]):valid?'Đi đến':'Trống'))
+      if(!c.disabled&&b[i]===side)c.setAttribute('aria-pressed',String(selected===i))
+      else c.removeAttribute('aria-pressed')
     })
     get('lui').disabled=history.length===1
     get('dem').textContent=history.length-1
@@ -128,7 +139,7 @@ if(typeof document!=='undefined'){
     log.scrollTop=log.scrollHeight
     review.update(timer)
   }
-  function refresh(restoring=false){
+  function refresh(restoring=false,announcement=''){
     helper.clear()
     const depth=level(duo)
     clearTimeout(timer)
@@ -147,12 +158,12 @@ if(typeof document!=='undefined'){
     }
     if(!special&&!guest&&!restoring)save('co-ganh',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
-    draw()
+    draw(announcement)
   }
   function play(m){
     const s=move(current(),m)
     history.push(s)
-    refresh()
+    refresh(false,'Đã đi: '+color(-s.side)+' · '+m.map(coord).join(' → ')+(s.ganh.length?' · Gánh '+s.ganh.length:'')+(s.vay.length?' · Vây '+s.vay.length:'')+'.')
     if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const [from,to]=m
       const dx=(from%5-to%5)*100,dy=(Math.floor(from/5)-Math.floor(to/5))*100

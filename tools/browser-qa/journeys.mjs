@@ -110,6 +110,48 @@ try{
    assert.equal(await cells.nth(pair[1]).evaluate(e=>e.classList.contains('target')&&!e.disabled),true)
    await activate(cells.nth(pair[1]))
   }
+  async function keyboardSelection(pair){
+   const cells=page.locator(board+' button'),from=cells.nth(pair[0]),to=cells.nth(pair[1])
+   const hint=page.locator('#goi-y'),group=page.locator(board)
+   assert.equal(await hint.getAttribute('role'),'status')
+   assert.equal(await hint.getAttribute('aria-atomic'),'true')
+   assert.equal(await from.getAttribute('aria-pressed'),'false')
+   assert.equal(await to.getAttribute('aria-pressed'),null)
+   if(id==='co-tuong'){
+    const labels=page.locator('#chu')
+    await labels.focus();await page.keyboard.press('Space')
+    assert.equal(await labels.evaluate(e=>e===document.activeElement),true)
+    assert.equal(await hint.textContent(),'Chọn quân rồi chọn điểm đến.')
+    await page.keyboard.press('Space')
+   }
+   assert.equal(await page.locator(board+' button[aria-pressed="true"]').count(),0)
+   await from.focus()
+   await page.keyboard.press('Enter')
+   assert.equal(await from.getAttribute('aria-pressed'),'true')
+   assert.equal(await from.evaluate(e=>e===document.activeElement&&e.classList.contains('picked')),true)
+   assert.equal(await page.locator(board+' button[aria-pressed="true"]').count(),1)
+   assert.equal(await to.evaluate(e=>!e.disabled&&e.classList.contains('target')&&!e.hasAttribute('aria-pressed')),true)
+   assert.match(await hint.textContent(),/Đã chọn.*nước đi/)
+   await page.keyboard.press('Space')
+   assert.equal(await from.getAttribute('aria-pressed'),'false')
+   assert.equal(await from.evaluate(e=>e===document.activeElement&&!e.classList.contains('picked')),true)
+   assert.equal(await page.locator(board+' button[aria-pressed="true"]').count(),0)
+   assert.equal(await to.evaluate(e=>e.disabled&&!e.classList.contains('target')),true)
+   assert.match(await hint.textContent(),/Đã bỏ chọn/)
+   assert.equal(await page.locator('#dem').textContent(),'0')
+   assert.equal(await pauseState(page,id),null)
+   await page.keyboard.press('Space')
+   await to.focus()
+   await page.keyboard.press('Enter')
+   assert.equal(await page.locator(board+' button[aria-pressed="true"]').count(),0)
+   assert.equal(await from.getAttribute('aria-pressed'),null)
+   assert.equal(await to.getAttribute('aria-pressed'),null)
+   assert.match(await hint.textContent(),/^Đã đi:/)
+   assert.equal(await group.evaluate(e=>e===document.activeElement),true)
+   await page.keyboard.press('Tab')
+   assert.equal(await group.evaluate(e=>e.contains(document.activeElement)&&document.activeElement.matches('button[aria-pressed="false"]:enabled')),true)
+   row.keyboardSelection='select, cancel, legal move, focus restored, Tab to next side'
+  }
   async function turnPits([pit,direction]){
    await activate(page.locator('#ban-co button').nth(pitIndex.indexOf(pit)))
    await page.locator('#huong').waitFor({state:'visible'})
@@ -226,7 +268,7 @@ try{
    if(chessCycles[id]){
     await page.locator('#kieu').selectOption('two')
     assert.equal(await page.locator(board+' button').count(),id==='co-tuong'?90:25)
-    await turnChess(chessCycles[id][0])
+    await keyboardSelection(chessCycles[id][0])
     assert.equal(await page.locator('#dem').textContent(),'1')
    }else if(id==='o-an-quan'){
     await page.locator('#kieu').selectOption('two')
