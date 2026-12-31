@@ -1,5 +1,6 @@
 import {WIDTH,HEIGHT,COLS,ROWS,CELL,PLATES,mirrorCoverage} from './dong-ho-core.js'
 import {motifOf} from './dong-ho-motifs.js'
+import {inkFor} from './dong-ho-ink.js'
 const TAU=Math.PI*2
 let paths
 function path(s){if(!paths)paths=new Map();if(!paths.has(s))paths.set(s,new Path2D(s));return paths.get(s)}
@@ -45,9 +46,10 @@ function texture(ctx,kind){
 const coverageCache=new WeakMap()
 const plateCache=new WeakMap()
 function maskPlate(ctx,layer,motif){
+ const pigment=layer.pigment??null
  const parent=ctx.canvas.ownerDocument||ctx.canvas
  let cache=coverageCache.get(parent);if(!cache){cache=new WeakMap();coverageCache.set(parent,cache)}
- const cached=cache.get(layer.coverage);if(cached&&cached.plate===layer.plate&&cached.motif===motif)return cached.canvas
+ const cached=cache.get(layer.coverage);if(cached&&cached.plate===layer.plate&&cached.motif===motif&&cached.pigment===pigment)return cached.canvas
  const c=makeCanvas(ctx),g=c.getContext('2d'),m=makeCanvas(ctx),mask=m.getContext('2d')
  if(!g||!mask)return null
  // Keep it matte: ink is laid on paper only where both ink and rubbing have acted.
@@ -55,17 +57,22 @@ function maskPlate(ctx,layer,motif){
    const opacity=layer.coverage[j*COLS+i]/100
    if(opacity){mask.fillStyle='rgba(255,255,255,'+opacity+')';mask.fillRect(i*CELL,j*CELL,CELL,CELL)}
  }
- let source=plateCache.get(parent);if(!source){source={};plateCache.set(parent,source)}
- const cacheKey=motif+':'+layer.plate
- let pigment=source[cacheKey]
- if(!pigment){pigment=makeCanvas(ctx);const paint=pigment.getContext('2d');plate(paint,motif,layer.plate);source[cacheKey]=pigment}
- g.drawImage(pigment,0,0)
+ let source=plateCache.get(parent);if(!source){source=new Map();plateCache.set(parent,source)}
+  const cacheKey=motif+':'+layer.plate+':'+(pigment??'default')
+ let sourcePlate=source.get(cacheKey)
+ if(!sourcePlate){
+   sourcePlate=makeCanvas(ctx);const paint=sourcePlate.getContext('2d')
+   plate(paint,motif,layer.plate,inkFor(motif,layer.plate,pigment)?.color);source.set(cacheKey,sourcePlate)
+ }else{source.delete(cacheKey);source.set(cacheKey,sourcePlate)}
+ // Keep the pigment-mask cache bounded even when many motif/color pairs are tried.
+ if(source.size>24)source.delete(source.keys().next().value)
+ g.drawImage(sourcePlate,0,0)
  g.globalCompositeOperation='destination-in'
  if('filter' in g)g.filter='blur(4px)'
  g.drawImage(m,0,0)
  if('filter' in g)g.filter='none'
  g.globalCompositeOperation='source-over'
- cache.set(layer.coverage,{plate:layer.plate,motif,canvas:c});return c
+ cache.set(layer.coverage,{plate:layer.plate,motif,pigment,canvas:c});return c
 }
 function renderLayer(ctx,layer,motif){
  const c=maskPlate(ctx,layer,motif)
@@ -86,12 +93,12 @@ export function renderPrint(ctx,print,{paper:showPaper=true}={}){
  ctx.restore()
 }
 // Small selection thumbnails use the exact plate geometry, not unrelated images.
-export function renderMotifPreview(ctx,id){
+export function renderMotifPreview(ctx,id,pigments={}){
  const design=motifOf(id)
  if(!design)return
  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
  ctx.save();ctx.scale(ctx.canvas.width/WIDTH,ctx.canvas.height/HEIGHT);paper(ctx)
- for(const {id:plateId} of PLATES){ctx.globalAlpha=plateId==='muc'?.95:.91;plate(ctx,id,plateId)}
+ for(const {id:plateId} of PLATES){ctx.globalAlpha=plateId==='muc'?.95:.91;plate(ctx,id,plateId,inkFor(id,plateId,pigments[plateId])?.color)}
  ctx.restore()
 }
 function registration(ctx,dx,dy){
@@ -127,7 +134,7 @@ export function renderBoard(ctx,sheet,{cursor=null,radius=86}={}){
    ctx.shadowColor='rgba(57,32,14,.28)';ctx.shadowBlur=3;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3
    ctx.translate(WIDTH,0);ctx.scale(-1,1)
    plate(ctx,sheet.motif,id,'#d4bb83','#d4bb83');ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0
-   renderLayer(ctx,{plate:id,dx:0,dy:0,coverage:mirrorCoverage(sheet.ink)},sheet.motif)
+   renderLayer(ctx,{plate:id,dx:0,dy:0,coverage:mirrorCoverage(sheet.ink),pigment:sheet.pigment},sheet.motif)
    ctx.restore()
    if(sheet.stage==='align'){
      ctx.save();ctx.globalAlpha=.68;ctx.translate(sheet.dx,-sheet.dy);paper(ctx,true);ctx.restore()

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 const base=new URL(process.env.BASE_URL||'http://127.0.0.1:8787')
 assert.ok(['127.0.0.1','[::1]','localhost'].includes(base.hostname)&&base.protocol==='http:'&&!base.username&&!base.password&&base.pathname==='/','Loopback QA only')
@@ -14,7 +14,8 @@ try{
  for(const [width,height] of dimensions){
    const motif=width===1280||width===390?'ca-rong':'chim-sen',other=motif==='ca-rong'?'doi-chim':'sen-no'
    const name=motif==='ca-rong'?'Cá và rong thử nghiệm':'Chim bên sen thử nghiệm'
-   const row={width,height,motif},touch=width<500
+   const custom=width===1280||width===320
+   const row={width,height,motif,custom},touch=width<500
    const context=await browser.newContext({viewport:{width,height},hasTouch:touch,colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block',acceptDownloads:true})
    await context.route('**/*',route=>{let allowed=false;try{allowed=new URL(route.request().url()).origin===base.origin}catch{}return allowed?route.continue():route.abort()})
    await context.addInitScript(({sentinels})=>{if(location.origin==='null')return;if(!sessionStorage.getItem('dh-qa-seed')){for(const [k,v] of Object.entries(sentinels))localStorage.setItem(k,v);sessionStorage.setItem('dh-qa-seed','1')}localStorage.setItem('bang-night','false')},{sentinels})
@@ -105,11 +106,30 @@ try{
      assert.equal(await page.locator('#dh-place').isDisabled(),true)
      row.motifs=thumbnails.length
 
+     const palettePixels=()=>page.locator('#dh-ink-preview').evaluate(c=>c.toDataURL())
+     const originalPalette=await palettePixels()
+     const chooseInk=async id=>{
+       await activate(page.locator('#dh-ink-options button[data-pigment="'+id+'"]'))
+       await page.waitForFunction(expected=>document.getElementById('dh-canvas')?.dataset.pigment===expected,id)
+       assert.equal(await page.locator('#dh-ink-options button[aria-pressed="true"]').getAttribute('data-pigment'),id)
+     }
+     assert.equal(await page.locator('#dh-ink-options button').count(),9)
+     await chooseInk('cham')
+     assert.notEqual(await palettePixels(),originalPalette,'ideal preview uses selected pigment')
+     await chooseInk('default')
+     assert.equal(await palettePixels(),originalPalette,'explicit original restores exact default preview')
+     if(custom)await chooseInk('cham')
      const firstImage=await page.locator('#dh-preview').evaluate(c=>c.toDataURL())
      for(let i=0;i<4;i++){
        assert.equal(await canvas.getAttribute('data-stage'),'ink')
        assert.equal(await page.locator('#dh-plate-list li[aria-current="step"]').count(),1)
        assert.match(await page.locator('#dh-stage-caption').textContent(),[ /Ván vàng/,/Ván đỏ/,/Ván xanh/,/Ván nét đen/][i])
+       if(i===1&&custom)await chooseInk('son-gach')
+       if(i===3){
+         assert.equal(await page.locator('#dh-ink-options').isVisible(),false)
+         assert.match(await page.locator('#dh-ink-status').textContent(),/Bản nét đen được giữ nguyên/)
+       }
+
        if(i===0){
          // Intentional partial inking; keyboard equivalent must also deposit ink.
          await canvas.focus();await canvas.press('Space')
@@ -118,6 +138,7 @@ try{
          for(const y of [140,240,340,430])await drag(85,y,635,y)
        }
        assert.equal(await page.locator('#dh-place').isDisabled(),false)
+       if(i<3)assert.ok((await page.locator('#dh-ink-options button').evaluateAll(items=>items.every(b=>b.disabled))),'color locked after inking')
        if(i===0){
          // Dismissing an unsaved switch preserves the current ink and selected motif.
          let asked=false
@@ -165,29 +186,41 @@ try{
      await page.locator('.dh-print').screenshot({path:resolve(out,'dong-ho-final-'+width+'.png')})
      await activate(page.locator('#dh-save'));await page.waitForFunction(()=>document.getElementById('dh-status')?.textContent.includes('Đã lưu bản in'))
      const saved=await record(page);assert.equal(saved.works.length,1)
+     assert.equal(saved.v,custom?2:1)
      assert.equal(saved.works[0].print.name,name)
      assert.equal(saved.works[0].print.motif,motif)
      const layers=saved.works[0].print.impressions
      assert.deepEqual(layers.map(x=>x.plate),['vang','do','luc','muc'])
+     assert.deepEqual(layers.map(x=>x.pigment),custom?['cham','son-gach',undefined,undefined]:[undefined,undefined,undefined,undefined])
+     assert.equal(Object.hasOwn(layers[3],'pigment'),false)
+
      assert.equal(layers[1].dx,8);assert.equal(layers[1].dy,4)
      assert.ok(layers[0].coverage.some(x=>x>0));assert.ok(layers[0].coverage.some(x=>x===0))
      // Physical block cell (x=255,y=225) is outside the initial keyboard dab.
      // Its mirrored print cell must receive ink and rubbing from the real drag.
      assert.ok(layers[0].coverage[7*24+15]>0,'actual drag transferred ink outside keyboard dab')
      row.firstCoverage=layers[0].coverage.filter(x=>x>0).length;row.layers=layers.length
+     const savedPixels=await page.locator('#dh-preview').evaluate(c=>c.toDataURL()),savedPalette=await palettePixels()
      const [download]=await Promise.all([page.waitForEvent('download'),activate(page.locator('#dh-download'))])
      assert.equal(download.suggestedFilename(),'tranh-dong-ho-cai-bang.png')
+     const png=readFileSync(await download.path()).toString('base64')
+     const pngPixels=await page.evaluate(async b64=>{
+       const bytes=Uint8Array.from(atob(b64),x=>x.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
+       const c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;c.getContext('2d').drawImage(bitmap,0,0);bitmap.close();return c.toDataURL()
+     },png)
+     assert.equal(pngPixels,savedPixels,'exported PNG preserves exact chosen inks')
      assert.deepEqual(await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(sentinels)),sentinels)
-     const savedPixels=await page.locator('#dh-preview').evaluate(c=>c.toDataURL())
      await activate(page.locator('#dh-motif-list button[data-motif="'+other+'"]'))
      await stage('ink')
      assert.equal(await canvas.getAttribute('data-motif'),other)
+     assert.equal(await canvas.getAttribute('data-pigment'),'default')
      assert.deepEqual(await record(page),saved,'switching must not overwrite saved print')
      await page.reload({waitUntil:'domcontentloaded'});await page.locator('.dh-card h3').waitFor({state:'visible'})
      await activate(page.locator('.dh-card button').first());assert.equal(await canvas.getAttribute('data-stage'),'done')
      assert.equal(await page.locator('#dh-name').inputValue(),name)
      assert.equal(await canvas.getAttribute('data-motif'),motif)
      await page.waitForFunction(expected=>document.getElementById('dh-preview')?.toDataURL()===expected,savedPixels)
+     assert.equal(await palettePixels(),savedPalette)
      assert.deepEqual(await record(page),saved)
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow after reopen')
      assert.deepEqual(errors,[]);row.ok=true
