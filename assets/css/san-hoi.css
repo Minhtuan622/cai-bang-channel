@@ -27,3 +27,8 @@
 @media(min-width:760px){
  .san-hoi{width:clamp(500px,calc((100dvh - 392px)*1.55),840px)}
 }
+
+/* Mỗi dấu chỉ xuất hiện khi vật thể thực sự đến vị trí đó. Không làm lóe khi trượt. */
+#bai .dau-va-cham{pointer-events:none}
+#bai .dau-va-cham circle{stroke:#ffdf92;filter:drop-shadow(0 1px 1px #503619)}
+#bai .dau-va-cham .lech{stroke:#f0e0c5;stroke-dasharray:4 3;opacity:.8}

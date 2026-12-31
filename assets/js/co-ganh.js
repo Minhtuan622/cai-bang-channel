@@ -1,6 +1,8 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import {level,replay,coach,rival,movesCode,sharedState} from './ban-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
+import {handoff,sameMove,repeated} from './ban-bang-huu.js'
+import {momentPanel,boardMoment} from './khoanh-khac.js'
 // Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
 const directions=[-5,5,-1,1,-6,6,-4,4]
 const links=Array.from({length:25},(_,i)=>directions.slice(0,i%2?4:8).map(d=>i+d)
@@ -65,11 +67,20 @@ export function choose(state,depth=2,style=0){
   return choice
 }
 
+export const handoffRules={
+  start,
+  legal:(s,m)=>legal(s).some(x=>sameMove(x,m)),
+  advance:move,
+  ended:h=>!legal(h.at(-1)).length||repeated(h,s=>s.side+'|'+s.trap+'|'+s.b.join()),
+  describe:s=>'Lượt '+(s.side>0?'Đỏ':'Chàm')
+}
+
 if(typeof document!=='undefined'){
   const get=id=>document.getElementById(id)
   const board=get('ky-ban'),mode=get('kieu'),color=p=>p>0?'Đỏ':'Chàm'
   const coord=i=>'ABCDE'[i%5]+(5-Math.floor(i/5))
-  let history=[],duo=false,selected=null,timer=null,end=''
+  let history=[],duo=false,selected=null,timer=null,end='',guest=null
+  const recap=momentPanel('co-ganh')
   const review=replay(()=>history,()=>{selected=null;draw()})
   const current=review.position
   const cells=links.map((_,i)=>{
@@ -99,6 +110,7 @@ if(typeof document!=='undefined'){
     get('bao').textContent=end||(timer?'Máy đang tính…':'Lượt '+color(side))
     get('goi-y').textContent=end?'Chọn Ván mới để chơi tiếp.':trap!==null?'Bẫy mở! Phải gánh ở '+coord(trap)+'.':selected===null?'Chọn quân rồi chọn điểm đến.':'Đi từ '+coord(selected)+' đến một chấm xanh.'
     cells.forEach((c,i)=>{
+      for(const animation of c.getAnimations())animation.cancel()
       const valid=moves.some(([a,z])=>a===selected&&z===i)
       c.disabled=!!timer||!!end||(!valid&&!moves.some(m=>m[0]===i))
       c.className=[b[i]?'piece':'',b[i]>0?'red':'',selected===i?'picked':'',valid?'target':'',last?.includes(i)?'recent':'',trap===i?'bay':''].join(' ')
@@ -127,21 +139,33 @@ if(typeof document!=='undefined'){
     end=!legal(s).length?color(-s.side)+' thắng!':repeat?'Hòa · Lặp thế ba lần':''
     if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s,depth,rival())),640)
     clearResult()
+    if(!end)recap.clear()
     if(!special&&end&&!restoring&&!history[0].counted){
       history[0].counted=true
-      finish('co-ganh',end.startsWith('Hòa')?'tie':s.side<0?'win':'loss',end,0,duo)
+      if(!guest)finish('co-ganh',end.startsWith('Hòa')?'tie':s.side<0?'win':'loss',end,0,duo)
+      recap.show(boardMoment('co-ganh',history.at(-2),history.at(-1),history.length-1,end,duo))
     }
-    if(!special&&!restoring)save('co-ganh',!end&&history.length>1?{history,duo}:null,
+    if(!special&&!guest&&!restoring)save('co-ganh',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
   }
   function play(m){
     const s=move(current(),m)
-    sound('wood')
     history.push(s)
     refresh()
-    if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      for(const i of [...s.ganh,...s.vay])cells[i].animate([{transform:'rotateY(90deg)'},{transform:'none'}],{duration:340})
+    if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const [from,to]=m
+      const dx=(from%5-to%5)*100,dy=(Math.floor(from/5)-Math.floor(to/5))*100
+      const arrival=cells[to].animate([
+        {transform:'translate('+dx+'%,'+dy+'%) scale(1.035)',zIndex:3},
+        {transform:'translate(0,-5%) scale(1.035)',offset:.76,zIndex:3},
+        {transform:'none',zIndex:3}
+      ],{duration:240,easing:'ease-out'})
+      arrival.onfinish=()=>{if(current()===s)sound('wood')}
+      for(const i of [...s.ganh,...s.vay])cells[i].animate([
+        {transform:'rotateY(90deg)'},{transform:'none'}
+      ],{delay:210,duration:280})
+    }else sound('wood')
   }
   get('lui').onclick=()=>{
     history.pop()
@@ -175,4 +199,31 @@ if(typeof document!=='undefined'){
     mode.value=duo?'two':'cpu'
     refresh(true)
   }else reset()
+  if(!special){
+    handoff('cg','Cờ gánh',handoffRules,{
+      current:()=>({ready:duo&&!timer&&!end&&!board.inert&&selected===null,turns:history.slice(1).map(s=>s.last)}),
+      isolated:()=>!!guest,
+      enter:({history:imported})=>{
+        if(timer||board.inert)return false
+        if(!guest)guest={history,duo}
+        history=imported
+        duo=true
+        mode.value='two'
+        mode.hidden=true
+        refresh(true)
+        return true
+      },
+      leave:()=>{
+        if(!guest||timer||board.inert)return false
+        const own=guest
+        guest=null
+        history=own.history
+        duo=own.duo
+        mode.value=duo?'two':'cpu'
+        mode.hidden=false
+        refresh(true)
+        return true
+      }
+    })
+  }
 }

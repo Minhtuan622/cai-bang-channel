@@ -1,0 +1,45 @@
+/* A private, still-life porch; the existing illustration and game map remain untouched. */
+.corner{max-width:1160px;margin-bottom:clamp(48px,6vw,90px)}
+.corner [hidden]{display:none!important}
+.corner-head{position:relative;text-align:center;margin:24px 0 clamp(24px,4vw,44px)}
+.corner-head>a{position:absolute;left:0;top:0;padding:12px 0;min-height:44px;color:var(--go);font-size:14px;font-weight:700}
+.corner-eyebrow{font:700 12px/1.5 var(--font-body);letter-spacing:.16em;color:var(--text-muted);margin:0 0 6px}
+.corner-head h1{font:600 clamp(40px,6vw,68px)/1.1 var(--font-display);margin:0 0 10px}
+.corner-head>p:last-child{font:400 15px/1.6 var(--font-body);max-width:56ch;margin:0 auto;color:var(--text)}
+.corner-workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:clamp(18px,3.8vw,48px)}
+.corner-figure{min-width:0;margin:0}
+.corner-frame{position:relative;padding:7px;background:var(--giay);border:1px solid var(--go);box-shadow:0 8px 20px #38261225}
+.corner-frame::before{content:"";position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--go) 50%,transparent);pointer-events:none}
+#corner-scene{display:block;width:100%;height:auto;aspect-ratio:720/480;overflow:hidden;background:#cba16d}
+.corner-night-view,.corner-lamp-glow{display:none}
+.night .corner-night-view,.night .corner-lamp-glow{display:block}
+.night #corner-scene .corner-unlit:not(#corner-kite-mount){filter:brightness(.69) saturate(.72)}
+.night #corner-kite-mount{opacity:.78}
+.night .corner-day-view,.night .corner-lamp-glow[hidden]{display:none}
+.corner-figure figcaption{margin-top:10px;font:600 14px/1.55 var(--font-body);color:var(--text-muted);text-align:center;overflow-wrap:anywhere}
+.corner-controls{min-width:0;padding:clamp(16px,2.5vw,27px);background:linear-gradient(var(--giay),var(--giay));border-block:3px double var(--go);box-shadow:0 6px 24px #3826120e}
+.corner-controls h2{font:600 clamp(30px,3vw,39px)/1.15 var(--font-display);margin:0 0 12px}
+.corner-controls>p:not(.corner-hint):not(.corner-privacy):not(#corner-status){font-size:14px;line-height:1.55;margin:0 0 20px;color:var(--text-muted)}
+.corner-controls label{font:700 14px/1.45 var(--font-body);display:block}
+:root .corner-controls select{width:100%;min-width:0;max-width:100%;min-height:44px;margin:5px 0 13px;font:500 14px/1.5 var(--font-body);padding:7px 10px;box-sizing:border-box}
+.corner-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.corner-selects label:last-child{grid-column:1/-1}
+.corner-hint,.corner-privacy{color:var(--text-muted);font:400 13px/1.6 var(--font-body)}
+.corner-hint{margin:-6px 0 18px}
+.corner-hint a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.corner-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.corner-actions button{min-height:44px;padding:8px 12px;border:1px solid var(--go);font:700 14px/1.35 var(--font-body);color:var(--text);background:var(--bg);flex:1 1 auto}
+.corner-actions button.corner-primary{flex:1 0 100%;border:3px double #ffebc4;background:#8e3827;color:#fff7e5}
+.corner-actions button:disabled{opacity:.53;cursor:default}
+.corner-controls :is(button,select,a):focus-visible,.corner-head>a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+#corner-status{min-height:2.7em;font:600 14px/1.45 var(--font-body);margin:0 0 10px;overflow-wrap:anywhere}
+.corner-privacy{border-top:1px solid var(--rim);padding-top:12px;margin:0}
+@media(max-width:760px){
+ .corner-workspace{grid-template-columns:minmax(0,1fr)}
+ .corner-head>a{position:static;display:block;text-align:left;margin:-7px 0 8px}
+ .corner-head{margin-top:8px}
+ .corner-head>p:last-child{font-size:14px}
+ .corner-frame{padding:5px}
+}
+@media(max-width:360px){.corner-controls{padding:13px}.corner-selects{grid-template-columns:minmax(0,1fr)}.corner-selects label:last-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.corner *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

@@ -1,0 +1,21 @@
+/* Thẻ tư liệu chỉ xuất hiện khi mở hộp chuyện, có thể đọc và lưu ghi chú độc lập. */
+.chuyen-hoi .ky-uc{margin-top:24px;padding:clamp(13px,3.5vw,22px);border:1px solid var(--rim);border-top:3px double var(--go);min-width:0;overflow-wrap:anywhere}
+.chuyen-hoi .ky-uc .ky-uc-nhan{color:var(--text-muted);font:600 12px/1.6 var(--font-body);margin:0 0 5px}
+.chuyen-hoi .ky-uc h3{font:600 clamp(24px,5vw,30px)/1.15 var(--font-display);margin:5px 0 12px}
+.chuyen-hoi .ky-uc p{margin:8px 0 12px}
+.chuyen-hoi .ky-uc .ky-uc-ghichu{padding-inline-start:11px;border-inline-start:2px solid var(--rim);color:var(--text-muted);font:400 13px/1.65 var(--font-body)}
+.chuyen-hoi .ky-uc-nguon{list-style:none;padding:0;margin:10px 0 15px}
+.chuyen-hoi .ky-uc-nguon a{display:inline-block;max-width:100%;padding-block:7px;min-height:44px;font:600 13px/1.5 var(--font-body);color:var(--go);text-decoration:underline;text-underline-offset:3px}
+.chuyen-hoi .ky-uc-nho{border-top:1px solid var(--rim)}
+.chuyen-hoi .ky-uc-nho summary{min-height:44px;padding-block:12px;cursor:pointer;color:var(--go);font:700 14px/1.5 var(--font-body)}
+.chuyen-hoi .ky-uc .ky-uc-hoi{color:var(--text);font:600 15px/1.6 var(--font-body)}
+.chuyen-hoi .ky-uc .ky-uc-rieng{color:var(--text-muted);font:400 12px/1.6 var(--font-body)}
+.chuyen-hoi .ky-uc label{display:block;font:700 13px/1.7 var(--font-body);margin:8px 0 4px}
+.chuyen-hoi .ky-uc textarea{display:block;width:100%;min-height:110px;max-width:100%;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--text-muted);border-radius:4px;font:400 16px/1.55 var(--font-body);padding:10px;box-sizing:border-box}
+.chuyen-hoi .ky-uc .ky-uc-count{text-align:end;color:var(--text-muted);font:400 12px/1.4 var(--font-body);margin:4px 0 10px}
+.chuyen-hoi .ky-uc-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.chuyen-hoi .ky-uc-actions button{float:none;width:auto;height:auto;min-height:44px;flex:1 1 auto;color:var(--go);font:600 13px/1.5 var(--font-body);padding:8px 12px;border:1px solid var(--go);border-radius:4px;background:transparent;cursor:pointer;white-space:normal}
+.chuyen-hoi .ky-uc-actions button:first-child:not(:disabled){color:var(--bg);background:var(--go)}
+.chuyen-hoi .ky-uc-actions button:disabled{opacity:.45;cursor:default}
+.chuyen-hoi .ky-uc :is(a,button,textarea,summary):focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.chuyen-hoi .ky-uc .ky-uc-status{min-height:1.5em;font:600 12px/1.5 var(--font-body);margin:10px 0 0;color:var(--text-muted)}

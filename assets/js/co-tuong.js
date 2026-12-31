@@ -2,6 +2,8 @@ import puzzles from './the-co.js'
 import {finish,sound,clearResult} from './so-hoi.js'
 import {level,replay,coach,rival,movesCode,sharedState} from './ban-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
+import {handoff,sameMove,repeated} from './ban-bang-huu.js'
+import {momentPanel,boardMoment} from './khoanh-khac.js'
 export {start, legal, after, check, targets}
 // Quân đỏ dương, đen âm. Hàng đầu tiên ở phía đen.
 const [K,A,E,H,R,C,P]=[1,2,3,4,5,6,7]
@@ -133,13 +135,27 @@ if(typeof WorkerGlobalScope!=='undefined'){
   self.onmessage=e=>self.postMessage(engine(e.data.b,e.data.depth,e.data.style))
 }
 
+export const handoffRules={
+  start:()=>({b:start(),side:1}),
+  legal:(s,m)=>legal(s.b,s.side).some(x=>sameMove(x,m)),
+  advance:({b,side},m)=>{
+    const coord=i=>'ABCDEFGHI'[i%9]+(10-rank(i))
+    const [i,j]=m
+    const note=(side>0?'Đỏ':'Đen')+' · '+names[Math.abs(b[i])]+' '+coord(i)+(b[j]?' × '+names[Math.abs(b[j])]+' ':' → ')+coord(j)
+    return {b:after(b,m),side:-side,move:m,note}
+  },
+  ended:h=>!legal(h.at(-1).b,h.at(-1).side).length||repeated(h,s=>s.side+'|'+s.b.join()),
+  describe:s=>'Lượt '+(s.side>0?'Đỏ':'Đen')
+}
+
 if(typeof document!=='undefined'){
   const get=id=>document.getElementById(id)
   const square=i=>'ABCDEFGHI'[i%9]+(10-rank(i))
   const color=s=>s>0?'Đỏ':'Đen'
   const glyphs=['','帅仕相马车炮兵','将士象马车炮卒']
   const mode=get('kieu'),labels=get('chu'),board=get('ky-ban')
-  let duo=false,worker,history=[],selected=null,options=[],end='',busy=false,version=0
+  let duo=false,worker,history=[],selected=null,options=[],end='',busy=false,version=0,guest=null
+  const recap=momentPanel('co-tuong')
   const review=replay(()=>history,()=>{selected=null;draw()})
   const current=review.position
   const cells=Array.from({length:90},(_,i)=>{
@@ -218,11 +234,13 @@ if(typeof document!=='undefined'){
     end=!options.length?color(-side)+' thắng · '+(check(b,side)?'Chiếu bí':'Hết nước đi'):repeated?'Hòa · Lặp thế ba lần':''
     busy=!end&&!duo&&side<0
     clearResult()
+    if(!end)recap.clear()
     if(!special&&end&&!restoring&&!history[0].counted){
       history[0].counted=true
-      finish('co-tuong',end.startsWith('Hòa')?'tie':side<0?'win':'loss',end,0,duo)
+      if(!guest)finish('co-tuong',end.startsWith('Hòa')?'tie':side<0?'win':'loss',end,0,duo)
+      recap.show(boardMoment('co-tuong',history.at(-2),history.at(-1),history.length-1,end,duo))
     }
-    if(!special&&!restoring)save('co-tuong',!end&&history.length>1?{history,duo}:null,
+    if(!special&&!guest&&!restoring)save('co-tuong',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
     if(task){
@@ -254,18 +272,19 @@ if(typeof document!=='undefined'){
       return
     }
     const note=color(side)+' · '+names[Math.abs(b[i])]+' '+square(i)+(b[j]?' × '+names[Math.abs(b[j])]+' ':' → ')+square(j)
-    sound('wood')
-    history.push({b:after(b,move),side:-side,move,note})
+    const next={b:after(b,move),side:-side,move,note}
+    history.push(next)
     refresh()
     if(!document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       const dx=(i%9-j%9)*100,dy=(rank(i)-rank(j))*100
-      cells[j].animate([
+      const arrival=cells[j].animate([
         {transform:'translate('+dx+'%,'+dy+'%) scale(1.06)',zIndex:3},
         {transform:'translate(0,-5%) scale(1.06)',offset:.78,zIndex:3},
         {transform:'none',zIndex:3}
       ],{duration:260,easing:'ease-out'})
-      if(b[j])cells[j].animate([{filter:'brightness(1.5)'},{filter:'none'}],{delay:210,duration:190})
-    }
+      arrival.onfinish=()=>{if(current()===next)sound('wood')}
+      if(b[j])cells[j].animate([{filter:'brightness(1.12)'},{filter:'none'}],{delay:210,duration:190})
+    }else sound('wood')
   }
   get('lui').onclick=()=>{
     stop()
@@ -302,4 +321,33 @@ if(typeof document!=='undefined'){
     mode.value=duo?'two':'cpu'
     refresh(true)
   }else reset()
+  if(!special){
+    handoff('ct','Cờ tướng',handoffRules,{
+      current:()=>({ready:duo&&!busy&&!end&&!board.inert&&selected===null,turns:history.slice(1).map(s=>s.move)}),
+      isolated:()=>!!guest,
+      enter:({history:imported})=>{
+        if(busy||board.inert)return false
+        stop()
+        if(!guest)guest={history,duo}
+        history=imported
+        duo=true
+        mode.value='two'
+        mode.hidden=true
+        refresh(true)
+        return true
+      },
+      leave:()=>{
+        if(!guest||busy||board.inert)return false
+        stop()
+        const own=guest
+        guest=null
+        history=own.history
+        duo=own.duo
+        mode.value=duo?'two':'cpu'
+        mode.hidden=false
+        refresh(true)
+        return true
+      }
+    })
+  }
 }

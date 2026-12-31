@@ -1,3 +1,4 @@
+import {mountHeritage} from './ky-uc-tuoi-tho.js'
 // Sáu người chủ hội hư cấu. Chỉ đọc thông báo đang hiện trên bàn chơi.
 export const hosts=Object.freeze({
  'co-tuong':{name:'Ông đồ Lâm',place:'Sân đình',seal:'棋',welcome:'Mời khách ngồi. Trà còn ấm, bàn cờ còn rộng. Đi một nước thong thả cũng là thú vui.'},
@@ -124,7 +125,12 @@ export function enhanceHost(root){
  return true
 }
 if(typeof document!=='undefined'){
- const init=()=>enhanceHost(document.querySelector('main.san[data-san]'))
+ const init=()=>{
+  const root=document.querySelector('main.san[data-san]')
+  const ready=enhanceHost(root)
+  if(ready)mountHeritage(root)
+  return ready
+ }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})
  else if(!init())document.addEventListener('DOMContentLoaded',init,{once:true})
 }

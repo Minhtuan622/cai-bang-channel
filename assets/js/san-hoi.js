@@ -1,6 +1,7 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import './ban-hoi.js'
 import {save,read} from './giu-van.js'
+import {momentPanel,shotMoment,chooseMoment} from './khoanh-khac.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
 const handX=740,handY=340
 export function throwBall(x,y,wind,t){
@@ -33,6 +34,24 @@ export function strike(x,y,coins){
     frames.push([px,py,hits.length])
   }
   return {frames,hits}
+}
+
+// Chỉ hướng bật của xu theo pháp tuyến tại khung va chạm thật của mô phỏng.
+export function contactMotion(shot,hitIndex){
+  const coin=shot.hits[hitIndex]
+  const frame=shot.frames.find(([, ,n])=>n>hitIndex)
+  if(!coin||!frame)return [0,0]
+  const dx=coin.x-frame[0],dy=coin.y-frame[1],distance=Math.hypot(dx,dy)
+  return distance>0?[dx/distance*30,dy/distance*30]:[0,0]
+}
+
+// Vị trí cuối của quả còn và hướng lệch đều do cùng một mô hình quyết định.
+export function throwOutcome(x,y,wind,tx,ty){
+  const point=throwBall(x,y,wind,1)
+  const dx=point[0]-tx,dy=point[1]-ty
+  const hit=Math.hypot(dx,dy)<=40
+  return {point,hit,message:hit?'Lọt vòng! +1 điểm.':Math.abs(dx)>Math.abs(dy)?
+    (dx>0?'Lệch phải.':'Lệch trái.'):(dy>0?'Ném hơi thấp.':'Ném hơi cao.')}
 }
 
 // Hai cặp cùng hướng để có thể thu cả tám xu trong sáu lượt.
@@ -110,18 +129,35 @@ if(typeof document!=='undefined'){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   const shift=(id,x,y,extra='')=>get(id).setAttribute('transform','translate('+x+' '+y+') '+extra)
   const title=button.textContent
+  const svgNS='http://www.w3.org/2000/svg'
+  const impact=document.createElementNS(svgNS,'g')
+  impact.setAttribute('class','dau-va-cham')
+  ;(con?field.firstElementChild:get('dat')).append(impact)
+  function showContact(x,y,hit,instant){
+    const ring=document.createElementNS(svgNS,'circle')
+    for(const [attr,value] of Object.entries({cx:x,cy:y,r:9,'stroke-width':3,fill:'none'}))ring.setAttribute(attr,value)
+    ring.setAttribute('class',hit?'cham':'lech')
+    impact.append(ring)
+    if(!instant&&hit)ring.animate([{opacity:.55},{opacity:1}],{duration:170,easing:'ease-out'})
+  }
   let round,score,busy=false,over=false,wind,tx,ty,coins,x,y
-  function guide(){
+  function guide(keepContact=false){
     x=450+aim.value*4
     y=420-3.8*power.value
     get('huong-so').textContent=aim.value==0?'Giữa':(aim.value<0?'← ':'→ ')+Math.abs(aim.value)
     get('luc-so').textContent=power.value+'%'
     shift('tam',x,y)
     field.classList.remove('tha')
+    if(keepContact!==true)impact.replaceChildren()
     get('net').setAttribute('d',con?'M'+handX+' '+handY+' Q'+(handX+x)/2+' '+((handY+y)/2-155)+' '+x+' '+y:'M450 510 L'+x+' '+y)
   }
   const id=con?'nem-con':'danh-dao'
+  const recap=momentPanel(id)
+  let bestMoment=null
   function begin(saved){
+    impact.replaceChildren()
+    recap.clear()
+    bestMoment=null
     clearResult()
     if(!saved)save(id,null)
     score=round=wind=0
@@ -165,6 +201,7 @@ if(typeof document!=='undefined'){
       button.textContent='Chơi lại'
       get('phong').textContent=''
       finish(id,'score',con?'Lọt vòng '+score+'/5 lần':'Thu được '+score+'/8 xu',score)
+      recap.show(bestMoment,con?'Kết ván · '+score+'/5 lần lọt vòng':'Kết ván · '+score+'/8 xu')
       return
     }
     if(con){
@@ -181,7 +218,7 @@ if(typeof document!=='undefined'){
     }else get('phong').textContent='Còn '+coins.length+' xu'
     if(round&&!saved)save(id,{round,score,wind,tx,ty,message,aim:aim.value,power:power.value,
       coins:coins?.map(c=>[c.x,c.y])},'Lượt '+(round+1)+'/'+limit+' · '+score+' điểm')
-    guide()
+    guide(!con&&round>0&&!saved)
   }
   function point(e){
     // Cùng ma trận với lớp vẽ, kể cả khi đổi khổ hoặc toàn màn hình.
@@ -197,6 +234,8 @@ if(typeof document!=='undefined'){
     if(busy)return
     if(over){begin();return}
     busy=true
+    impact.replaceChildren()
+    const pointsBefore=score
     round++
     for(const c of controls)c.disabled=true
     get('net').style.display=get('tam').style.display='none'
@@ -205,35 +244,46 @@ if(typeof document!=='undefined'){
     field.classList.add('tha')
     const shot=con?null:strike(x,y,coins)
     const dx=x+wind-tx,dy=y-ty
+    const outcome=con?throwOutcome(x,y,wind,tx,ty):null
     let shown=0
     function frame(now){
       const t=instant?1:clamp((now-start)/duration,0,1)
       if(con){
         const [a,b]=throwBall(x,y,wind,t)
-        shift('vat',a,b,'scale('+(1.46-1.02*t)+') rotate('+(-25*Math.sin(t*6))+')')
+        shift('vat',a,b,'scale('+(1.46-1.02*t)+') rotate('+(-23*Math.sin(t*6)*(1-.4*t))+')')
       }else{
         const index=Math.round((shot.frames.length-1)*(2*t-t*t))
         const [a,b,n]=shot.frames[index]
         shift('vat',a,b,'skewX(-20) rotate('+Math.round(t*360)+')')
         while(shown<n){
-          const el=shot.hits[shown++].el
-          if(instant)el.remove()
-          else el.animate([{translate:'0 0',opacity:1},{translate:'0 -46px',opacity:0}],{duration:280}).onfinish=()=>el.remove()
+          const coin=shot.hits[shown]
+          const [dx,dy]=contactMotion(shot,shown++)
+          showContact(coin.x,coin.y,true,instant)
+          if(!instant)sound('coin')
+          if(instant)coin.el.remove()
+          else coin.el.animate([
+            {translate:'0 0',opacity:1},{translate:dx+'px '+dy+'px',opacity:0}
+          ],{duration:240,easing:'ease-out'}).onfinish=()=>coin.el.remove()
         }
       }
       if(t<1){requestAnimationFrame(frame);return}
       let message
       if(con){
-        const hit=Math.hypot(dx,dy)<=40
-        if(hit){score++;sound('drum')}else sound('wood')
-        message=hit?'Lọt vòng! +1 điểm.':Math.abs(dx)>Math.abs(dy)?(dx>0?'Lệch phải.':'Lệch trái.'):(dy>0?'Ném hơi thấp.':'Ném hơi cao.')
+        const {hit,point}=outcome
+        showContact(...point,hit,instant)
+        if(hit){score++;sound('drum')}else sound('cloth')
+        message=outcome.message
       }else{
-        sound(shown?'coins':'wood')
+        if(instant||!shown)sound(shown?'coins':'wood')
         score+=shown
         coins=coins.filter(c=>!shot.hits.includes(c))
         message=shown?'Thu được '+shown+' xu.':'Trượt rồi!'
       }
       get('tin').textContent=message
+      const gain=score-pointsBefore
+      const trace=con?Array.from({length:61},(_,n)=>[...throwBall(x,y,wind,n/60),n===60?gain:0]):[[450,510,0],...shot.frames]
+      bestMoment=chooseMoment(bestMoment,shotMoment(id,{round,limit,frames:trace,gain,target:con?[tx,ty]:null,
+        coins:con?[]:[...coins,...shot.hits].map(c=>[c.x,c.y]),hits:con?[]:shot.hits.map(c=>[c.x,c.y])}))
       setTimeout(()=>next(message),instant?0:480)
     }
     requestAnimationFrame(frame)
