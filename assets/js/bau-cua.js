@@ -1,4 +1,5 @@
 import {finish,sound,clearResult} from './so-hoi.js'
+import './ban-hoi.js'
 import {save,read} from './giu-van.js'
 const faces=['Bầu','Cua','Tôm','Cá','Gà','Nai']
 export function payout(bets,dice){

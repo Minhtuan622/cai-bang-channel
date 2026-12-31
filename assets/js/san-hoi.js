@@ -1,4 +1,5 @@
 import {finish,sound,clearResult} from './so-hoi.js'
+import './ban-hoi.js'
 import {save,read} from './giu-van.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
 export function throwBall(x,y,wind,t){

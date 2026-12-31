@@ -39,3 +39,27 @@
  html:not(.still) #an-hoi b{animation:dong-an .32s ease-out}
 }
 @keyframes dong-an{from{opacity:0;scale:2;rotate:-17deg}70%{scale:.92}to{opacity:1;scale:1}}
+.rong-hoi body>header,.rong-hoi body>footer{display:none}
+.rong-hoi .dinh{height:86px}
+.tien-ich-hoi,.xem-co:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px}
+.tien-ich-hoi{margin:0 auto 14px;width:94%}
+.tien-ich-hoi button,.xem-co button{font:600 14px var(--font-body);min-height:42px;color:var(--go);cursor:pointer}
+:root #trinh{width:auto;min-height:40px;font-size:14px}
+#trinh[hidden]{display:none}
+.xem-co button{min-width:40px}
+.xem-co button:disabled{opacity:.4}
+.xem-co output{font-size:14px}
+#so-nuoc .dang-xem{color:var(--go);font-weight:700}
+:root .chuyen-hoi{background:var(--giay);color:var(--text);width:min(92vw,590px);max-height:84dvh;overflow:auto;padding:clamp(18px,4vw,36px);border:4px double var(--go)}
+.chuyen-hoi button{float:right;font-size:26px;width:40px;height:40px}
+.chuyen-hoi :is(h2,h3){font:600 clamp(28px,4vw,38px)/1.2 var(--font-display);color:var(--go)}
+.chuyen-hoi p{line-height:1.7;margin:12px 0 20px}
+@media(max-width:650px){.tien-ich-hoi{gap:2px 12px}.tien-ich-hoi button{font-size:13px}.rong-hoi .dinh{height:98px}}
+.san .chon{gap:6px;flex-wrap:wrap}
+.san .chon button{white-space:nowrap}
+:root .san .chon :is(#kieu,#trinh){font-size:13px;padding-left:8px;padding-right:26px;min-width:0}
+@media(max-width:370px){
+ :root .san .chon :is(#kieu,#trinh){font-size:12px;padding-left:4px;padding-right:22px}
+ .san .chon button{font-size:12px}
+}
+html.rong-hoi{overflow:auto}

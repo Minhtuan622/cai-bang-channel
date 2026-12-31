@@ -25,3 +25,11 @@ for(let i=0;i<50;i++){
   assert.equal(state.b.filter(Boolean).length,16)
  }
 }
+
+// Bẫy mở bắt buộc gánh ở cả ba mức.
+for(const depth of [1,2,3]){
+ assert.deepEqual(choose(trap,depth),[7,12])
+ const state=start()
+ const chooseOnce=choose(state,depth)
+ assert(legal(state).some(m=>m.join()===chooseOnce.join()))
+}

@@ -1,4 +1,5 @@
 import {finish,sound,clearResult} from './so-hoi.js'
+import {level,replay} from './ban-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
 // Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
 const directions=[-5,5,-1,1,-6,6,-4,4]
@@ -33,12 +34,26 @@ export function move(state,[i,j]){
   const bay=!ganh.length&&!vay.length&&pairs(b,i,-side).length&&links[i].some(k=>b[k]===-side)
   return {b,side:-side,trap:bay?i:null,ganh,vay,last:[i,j]}
 }
-export function choose(state){
+function rate(s,depth,alpha=-Infinity,beta=Infinity){
+  const moves=legal(s)
+  if(!moves.length)return -100-depth
+  if(!depth)return s.side*s.b.reduce((a,p)=>a+p,0)+moves.length*.04
+  for(const m of moves){
+    alpha=Math.max(alpha,-rate(move(s,m),depth-1,-beta,-alpha))
+    if(alpha>=beta)break
+  }
+  return alpha
+}
+export function choose(state,depth=2){
+  if(depth===1){
+    const moves=legal(state)
+    return moves[Math.floor(Math.random()*moves.length)]
+  }
   let best=-Infinity,choice
   for(const m of legal(state)){
     const s=move(state,m)
-    let value=100
-    for(const reply of legal(s)){
+    let value=depth===3?-rate(s,2):100
+    if(depth===2)for(const reply of legal(s)){
       const t=move(s,reply)
       value=Math.min(value,state.side*t.b.reduce((a,p)=>a+p,0)+(t.trap===null?0:2))
     }
@@ -53,7 +68,8 @@ if(typeof document!=='undefined'){
   const board=get('ky-ban'),mode=get('kieu'),color=p=>p>0?'Đỏ':'Chàm'
   const coord=i=>'ABCDE'[i%5]+(5-Math.floor(i/5))
   let history=[],duo=false,selected=null,timer=null,end=''
-  const current=()=>history.at(-1)
+  const review=replay(()=>history,()=>{selected=null;draw()})
+  const current=review.position
   const cells=links.map((_,i)=>{
     const c=document.createElement('button')
     board.append(c)
@@ -89,15 +105,17 @@ if(typeof document!=='undefined'){
       log.append(li)
     }
     log.scrollTop=log.scrollHeight
+    review.update(timer)
   }
   function refresh(restoring=false){
+    const depth=level(duo)
     clearTimeout(timer)
     timer=null
     selected=null
     const s=current()
     const repeat=history.filter(t=>t.side===s.side&&t.trap===s.trap&&t.b.join()===s.b.join()).length>=3
     end=!legal(s).length?color(-s.side)+' thắng!':repeat?'Hòa · Lặp thế ba lần':''
-    if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s)),640)
+    if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s,depth)),640)
     clearResult()
     if(end&&!restoring&&!history[0].counted){
       history[0].counted=true

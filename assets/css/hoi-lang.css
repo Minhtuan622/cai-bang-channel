@@ -117,3 +117,25 @@
  #so-hoi dd{font-size:14px}
  #so-hoi dt{font-size:23px}
 }
+.tranh-hoi{position:relative;overflow:hidden;pointer-events:none}
+.tranh-hoi i,.tranh-hoi::before,.tranh-hoi::after{position:absolute;display:block;background:center/contain no-repeat;content:""}
+.tranh-hoi::before{left:-2%;top:-3%;width:15%;height:26%;background-image:var(--canh)}
+.tranh-hoi::after{left:-1%;bottom:-4%;width:11%;height:20%;background-image:var(--grass)}
+.tranh-hoi .long-den{right:4%;top:0;width:5%;height:16%;background-image:url(../img/muc/lantern.webp);transform-origin:50% 0}
+[data-festival] .tranh-hoi .vat-le{left:29.8%;top:0;width:7%;height:16%;background-image:var(--fest-mark)}
+.tranh-hoi .khoi{right:21%;top:2%;width:6%;height:18%;background:radial-gradient(ellipse,#fffc,transparent 70%);opacity:.4}
+.tranh-hoi .song{right:2%;bottom:4%;width:11%;height:3%;border-bottom:2px solid #fff9;border-radius:50%}
+.night .tranh-hoi .dom{left:7%;top:43%;width:4px;height:4px;border-radius:50%;color:#ffed87;background:currentColor;box-shadow:0 0 6px 2px,18cqw 4cqw 3px,47cqw -3cqw 3px,65cqw 13cqw 3px,81cqw 2cqw 2px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .long-den{animation:dua-den 4s ease-in-out infinite alternate}
+ html:not(.still) .khoi{animation:khoi-bep 6s ease-out infinite}
+ html:not(.still) .song{animation:nuoc-hoi 3s ease-out infinite}
+ html.night:not(.still) .dom{animation:dom-hoi 4s ease-in-out infinite alternate}
+}
+@keyframes dua-den{from{rotate:-9deg}to{rotate:10deg}}
+@keyframes khoi-bep{from{opacity:0;transform:translateY(45%) scale(.4)}40%{opacity:.6}to{opacity:0;transform:translate(-40%,-55%) scale(1.5)}}
+@keyframes nuoc-hoi{from{transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+@keyframes dom-hoi{from{opacity:.25}to{transform:translate(3cqw,-2cqw)}}
+#am-hoi,#in-so{color:var(--text);background:none;font:600 15px var(--font-body);border:0;border-bottom:1px solid var(--go);min-height:44px;padding:4px;cursor:pointer}
+#in-so{margin-top:16px}
+#so-hoi dl:empty+button{display:none}

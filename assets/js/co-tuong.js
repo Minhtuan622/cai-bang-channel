@@ -1,4 +1,5 @@
 import {finish,sound,clearResult} from './so-hoi.js'
+import {level,replay} from './ban-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
 export {start, legal, after, check, targets}
 // Quân đỏ dương, đen âm. Hàng đầu tiên ở phía đen.
@@ -100,7 +101,7 @@ function search(b,side,depth,alpha=-Infinity,beta=Infinity){
   return {score,best}
 }
 if(typeof WorkerGlobalScope!=='undefined'){
-  self.onmessage=e=>self.postMessage(search(e.data,-1,3).best)
+  self.onmessage=e=>self.postMessage(search(e.data.b,-1,e.data.depth).best)
 }
 
 if(typeof document!=='undefined'){
@@ -110,7 +111,8 @@ if(typeof document!=='undefined'){
   const glyphs=['','帅仕相马车炮兵','将士象马车炮卒']
   const mode=get('kieu'),labels=get('chu'),board=get('ky-ban')
   let duo=false,worker,history=[],selected=null,options=[],end='',busy=false,version=0
-  const current=()=>history.at(-1)
+  const review=replay(()=>history,()=>{selected=null;draw()})
+  const current=review.position
   const cells=Array.from({length:90},(_,i)=>{
     const cell=document.createElement('button')
     cell.onclick=()=>{
@@ -149,6 +151,7 @@ if(typeof document!=='undefined'){
       log.append(li)
     }
     log.scrollTop=log.scrollHeight
+    review.update(busy)
     get('dem').textContent=history.length-1
   }
   function stop(){
@@ -159,6 +162,7 @@ if(typeof document!=='undefined'){
     version++
   }
   function refresh(restoring=false){
+    const depth=level(duo)
     selected=null
     const {b,side}=current()
     options=legal(b,side)
@@ -180,12 +184,12 @@ if(typeof document!=='undefined'){
       stop()
       play(move)
     }
-    const fallback=()=>{if(ticket===version)reply(search(b,-1,2).best)}
+    const fallback=()=>{if(ticket===version)reply(search(b,-1,Math.min(depth,2)).best)}
     try{
       worker=new Worker(import.meta.url,{type:'module'})
       worker.onmessage=e=>setTimeout(()=>reply(e.data),280)
       worker.onerror=fallback
-      worker.postMessage(b)
+      worker.postMessage({b,depth})
     }catch{setTimeout(fallback,300)}
   }
   function play(move){

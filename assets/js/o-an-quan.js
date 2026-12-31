@@ -1,4 +1,5 @@
 import {finish,sound,clearResult} from './so-hoi.js'
+import {level} from './ban-hoi.js'
 import {save,read} from './giu-van.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
 const row = player => player ? [1,2,3,4,5] : [11,10,9,8,7]
@@ -53,11 +54,18 @@ function move(state, from, step, frame=()=>{}) {
   return next
 }
 
-function choose(state){
+function scoreAhead(state,depth){
+  if(!depth||state.over)return state.score[1]-state.score[0]
+  const options=[]
+  for(const i of row(state.turn))if(state.pits[i])for(const step of [-1,1])
+    options.push(scoreAhead(move(state,i,step),depth-1))
+  return state.turn?Math.max(...options):Math.min(...options)
+}
+function choose(state,depth){
   const choices=[]
   for(const i of row(1)) if(state.pits[i]) for(const step of [-1,1]){
     const result=move(state,i,step)
-    choices.push({i,step,value:result.score[1]-result.score[0]+Math.random()})
+    choices.push({i,step,value:(depth===1?0:scoreAhead(result,depth===3?2:0))+Math.random()})
   }
   return choices.sort((a,b)=>b.value-a.value)[0]
 }
@@ -82,6 +90,7 @@ if(typeof document!=='undefined') {
   }
 
   function render(s,active=-1,action=''){
+    level(duo)
     const {turn,score,over}=s
     for(const p of [0,1]){
       const label=get('ben'+p)
@@ -147,7 +156,7 @@ if(typeof document!=='undefined') {
     if(busy){
       await wait(750)
       if(token!==version)return
-      const choice=choose(state)
+      const choice=choose(state,level(duo))
       play(choice.i,choice.step)
     }
   }

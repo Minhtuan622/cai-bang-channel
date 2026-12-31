@@ -72,13 +72,13 @@
      rain.textContent=raining?'Tắt tiếng mưa':'Bật tiếng mưa'
      document.querySelector('.window').classList.toggle('wet',raining)
    }
-   button.hidden=raining||choice==='off'||document.hidden
+   button.hidden=document.documentElement.hasAttribute("data-am-hoi")||raining||choice==='off'||document.hidden
    button.textContent=context?.state==='running'?'Ⅱ  Tắt âm cảnh':'▷  Phát âm cảnh'
    button.title=names[active]||'Âm cảnh giang hồ'
  }
  function play(){
    if(field)field.value=choice
-   if(document.hidden||(!raining&&choice==='off')){stop();show();return}
+   if(document.documentElement.hasAttribute('data-am-hoi')||document.hidden||(!raining&&choice==='off')){stop();show();return}
    const type=raining?'rain':choice==='auto'?(document.documentElement.classList.contains('night')?'cricket':'brook'):choice
    try{
      if(!context){
@@ -127,6 +127,7 @@
    volume.oninput=volume.onchange=()=>{level=Number(volume.value);setVolume();save('cb-volume',level)}
  }
  button.onclick=()=>{if(context?.state==='suspended')play();else choose('off')}
+ document.addEventListener('bang-am-hoi',play)
  document.addEventListener('bang-theme',()=>{if(choice==='auto')play()})
  document.addEventListener('visibilitychange',()=>document.hidden?play():sync())
  window.addEventListener('pagehide',stop)
