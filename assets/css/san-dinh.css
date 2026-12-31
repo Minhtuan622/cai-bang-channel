@@ -1,0 +1,61 @@
+[data-san="co-tuong"]{--noi:url(../img/san/co-tuong-ngay.webp)}
+.night [data-san="co-tuong"]{--noi:url(../img/san/co-tuong-dem.webp)}
+[data-san="bau-cua"]{--noi:url(../img/san/bau-cua-ngay.webp)}
+.night [data-san="bau-cua"]{--noi:url(../img/san/bau-cua-dem.webp)}
+[data-san="o-an-quan"]{--noi:url(../img/san/o-an-quan-ngay.webp)}
+.night [data-san="o-an-quan"]{--noi:url(../img/san/o-an-quan-dem.webp)}
+[data-san="co-ganh"]{--noi:url(../img/san/co-ganh-ngay.webp)}
+.night [data-san="co-ganh"]{--noi:url(../img/san/co-ganh-dem.webp)}
+[data-san="nem-con"]{--noi:url(../img/san/nem-con-ngay.webp)}
+.night [data-san="nem-con"]{--noi:url(../img/san/nem-con-dem.webp)}
+[data-san="danh-dao"]{--noi:url(../img/san/danh-dao-ngay.webp)}
+.night [data-san="danh-dao"]{--noi:url(../img/san/danh-dao-dem.webp)}
+[data-san] .dinh::before{background:var(--noi) center 28%/cover;opacity:.46;mask-image:linear-gradient(#000,transparent)}
+[data-san] .dinh h1{text-shadow:0 0 10px var(--giay),0 0 15px var(--giay);line-height:1}
+.dinh small{display:block;font:700 11px/1.4 var(--font-body);letter-spacing:.24em;text-align:center;text-transform:uppercase}
+.nen-san{position:relative;width:100%;padding:32% 7% 6%;isolation:isolate;align-self:start;box-shadow:0 6px 16px #32190230;outline:1px solid var(--go);outline-offset:3px}
+.nen-san::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#25130388),var(--noi) center top/100% 100%;z-index:-1}
+.san.ky .the-co{grid-template-columns:minmax(0,clamp(450px,62vh,660px)) minmax(290px,370px)}
+.san.ky .nen-san{padding:35% 6% 5%}
+.san.ky .nen-san::before{background:linear-gradient(transparent 35%,#28160555),var(--noi) center 54%/cover}
+.san.ky .nen-san #ky-ban{box-shadow:0 5px #562e1c,0 11px 15px #130704aa,inset 0 0 28px #8958234a}
+.san.ganh .nen-san #ky-ban{background:linear-gradient(#dad1b7db,#c2b197de),var(--tho);border-color:#51483c;--muc:#2b221b}
+.san.ganh #ky-ban::before{opacity:.28}
+.san .van .nen-san{padding:28% 7% 6%}
+.van .nen-san::before{background:var(--noi) center 65%/cover}
+.van #ban-co{background:#9660338a;box-shadow:none;border:3px dashed var(--sang)}
+.van #ban-co button{background:var(--nen);box-shadow:inset 0 0 8px #572e19aa;border:1px solid var(--vien)}
+.chieu .nen-san{padding:40% 10% 7%}
+.chieu #mat{background:repeating-linear-gradient(0deg,#95551214 0 1px,transparent 1px 4px),linear-gradient(#ffedc6ed,#e3bd83ee),var(--tho);border:5px double #892f15}
+.san #bai{background:var(--noi) center 42%/cover;border:3px solid var(--go)}
+.san.danh-dao #bai{background-size:100% 100%}
+.san #tien image{filter:drop-shadow(1px 2px 1px #251002) drop-shadow(0 0 2px #ffe792)}
+[data-buoi=sang] .nen-san::before{filter:saturate(.84) brightness(1.05)}
+[data-buoi=chieu] .nen-san::before{filter:sepia(.27) saturate(1.3)}
+@media(max-width:650px){
+ [data-san] .dinh{height:109px}
+ [data-san] .dinh h1{top:43px;font-size:36px}
+ .san.ky .nen-san,.san .van .nen-san,.chieu .nen-san{padding-inline:2.2%}
+ .san.ky .nen-san{padding-top:30%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .den-hoi:not(.still) :is(.nen-san,#bai){animation:ha-chieu .38s ease-out}
+}
+@keyframes ha-chieu{from{opacity:.38;transform:translateY(12px) scale(.98)}}
+.quan-su{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;order:-6}
+.quan-su button{font:600 14px var(--font-body);min-height:40px;color:var(--go);text-decoration:underline;text-underline-offset:4px}
+.mach-nuoc{display:block;text-align:center;order:-5;font-size:14px}
+.mach-nuoc:not(:empty){margin-bottom:8px}
+:root #doi-thu{display:block;width:100%;margin:8px auto;max-width:360px;order:-2;min-height:38px;font-size:14px}
+:root #doi-thu[hidden]{display:none}
+#ky-ban button.chi-nuoc,#ban-co button.chi-nuoc{box-shadow:inset 0 0 0 3px #12705b,inset 0 0 0 5px #ffe09d;border-radius:50%}
+:root #doi-thu{display:flex}
+:root #kieu[hidden]{display:none}
+.san.ky .nen-san::before{background:linear-gradient(transparent 16%,#23140330 29%,#28160566 40%),var(--noi) center 44%/100% auto no-repeat #6a422a}
+.san.ky .nen-san::after{content:"";position:absolute;inset:0 0 auto;aspect-ratio:2.6;z-index:-1;background:var(--noi) center 63%/cover;mask-image:linear-gradient(black 87%,transparent)}
+.san.ky.ganh .nen-san::after{background-position:center 67%}
+.san.ky.ganh .nen-san::before{background-color:#51483c}
+@media(max-width:650px){.san.ky .nen-san::after{aspect-ratio:3.1}}
+.san.ky.ganh .nen-san::after{background-position:center 59%}
+[data-buoi=sang] .nen-san::after{filter:brightness(1.05) saturate(.84)}
+[data-buoi=chieu] .nen-san::after{filter:sepia(.27) saturate(1.3)}

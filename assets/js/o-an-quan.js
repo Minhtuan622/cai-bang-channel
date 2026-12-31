@@ -1,5 +1,5 @@
 import {finish,sound,clearResult} from './so-hoi.js'
-import {level} from './ban-hoi.js'
+import {level,coach,rival} from './ban-hoi.js'
 import {save,read} from './giu-van.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
 const row = player => player ? [1,2,3,4,5] : [11,10,9,8,7]
@@ -61,11 +61,14 @@ function scoreAhead(state,depth){
     options.push(scoreAhead(move(state,i,step),depth-1))
   return state.turn?Math.max(...options):Math.min(...options)
 }
-function choose(state,depth){
+function choose(state,depth,style){
   const choices=[]
   for(const i of row(1)) if(state.pits[i]) for(const step of [-1,1]){
     const result=move(state,i,step)
-    choices.push({i,step,value:(depth===1?0:scoreAhead(result,depth===3?2:0))+Math.random()})
+    const gain=result.score[1]-state.score[1]
+    const bonus=[0,scoreAhead(result,1)-result.score[1]+result.score[0],gain*.8,
+      result.pits[3]*.45,Math.random()*5][style]
+    choices.push({i,step,value:(depth===1?0:scoreAhead(result,depth===3?2:0))+bonus+Math.random()})
   }
   return choices.sort((a,b)=>b.value-a.value)[0]
 }
@@ -89,6 +92,19 @@ if(typeof document!=='undefined') {
     board.append(cell)
   }
 
+  const helper=coach(()=>{
+    if(busy||state.over)return
+    let best=-Infinity,pick
+    for(const i of row(state.turn))if(state.pits[i])for(const step of [-1,1]){
+      const score=scoreAhead(move(state,i,step),1)*(state.turn?1:-1)
+      if(score>best){
+        best=score
+        const dir=step===(state.turn?-1:1)?'trái':'phải'
+        pick={cells:[cells[i]],text:'Ô thứ '+(row(state.turn).indexOf(i)+1)+' từ trái · Rải sang '+dir}
+      }
+    }
+    return pick
+  })
   function render(s,active=-1,action=''){
     level(duo)
     const {turn,score,over}=s
@@ -125,6 +141,7 @@ if(typeof document!=='undefined') {
   }
 
   async function play(i,step){
+    helper.clear()
     const token=version, frames=[]
     sound('stones')
     const player=state.turn
@@ -156,7 +173,7 @@ if(typeof document!=='undefined') {
     if(busy){
       await wait(750)
       if(token!==version)return
-      const choice=choose(state,level(duo))
+      const choice=choose(state,level(duo),rival())
       play(choice.i,choice.step)
     }
   }
@@ -173,6 +190,7 @@ if(typeof document!=='undefined') {
     duo=mode.value==='two'
     clearResult()
     save('o-an-quan',null)
+    helper.clear()
     state=start()
     selected=null
     last=''

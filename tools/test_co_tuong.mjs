@@ -27,3 +27,13 @@ assert.equal(legal(stuck,-1).length,0)
 stuck[13]=5
 assert(check(stuck,-1))
 assert.equal(legal(stuck,-1).length,0)
+
+import {puzzle,mates} from '../assets/js/co-tuong.js'
+const unique=new Set()
+for(let n=0;n<366;n++){
+  const b=puzzle(n)
+  assert(!check(b,1)&&!check(b,-1))
+  assert.equal(mates(b).length,1)
+  unique.add(b.join())
+}
+assert.equal(unique.size,366)

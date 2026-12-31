@@ -1,5 +1,6 @@
+import puzzles from './the-co.js'
 import {finish,sound,clearResult} from './so-hoi.js'
-import {level,replay} from './ban-hoi.js'
+import {level,replay,coach,rival,movesCode,sharedState} from './ban-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
 export {start, legal, after, check, targets}
 // Quân đỏ dương, đen âm. Hàng đầu tiên ở phía đen.
@@ -100,8 +101,36 @@ function search(b,side,depth,alpha=-Infinity,beta=Infinity){
   }
   return {score,best}
 }
+export function puzzle(index){
+  const b=Array(90).fill(0),data=puzzles[index]
+  for(let j=0;j<data.length;j+=2)b[data[j]]=data[j+1]
+  return b
+}
+export function mates(b){
+  return legal(b,1).filter(m=>{
+    const next=after(b,m)
+    return check(next,-1)&&!legal(next,-1).length
+  })
+}
+function engine(b,depth,style){
+  // Khai cuộc theo sở trường khi hai bên còn đủ quân và chưa bị chiếu.
+  if(b.filter(Boolean).length===32&&!check(b,-1)&&b.slice(0,45).join()===start().slice(0,45).join()){
+    const opening=[[1,20],[3,13],[19,82],[19,22],[[7,24],[25,22],[31,40]][Math.floor(Math.random()*3)]][style]
+    if(legal(b,-1).some(([a,z])=>a===opening[0]&&z===opening[1]))return opening
+  }
+  if(!style)return search(b,-1,depth).best
+  let best,high=-Infinity
+  for(const m of legal(b,-1)){
+    const next=after(b,m),j=m[1]
+    const bias=[0,rank(j)<4?36:-12,check(next,1)?75:b[j]?42:0,
+      14*(4-Math.abs(j%9-4)),Math.random()*110][style]
+    const score=bias-search(next,1,depth-1,-Infinity,bias-high).score
+    if(score>high){best=m;high=score}
+  }
+  return best
+}
 if(typeof WorkerGlobalScope!=='undefined'){
-  self.onmessage=e=>self.postMessage(search(e.data.b,-1,e.data.depth).best)
+  self.onmessage=e=>self.postMessage(engine(e.data.b,e.data.depth,e.data.style))
 }
 
 if(typeof document!=='undefined'){
@@ -126,6 +155,24 @@ if(typeof document!=='undefined'){
     board.append(cell)
     return cell
   })
+  const day=Math.floor((Date.now()+7*3600000)/86400000)%puzzles.length
+  const match=location.hash.match(/^#bi=(\d{1,3})$/)
+  const index=match&&Number(match[1])<puzzles.length?Number(match[1]):null
+  const task=index!==null
+  const shared=sharedState({b:start(),side:1},s=>legal(s.b,s.side),(s,m)=>({b:after(s.b,m),side:-s.side}))
+  const special=task||!!shared
+  const helper=coach(()=>{
+    if(busy||end||board.inert)return
+    const {b,side}=current()
+    const m=task?mates(b)[0]:search(b,side,2).best
+    if(m)return {cells:m.map(i=>cells[i]),text:names[Math.abs(b[m[0]])]+' '+square(m[0])+' → '+square(m[1])}
+  },()=>task?'bi='+index:shared?location.hash.slice(1):history.length>1&&!end?movesCode(history):null)
+  if(!special){
+    const daily=document.createElement('button')
+    daily.textContent='Cờ thế hôm nay'
+    daily.onclick=()=>{location.hash='bi='+day}
+    helper.panel.prepend(daily)
+  }
   function draw(){
     const {b,side,move}=current()
     const king=check(b,side)?b.indexOf(side*K):-1
@@ -162,6 +209,7 @@ if(typeof document!=='undefined'){
     version++
   }
   function refresh(restoring=false){
+    helper.clear()
     const depth=level(duo)
     selected=null
     const {b,side}=current()
@@ -170,13 +218,17 @@ if(typeof document!=='undefined'){
     end=!options.length?color(-side)+' thắng · '+(check(b,side)?'Chiếu bí':'Hết nước đi'):repeated?'Hòa · Lặp thế ba lần':''
     busy=!end&&!duo&&side<0
     clearResult()
-    if(end&&!restoring&&!history[0].counted){
+    if(!special&&end&&!restoring&&!history[0].counted){
       history[0].counted=true
       finish('co-tuong',end.startsWith('Hòa')?'tie':side<0?'win':'loss',end,0,duo)
     }
-    if(!restoring)save('co-tuong',!end&&history.length>1?{history,duo}:null,
+    if(!special&&!restoring)save('co-tuong',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
+    if(task){
+      get('bao').textContent=end?'Đã phá thế!':'Đỏ đi · Chiếu bí trong một nước'
+      get('goi-y').textContent='Thế '+(index+1)+(index===day?' · Hôm nay':'')
+    }
     if(!busy)return
     const ticket=version
     function reply(move){
@@ -184,16 +236,23 @@ if(typeof document!=='undefined'){
       stop()
       play(move)
     }
-    const fallback=()=>{if(ticket===version)reply(search(b,-1,Math.min(depth,2)).best)}
+    const style=rival()
+    const fallback=()=>{if(ticket===version)reply(engine(b,Math.min(depth,2),style))}
     try{
       worker=new Worker(import.meta.url,{type:'module'})
       worker.onmessage=e=>setTimeout(()=>reply(e.data),280)
       worker.onerror=fallback
-      worker.postMessage({b,depth})
+      worker.postMessage({b,depth,style})
     }catch{setTimeout(fallback,300)}
   }
   function play(move){
     const {b,side}=current(),[i,j]=move
+    if(task&&!mates(b).some(([a,z])=>a===i&&z===j)){
+      selected=null
+      draw()
+      helper.message.textContent='Chưa chiếu bí. Thử lại nhé!'
+      return
+    }
     const note=color(side)+' · '+names[Math.abs(b[i])]+' '+square(i)+(b[j]?' × '+names[Math.abs(b[j])]+' ':' → ')+square(j)
     sound('wood')
     history.push({b:after(b,move),side:-side,move,note})
@@ -227,7 +286,17 @@ if(typeof document!=='undefined'){
   labels.onchange=draw
   get('van-moi').onclick=mode.onchange=reset
   const saved=restoreBoard('co-tuong',90)
-  if(saved){
+  window.addEventListener('hashchange',()=>{if(special||/^#(the|bi)=/.test(location.hash))location.reload()})
+  if(special){
+    duo=true
+    mode.value='two'
+    mode.hidden=true
+    get('van-moi').textContent='Về ván riêng'
+    get('van-moi').onclick=()=>location.hash=''
+    history=[task?{b:puzzle(index),side:1}:shared]
+    refresh(true)
+    if(shared)helper.message.textContent='Thế cờ được gửi · Hai bên đi thử trên cùng máy.'
+  }else if(saved){
     history=saved.history
     duo=saved.duo
     mode.value=duo?'two':'cpu'

@@ -1,3 +1,4 @@
+import './canh-hoi.js'
 import {stats} from "./so-hoi.js"
 import {read} from './giu-van.js'
 const games=[...document.querySelectorAll('.diem-hoi')].map(link=>({

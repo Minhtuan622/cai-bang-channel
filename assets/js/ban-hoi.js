@@ -1,3 +1,4 @@
+if(typeof document!=="undefined")import("./canh-hoi.js")
 // Chuyện và mẹo mở riêng khi khách muốn đọc.
 const stories={
  'co-tuong':['Ở hội làng Việt Nam, bàn cờ có khi rộng bằng cả sân đình. Trong cờ người, mỗi quân do một người mặc sắc phục của bên mình đảm nhận. Hai kỳ thủ đứng ngoài điều quân.','Trước khi đưa xe sang sông, thử xem đối phương có nước chiếu nào ngay lượt tới. Đừng bỏ trống đường giữa hai tướng.'],
@@ -52,6 +53,7 @@ if(root&&stories[id]){
 export function level(duo){
   const select=document.getElementById('trinh')
   select.hidden=duo
+  document.getElementById("doi-thu").hidden=duo
   return Number(select.value)||2
 }
 
@@ -98,4 +100,77 @@ export function replay(history,render){
       }
     }
   }
+}
+
+if(root){
+  const board=root.querySelector('#ky-ban,#ban-co,#mat')
+  if(board){
+    const setting=document.createElement('div')
+    setting.className='nen-san'
+    board.before(setting)
+    setting.append(board)
+  }
+}
+
+// Phong cách hư cấu của đối thủ máy, tách biệt với độ sâu tìm nước.
+const members=['Minh Tuấn · Cân bằng','Minh Trí · Thủ chắc','Việt Long · Tấn công','Tiến Anh · Giữ trung tâm','Huỳnh Tha · Biến hóa']
+export function rival(){return Math.max(0,document.querySelector('#doi-thu')?.selectedIndex||0)}
+if(root&&root.querySelector('#kieu')){
+ const opponent=document.createElement('select')
+ opponent.id='doi-thu'
+ opponent.setAttribute('aria-label','Đối thủ máy')
+ members.forEach((name,i)=>opponent.add(new Option(name,String(i))))
+ try{opponent.value=localStorage.getItem('cb-rival-'+id)||'0'}catch{}
+ opponent.onchange=()=>{try{localStorage.setItem('cb-rival-'+id,opponent.value)}catch{}}
+ root.querySelector('.chon').after(opponent)
+}
+export function coach(hint,share){
+ const panel=document.createElement('div')
+ panel.className='quan-su'
+ root.querySelector('.chon').before(panel)
+ const tip=document.createElement('button')
+ tip.textContent='Gợi ý'
+ const message=document.createElement('output')
+ const clear=()=>{
+  message.textContent=''
+  root.querySelectorAll('.chi-nuoc').forEach(c=>c.classList.remove('chi-nuoc'))
+ }
+ tip.onclick=()=>{
+  clear()
+  const result=hint()
+  if(!result){message.textContent='Hãy đợi đến lượt đi.';return}
+  message.textContent=result.text
+  result.cells.forEach(c=>c.classList.add('chi-nuoc'))
+ }
+ panel.append(tip)
+ if(share){
+  const send=document.createElement('button')
+  send.textContent='Chia sẻ thế cờ'
+  send.onclick=async()=>{
+   const code=share()
+   if(!code){message.textContent='Hãy chọn một thế cờ còn nước đi.';return}
+   const url=location.origin+location.pathname+'#'+code
+   try{await navigator.clipboard.writeText(url);message.textContent='Đã chép liên kết thế cờ.'}
+   catch{window.prompt('Sao chép liên kết thế cờ',url)}
+  }
+  panel.append(send)
+ }
+ panel.after(message)
+ message.className='mach-nuoc'
+ return {panel,clear,message}
+}
+export function movesCode(history){
+ return 'the='+history.slice(1).map(h=>(h.move||h.last).map(i=>i.toString(36).padStart(2,'0')).join('')).join('')
+}
+export function sharedState(first,legal,advance){
+ const code=location.hash.slice(1)
+ if(!/^the=(?:[0-9a-z]{4}){1,500}$/.test(code))return
+ let state=first
+ for(let i=4;i<code.length;i+=4){
+  const a=parseInt(code.slice(i,i+2),36),b=parseInt(code.slice(i+2,i+4),36)
+  const move=legal(state).find(([x,y])=>x===a&&y===b)
+  if(!move)return
+  state=advance(state,move)
+ }
+ return state
 }

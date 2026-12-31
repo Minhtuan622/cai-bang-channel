@@ -139,3 +139,18 @@
 #am-hoi,#in-so{color:var(--text);background:none;font:600 15px var(--font-body);border:0;border-bottom:1px solid var(--go);min-height:44px;padding:4px;cursor:pointer}
 #in-so{margin-top:16px}
 #so-hoi dl:empty+button{display:none}
+.khung-hoi{width:100%;aspect-ratio:2;overflow:auto;scrollbar-width:none;outline:1px solid var(--go);outline-offset:3px;user-select:none}
+.khung-hoi::-webkit-scrollbar{display:none}
+.phong .diem-hoi{cursor:grab}
+.phong .diem-hoi:active{cursor:grabbing}
+.zoom-hoi{display:flex;justify-content:center;margin:10px auto -18px}
+.zoom-hoi button{min-width:46px;height:44px;font:600 22px var(--font-body);color:var(--go)}
+.zoom-hoi button:nth-child(2){font-size:14px}
+.zoom-hoi button:disabled{opacity:.42}
+.diem-hoi:is(:hover,:focus-visible){background:radial-gradient(ellipse,#ffe39755,transparent 72%);mix-blend-mode:normal}
+.ban-hoi:has(.diem-hoi:is(:hover,:focus-visible)) .diem-hoi:not(:hover,:focus-visible){background:#22150924}
+.vao-hoi{transition:transform .36s cubic-bezier(.45,0,.65,1)}
+.vao-hoi a{opacity:0}
+[data-buoi=sang] .tranh-hoi{filter:brightness(1.07) saturate(.86)}
+[data-buoi=trua] .tranh-hoi{filter:contrast(1.07)}
+[data-buoi=chieu] .tranh-hoi{filter:sepia(.28) saturate(1.38) brightness(.93)}

@@ -1,5 +1,5 @@
 import {finish,sound,clearResult} from './so-hoi.js'
-import {level,replay} from './ban-hoi.js'
+import {level,replay,coach,rival,movesCode,sharedState} from './ban-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
 // Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
 const directions=[-5,5,-1,1,-6,6,-4,4]
@@ -44,20 +44,22 @@ function rate(s,depth,alpha=-Infinity,beta=Infinity){
   }
   return alpha
 }
-export function choose(state,depth=2){
-  if(depth===1){
+export function choose(state,depth=2,style=0){
+  if(depth===1&&!style){
     const moves=legal(state)
     return moves[Math.floor(Math.random()*moves.length)]
   }
   let best=-Infinity,choice
   for(const m of legal(state)){
     const s=move(state,m)
-    let value=depth===3?-rate(s,2):100
+    let value=depth===3?-rate(s,2):depth===1?0:100
     if(depth===2)for(const reply of legal(s)){
       const t=move(s,reply)
       value=Math.min(value,state.side*t.b.reduce((a,p)=>a+p,0)+(t.trap===null?0:2))
     }
-    value+=Math.random()
+    const j=m[1]
+    value+=[0,-legal(s).length*.15,(s.ganh.length+s.vay.length)*.7,
+      -.36*(Math.abs(j%5-2)+Math.abs(Math.floor(j/5)-2)),Math.random()*4][style]+Math.random()
     if(value>best){best=value;choice=m}
   }
   return choice
@@ -82,6 +84,13 @@ if(typeof document!=='undefined'){
     }
     return c
   })
+  const shared=sharedState(start(),legal,move)
+  const special=!!shared
+  const helper=coach(()=>{
+    if(timer||end||board.inert)return
+    const m=choose(current(),3)
+    if(m)return {cells:m.map(i=>cells[i]),text:coord(m[0])+' → '+coord(m[1])}
+  },()=>shared?location.hash.slice(1):history.length>1&&!end?movesCode(history):null)
   function draw(){
     const s=current(),{b,side,trap,last}=s,moves=legal(s)
     const count=b.filter(p=>p===1).length
@@ -108,6 +117,7 @@ if(typeof document!=='undefined'){
     review.update(timer)
   }
   function refresh(restoring=false){
+    helper.clear()
     const depth=level(duo)
     clearTimeout(timer)
     timer=null
@@ -115,13 +125,13 @@ if(typeof document!=='undefined'){
     const s=current()
     const repeat=history.filter(t=>t.side===s.side&&t.trap===s.trap&&t.b.join()===s.b.join()).length>=3
     end=!legal(s).length?color(-s.side)+' thắng!':repeat?'Hòa · Lặp thế ba lần':''
-    if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s,depth)),640)
+    if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s,depth,rival())),640)
     clearResult()
-    if(end&&!restoring&&!history[0].counted){
+    if(!special&&end&&!restoring&&!history[0].counted){
       history[0].counted=true
       finish('co-ganh',end.startsWith('Hòa')?'tie':s.side<0?'win':'loss',end,0,duo)
     }
-    if(!restoring)save('co-ganh',!end&&history.length>1?{history,duo}:null,
+    if(!special&&!restoring)save('co-ganh',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
   }
@@ -149,7 +159,17 @@ if(typeof document!=='undefined'){
   }
   get('van-moi').onclick=mode.onchange=reset
   const saved=restoreBoard('co-ganh',25)
-  if(saved){
+  window.addEventListener('hashchange',()=>{if(special||/^#(the|bi)=/.test(location.hash))location.reload()})
+  if(special){
+    duo=true
+    mode.value='two'
+    mode.hidden=true
+    get('van-moi').textContent='Về ván riêng'
+    get('van-moi').onclick=()=>location.hash=''
+    history=[shared]
+    refresh(true)
+    if(shared)helper.message.textContent='Thế cờ được gửi · Hai bên đi thử trên cùng máy.'
+  }else if(saved){
     history=saved.history
     duo=saved.duo
     mode.value=duo?'two':'cpu'
