@@ -55,26 +55,30 @@ export const noteLimit=400
 const storageKey=id=>Object.hasOwn(heritage,id)?'cb-ky-uc-v1:'+id:null
 const valid=text=>typeof text==='string'&&text.length<=noteLimit&&text.trim().length>0
 export function memoryStore(getStorage){
- const read=id=>{
+ const snapshot=id=>{
   const key=storageKey(id)
-  if(!key)return {ok:false,text:''}
+  if(!key)return {ok:false,text:'',raw:undefined}
   try{
-   const text=getStorage().getItem(key)
-   if(text===null)return {ok:true,text:''}
-   return valid(text)?{ok:true,text}:{ok:false,text:''}
-  }catch{return {ok:false,text:''}}
+   const raw=getStorage().getItem(key)
+   if(raw===null)return {ok:true,text:'',raw}
+   return valid(raw)?{ok:true,text:raw,raw}:{ok:false,text:'',raw}
+  }catch{return {ok:false,text:'',raw:undefined}}
  }
- const save=(id,text)=>{
+ // Compare the exact observed note before a write, then verify the result.
+ // localStorage has no cross-tab atomic compare-and-write operation.
+ const commit=(id,expected,value)=>{
   const key=storageKey(id)
-  if(!key||!valid(text))return false
-  try{getStorage().setItem(key,text.trim());return true}catch{return false}
+  if(!key||(value!==null&&!valid(value)))return 'invalid'
+  if(expected===undefined)return 'unavailable'
+  try{
+   const storage=getStorage()
+   if(storage.getItem(key)!==expected)return 'conflict'
+   if(value===null)storage.removeItem(key)
+   else storage.setItem(key,value.trim())
+   return storage.getItem(key)===(value===null?null:value.trim())?'ok':'unavailable'
+  }catch{return 'unavailable'}
  }
- const remove=id=>{
-  const key=storageKey(id)
-  if(!key)return false
-  try{getStorage().removeItem(key);return true}catch{return false}
- }
- return {read,save,remove}
+ return {snapshot,commit}
 }
 export function mountHeritage(root){
  const id=root?.dataset.san
@@ -135,8 +139,8 @@ export function mountHeritage(root){
  else dialog.append(section)
 
  const store=memoryStore(()=>win.localStorage)
- const initial=store.read(id)
- let saved=initial.text,confirmErase=false,unreadable=!initial.ok
+ const initial=store.snapshot(id)
+ let saved=initial.text,observedRaw=initial.raw,confirmErase=false,unreadable=!initial.ok
  input.value=saved
  if(!initial.ok)status.textContent='Không đọc được ghi chú đã lưu; bạn vẫn có thể chép nội dung đã nhập.'
  function cancelErase(){
@@ -156,12 +160,13 @@ export function mountHeritage(root){
  })
  save.addEventListener('click',()=>{
   cancelErase()
-  if(store.save(id,input.value)){
-   saved=input.value.trim()
+  const result=store.commit(id,observedRaw,input.value)
+  if(result==='ok'){
+   saved=input.value.trim();observedRaw=saved
    unreadable=false
    input.value=saved
    status.textContent='Đã lưu riêng trên trình duyệt này.'
-  }else status.textContent='Không lưu được. Hãy chép nội dung nếu muốn giữ lại.'
+  }else status.textContent=result==='conflict'?'Ghi chú đã thay đổi ở tab khác. Bản đang nhập vẫn còn; hãy chép lại trước khi tải lại trang.':'Không lưu được. Hãy chép nội dung nếu muốn giữ lại.'
   refresh()
  })
  copy.addEventListener('click',async()=>{
@@ -183,10 +188,11 @@ export function mountHeritage(root){
    return
   }
   cancelErase()
-  if(store.remove(id)){
-   input.value='';saved='';unreadable=false
+  const result=store.commit(id,observedRaw,null)
+  if(result==='ok'){
+   input.value='';saved='';observedRaw=null;unreadable=false
    status.textContent='Đã xóa ghi chú của trò này.'
-  }else status.textContent='Không xóa được ghi chú đã lưu; nội dung được giữ nguyên.'
+  }else status.textContent=result==='conflict'?'Ghi chú đã thay đổi ở tab khác. Chưa xóa bản nào; hãy chép nội dung đang nhập trước khi tải lại trang.':'Không xóa được ghi chú đã lưu; nội dung được giữ nguyên.'
   refresh()
  })
  const abandonErase=()=>{
