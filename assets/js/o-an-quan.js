@@ -213,8 +213,13 @@ if(typeof document!=='undefined') {
       play(choice.i,choice.step)
     }
   }
-  for(const id of ['trai','phai']) get(id).onclick=()=>{
-    if(!busy && selected!==null)play(selected,(id==='trai'?1:-1)*(state.turn?-1:1))
+  for(const id of ['trai','phai']) get(id).onclick=e=>{
+    if(!busy && selected!==null){
+      const keyboard=e.detail===0&&document.activeElement===get(id)
+      play(selected,(id==='trai'?1:-1)*(state.turn?-1:1))
+      // Nhóm chọn hướng vừa ẩn; giữ điểm bắt đầu Tab trên bàn nếu đi bằng bàn phím.
+      if(keyboard&&get('huong').hidden)board.focus({preventScroll:true})
+    }
   }
   get('huy').onclick=()=>{const cell=cells[selected];selected=null;render(state);cell.focus()}
   function reset(){

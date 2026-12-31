@@ -157,6 +157,33 @@ try{
    await page.locator('#huong').waitFor({state:'visible'})
    await activate(page.locator('#'+direction))
   }
+  async function keyboardPits([pit,direction]){
+   const group=page.locator('#ban-co'),source=group.locator('button').nth(pitIndex.indexOf(pit))
+   const options=page.locator('#huong'),left=page.locator('#trai'),cancel=page.locator('#huy'),next=page.locator('#'+direction)
+   assert.equal(await options.isHidden(),true)
+   await source.focus();await page.keyboard.press('Enter')
+   assert.equal(await source.getAttribute('aria-pressed'),'true')
+   assert.equal(await left.evaluate(e=>e===document.activeElement),true)
+   await page.keyboard.press('Tab')
+   assert.equal(await cancel.evaluate(e=>e===document.activeElement),true)
+   await page.keyboard.press('Space')
+   assert.equal(await source.evaluate(e=>e===document.activeElement&&e.getAttribute('aria-pressed')==='false'),true)
+   assert.equal(await options.isHidden(),true)
+   assert.equal(await pauseState(page,id),null)
+   await page.keyboard.press('Space')
+   assert.equal(await left.evaluate(e=>e===document.activeElement),true)
+   if(direction==='phai'){
+    await page.keyboard.press('Tab');await page.keyboard.press('Tab')
+   }
+   assert.equal(await next.evaluate(e=>e===document.activeElement),true)
+   await page.keyboard.press('Enter')
+   await options.waitFor({state:'hidden'})
+   assert.equal(await group.evaluate(e=>e===document.activeElement),true)
+   assert.equal(await group.locator('button[aria-pressed="true"]').count(),0)
+   await page.keyboard.press('Tab')
+   assert.equal(await group.evaluate(e=>e.contains(document.activeElement)&&document.activeElement.matches('button:enabled')),true)
+   row.keyboardPits='select, cancel, choose direction, focus board, Tab next side'
+  }
   async function shot(){
    const prior=await page.locator('#luot').textContent()
    const button=page.locator('#choi')
@@ -273,7 +300,7 @@ try{
    }else if(id==='o-an-quan'){
     await page.locator('#kieu').selectOption('two')
     assert.equal(await page.locator(board+' button').count(),12)
-    await turnPits(pits[0])
+    await keyboardPits(pits[0])
    }else if(id==='bau-cua'){
     assert.equal(await page.locator(board+' button').count(),6)
     await activate(page.locator('#mat button').first())
