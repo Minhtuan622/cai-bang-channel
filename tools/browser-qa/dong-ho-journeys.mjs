@@ -368,6 +368,55 @@ try{
      assert.notEqual(await page.evaluate(()=>document.activeElement?.id),'corner-print-title','ordinary own porch navigation keeps normal focus')
      assert.deepEqual(await porchRaw(page),[null,null])
      row.porchShortcut=true
+     // Manual template import: only known motif and ordered three inks, no
+     // identity or actual print coverage. A pending recovery cannot be replaced.
+     await page.goto(new URL('phuong-in-dong-ho.html',base).href,{waitUntil:'domcontentloaded'})
+     await page.locator('#dh-motif-list button').first().waitFor()
+     await activate(page.locator('#dh-draft-toggle'))
+     await canvas.focus();await canvas.press('Space')
+     const pendingBeforeTemplate=await draftRaw(page)
+     assert.ok(JSON.parse(pendingBeforeTemplate).sheet.ink.some(x=>x>0))
+     await page.locator('.dh-template summary').focus();await page.locator('.dh-template summary').press('Enter')
+     const inputCode=page.locator('#dh-template-input'),code='DH1.doi-chim.408'
+     await inputCode.fill(code+'\n');await activate(page.locator('#dh-template-check'))
+     assert.equal(await page.locator('#dh-template-apply').isDisabled(),true)
+     await inputCode.fill(code);await activate(page.locator('#dh-template-check'))
+     await page.locator('#dh-template-proof').waitFor({state:'visible'})
+     assert.match(await page.locator('#dh-template-caption').textContent(),/Chàm.*Đỏ nguyên bản.*Tím mận.*Nét đen/)
+     const proofPixels=await page.locator('#dh-template-preview').evaluate(c=>c.toDataURL())
+     assert.deepEqual(await record(page),saved);assert.equal(await draftRaw(page),pendingBeforeTemplate)
+     page.once('dialog',d=>d.dismiss());await activate(page.locator('#dh-template-apply'))
+     assert.equal(await canvas.getAttribute('data-motif'),'chim-sen');assert.equal(await draftRaw(page),pendingBeforeTemplate)
+     page.once('dialog',d=>d.accept());await activate(page.locator('#dh-template-apply'))
+     await page.waitForFunction(()=>document.getElementById('dh-canvas')?.dataset.motif==='doi-chim')
+     assert.equal(await canvas.getAttribute('data-pigment'),'cham');assert.equal(await page.locator('#dh-template-code').inputValue(),code)
+     assert.equal(await page.locator('#dh-ink-preview').evaluate(c=>c.toDataURL()),proofPixels)
+     assert.deepEqual(await record(page),saved);assert.equal(await draftRaw(page),pendingBeforeTemplate)
+     assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'false')
+     assert.equal(await page.locator('#dh-place').isDisabled(),true)
+     await activate(page.locator('#dh-template-copy'))
+     await page.waitForFunction(()=>/Đã sao chép|Đã chọn mã/.test(document.getElementById('dh-template-status')?.textContent||''))
+     page.once('dialog',d=>d.accept());await activate(page.locator('#dh-draft-forget'))
+     await page.waitForFunction(k=>localStorage.getItem(k)===null,draftKey)
+     await activate(page.locator('#dh-draft-toggle'))
+     assert.equal(JSON.parse(await draftRaw(page)).v,2)
+     assert.deepEqual(JSON.parse(await draftRaw(page)).sheet.planned,['cham',null,'tim-man'])
+     for(let i=0;i<4;i++){
+       assert.equal(await canvas.getAttribute('data-pigment'),['cham','default','tim-man','default'][i])
+       await canvas.focus();await canvas.press('Space');assert.equal(await page.locator('#dh-place').isDisabled(),false)
+       await activate(page.locator('#dh-place'));await stage('align');await activate(page.locator('#dh-rub'));await stage('rub')
+       await canvas.focus();await canvas.press('Space');await activate(page.locator('#dh-peel'));await stage(i===3?'done':'ink')
+       if(i===0){
+         const transferred=await draftRaw(page);await page.reload({waitUntil:'domcontentloaded'})
+         assert.equal(await draftRaw(page),transferred);await activate(page.locator('#dh-draft-resume'))
+         await page.waitForFunction(()=>document.getElementById('dh-canvas')?.dataset.motif==='doi-chim')
+         assert.equal(await draftRaw(page),transferred);assert.equal(await page.locator('#dh-template-code').inputValue(),code)
+       }
+     }
+     await page.locator('#dh-name').fill('Bản in từ mẫu trao');await activate(page.locator('#dh-save'))
+     await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.works.length===2,key)
+     const newShelf=await record(page);assert.deepEqual(newShelf.works[0],saved.works[0]);assert.deepEqual(newShelf.works[1].print.impressions.map(l=>l.pigment??null),['cham',null,'tim-man',null]);assert.equal(Object.hasOwn(newShelf.works[1].print,'planned'),false)
+     assert.equal(await draftRaw(page),null);assert.deepEqual(await porchRaw(page),[null,null]);row.template=true
      assert.deepEqual(errors,[]);row.ok=true
    }catch(e){row.error=e.stack||String(e);row.events=await page.evaluate(()=>window.__dhQaTrace||[]).catch(()=>[]);process.exitCode=1;await page.screenshot({path:resolve(out,'dong-ho-fail-'+width+'.png'),fullPage:true}).catch(()=>{})}
    finally{report.push(row);await context.close()}

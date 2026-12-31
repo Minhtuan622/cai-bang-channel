@@ -1,8 +1,9 @@
-import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,plateOf,hasCoverage,choosePigment,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
+import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,paletteOf,sheetFromTemplate,plateOf,hasCoverage,choosePigment,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
 import {renderPrint,renderBoard,renderMotifPreview} from './dong-ho-ve.js'
 import {MOTIF_IDS,motifOf} from './dong-ho-motifs.js'
 import {INK_IDS,inkFor} from './dong-ho-ink.js'
 import {bindWorkshopButtons} from './dong-ho-touch.js'
+import {printTemplateCode,readPrintTemplate,paletteMap} from './dong-ho-template.js'
 import {DRAFT_KEY,readDraft,writeDraft,removeDraft} from './dong-ho-draft.js'
 const HELP={
  ink:'Miết ngang, dọc trên phần nổi của ván gỗ để chấm mực. Mực đậm dần theo lực và số lượt chấm.',
@@ -102,8 +103,8 @@ export function installDongHo(doc=document,win=window){
    for(const b of $('dh-motif-list').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.motif===sheet.motif))
    // Display the exact inks fixed for completed layers, and the draft choice
    // only for the current plate. Ideal preview is separate from transferred ink.
-   const pigments=Object.fromEntries(sheet.impressions.filter(layer=>layer.pigment).map(layer=>[layer.plate,layer.pigment]))
-   if(p&&sheet.pigment)pigments[p.id]=sheet.pigment
+   const colors=paletteOf(sheet),pigments=paletteMap(colors)
+   $('dh-template-code').value=printTemplateCode(sheet.motif,colors)??''
    const signature=stable([sheet.motif,pigments])
    if(inkPreview&&signature!==shownPalette){renderMotifPreview(inkPreview,sheet.motif,pigments);shownPalette=signature}
    const locked=stage!=='ink'||hasCoverage(sheet.ink)
@@ -142,11 +143,35 @@ export function installDongHo(doc=document,win=window){
  }
  function change(next,msg){if(next===sheet)return;hidePorchOffer();sheet=next;update();if(msg)status(msg)}
  function openSheet(next,id){
-   if(!safeLeave())return
+   if(stroke||!safeLeave())return false
    if(keepDraft){keepDraft=false;draftNote='Đã tạm dừng giữ tự động khi chuyển tờ. Bản phục hồi của tờ trước vẫn được giữ, không thay bằng tờ mới.'}
    hidePorchOffer();sheet=copy(next);savedId=id;baseline=stable(sheet);cursor={x:WIDTH/2,y:HEIGHT/2};update()
    status(id===null?'Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.':'Đã mở bản in đã lưu trên thiết bị này.')
+   return true
  }
+ let received=null
+ const templateStatus=msg=>$('dh-template-status').textContent=msg
+ function clearTemplate(){received=null;$('dh-template-proof').hidden=true;$('dh-template-apply').disabled=true}
+ $('dh-template-input').oninput=()=>{clearTemplate();templateStatus('')}
+ bind($('dh-template-copy'),async()=>{
+   const code=$('dh-template-code').value;if(!code)return
+   try{await win.navigator.clipboard.writeText(code);templateStatus('Đã sao chép mã mẫu và màu.')}
+   catch{$('dh-template-code').focus();$('dh-template-code').select();templateStatus('Đã chọn mã. Sao chép bằng chức năng của trình duyệt.')}
+ })
+ bind($('dh-template-check'),()=>{
+   clearTemplate();const parsed=readPrintTemplate($('dh-template-input').value)
+   if(!parsed){templateStatus('Mã mẫu không hợp lệ. Chưa thay đổi tờ trên bàn.');return}
+   received=parsed;const proof=$('dh-template-preview').getContext('2d')
+   if(proof)renderMotifPreview(proof,parsed.motif,paletteMap(parsed.palette))
+   $('dh-template-caption').textContent=motifOf(parsed.motif).label+' · '+parsed.palette.map((p,i)=>inkFor(parsed.motif,PLATES[i].id,p).label).join(' · ')+' · Nét đen nguyên bản'
+   $('dh-template-proof').hidden=false;$('dh-template-apply').disabled=false
+   templateStatus('Đã xem mẫu nhận được. Tờ đang in vẫn giữ nguyên.')
+ })
+ bind($('dh-template-apply'),()=>{
+   if(!received||printTemplateCode(received.motif,received.palette)!==$('dh-template-input').value)return
+   const next=sheetFromTemplate(received.motif,received.palette)
+   if(next&&openSheet(next,null)){templateStatus('Đã đặt tờ mới đúng mẫu và màu nhận được. Bạn vẫn tự chấm mực và in từng ván.');clearTemplate()}
+ })
  for(const id of [null,...INK_IDS]){
    const button=doc.createElement('button');button.type='button';button.className='dh-ink-swatch';button.dataset.pigment=id??'default'
    const swatch=doc.createElement('i');swatch.setAttribute('aria-hidden','true')
@@ -270,7 +295,7 @@ export function installDongHo(doc=document,win=window){
  bind($('dh-refresh'),()=>{
    hidePorchOffer();shelf=readShelf(storage)
    if(savedId!==null&&!shelf.works.some(w=>w.id===savedId)){savedId=null;baseline=''}
-   else if(savedId!==null)baseline=stable({...defaultSheet(),...shelf.works.find(x=>x.id===savedId).print,stage:'done'})
+   else if(savedId!==null){const saved=shelf.works.find(x=>x.id===savedId).print;baseline=stable(finishedPrint(sheet))===stable(saved)?stable(sheet):stable({...defaultSheet(),...saved,stage:'done'})}
    renderShelf();update();status(shelf.status==='ok'?'Đã đọc lại giá tranh, giữ nguyên bản đang mở.':'Vẫn chưa đọc được giá tranh. Bản đang mở được giữ nguyên.')
  })
  win.addEventListener('storage',e=>{
