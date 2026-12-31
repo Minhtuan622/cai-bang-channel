@@ -1,0 +1,8 @@
+.chuyen-noi-qua-vat{margin-top:24px;padding:clamp(12px,2vw,22px);border-block:3px double var(--rim);background:var(--giay);color:var(--text)}
+.chuyen-noi-qua-vat>summary{display:list-item;box-sizing:border-box;min-height:44px;padding:10px 0;cursor:pointer;font:700 16px/1.5 var(--font-body);color:var(--go)}
+.chuyen-noi-qua-vat>p{margin:8px 0;line-height:1.65;max-width:80ch;overflow-wrap:anywhere}
+.chuyen-noi-qua-vat .chuyen-noi-cap{font-weight:700;color:var(--text)}
+.chuyen-noi-qua-vat .chuyen-noi-nguon{font-size:14px;color:var(--text-muted)}
+.chuyen-noi-qua-vat a{display:inline-block;box-sizing:border-box;min-height:44px;padding:10px 0;line-height:1.5;color:var(--go);text-decoration:underline;text-underline-offset:3px}
+.chuyen-noi-qua-vat .chuyen-noi-ghe a{font-weight:700}
+.chuyen-noi-qua-vat :is(a,summary):focus-visible{outline:2px solid var(--go);outline-offset:3px}
