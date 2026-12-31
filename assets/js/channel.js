@@ -114,7 +114,22 @@ function videoCover(parent,item){
  }
  pic.src='assets/img/small/video/'+id+(item.published?'.jpg':'.webp')
 }
-function showLatestTale(parent,item){
+function homeRecent(parent,records,known,heading='Đọc và xem thêm',featured=true){
+ if(!records.length)return
+ const home=window.bangTongDan
+ const section=node('div',parent,'','home-doc-recent')
+ const title=node(featured?'h3':'h2',section,heading)
+ if(!featured)title.id='tale-title'
+ const list=node('ul',section)
+ for(const record of records){
+  const link=node('a',node('li',list),record.title)
+  if(record.type==='photo')link.href='nhat-ky-anh.html?anh='+encodeURIComponent(record.id)
+  else if(known.includes(record.id))link.href='chuyen/'+encodeURIComponent(record.id)+'.html'
+  else if(record.type==='video')playLink(link,record)
+  node('small',link,home.kind(record)+' · '+home.displayDate(home.when(record)))
+ }
+}
+function showLatestTale(parent,item,recent=[],known=[]){
  const art=chapterArt[item.category]||'len-duong'
  const scene=node('a',parent,'','scene')
  playLink(scene,item)
@@ -138,14 +153,16 @@ function showLatestTale(parent,item){
  paint()
  document.addEventListener('bang-theme',paint)
  const copy=node('div',parent)
- node('p',copy,'Mới trên kênh · '+item.category,'eyebrow')
+ const home=window.bangTongDan
+ node('p',copy,['Video gần đây nhất',home?.displayDate(home.when(item)),item.category].filter(Boolean).join(' · '),'eyebrow')
  node('h2',copy,item.title).id='tale-title'
  node('p',copy,item.text)
  facts(copy,item)
  const links=node('div',copy,'','row')
  playLink(node('a',links,'▶︎  Xem ngay','watch'),item)
- node('a',links,'Xem câu chuyện →','quiet').href='chuyen/'+item.id+'.html'
+ if(known.includes(item.id))node('a',links,'Xem câu chuyện →','quiet').href='chuyen/'+encodeURIComponent(item.id)+'.html'
  node('a',links,'Xem hết thoại bản →','quiet').href='thoai-ban.html'
+ homeRecent(copy,recent,known)
  parent.hidden=false
 }
 // Trang chia sẻ riêng do tao_trang.py tạo; chỉ liên kết tới trang đã có.
@@ -174,8 +191,24 @@ async function initChannel(){
  const rows=type=>data.filter(x=>x.type===type)
  if(!findId('edit'))window.bangLetters?.bulletins(rows('news'))
  const tales=rows('video').filter(x=>youtubeLink.test(x.video)).sort((a,b)=>(b.published||b.date||'').localeCompare(a.published||a.date||''))
- if(findId('chuyen-moi')&&tales.length){showLatestTale(findId('chuyen-moi'),tales[0]);window.bangPlayer.badges()}
- else if(findId("chuyen-moi"))findId("chuyen-moi").hidden=true
+ const home=window.bangTongDan
+ const homeMain=findId('chuyen-moi')
+ let featured=null
+ if(homeMain&&home){
+  const ids=await pages,known=Array.isArray(ids)?ids:[],ordered=home.eligible(data,known)
+  featured=ordered.find(x=>x.type==='video')||null
+  if(featured){
+   const recent=home.recents(ordered,featured)
+   showLatestTale(homeMain,featured,recent,known);window.bangPlayer.badges()
+  }else{
+   const recent=ordered.slice(0,3)
+   homeMain.hidden=!recent.length
+   if(recent.length){
+    homeMain.classList.add('home-only-recent')
+    homeRecent(homeMain,recent,known,'Những chuyện gần đây',false)
+   }
+  }
+ }
  if(findId('shelves')){
   const shelves={'Tất cả':()=>true,'Chuyện dài':x=>!isShort(x),'Shorts':isShort}
   for(const name of Object.keys(chapterArt))shelves[name]=x=>x.category===name
@@ -195,15 +228,7 @@ async function initChannel(){
  }
  const board=findId('tin-moi')
  if(board){
-  const today=new Date().toLocaleDateString('sv-SE')
-  const scheduled=x=>['Lịch lên sóng','Chuyến đi'].includes(x.category)&&x.date
-  // Video đang ở khối "Mới trên kênh" thì không nhắc lại trong cáo thị.
-  const news=rows('news').filter(x=>x.home!=='0'&&!(tales[0]&&videoId(x.video)===videoId(tales[0].video)))
-  // Mục mới thêm nằm đầu danh sách; lịch hẹn chỉ hiện khi ngày chưa qua.
-  const latest=news.find(x=>!scheduled(x))
-  const next=news.filter(x=>scheduled(x)&&x.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]
-  for(const [item,label] of [[next,next&&next.category+' · '+next.date.split('-').reverse().join('/')],[latest,'Cáo thị mới']]){
-   if(!item)continue
+  for(const [item,label] of home?.news(data,featured)||[]){
    const card=node('article',board)
    node('p',card,label,'eyebrow')
    node('h2',card,item.title)
@@ -386,47 +411,57 @@ async function initChannel(){
   }
  }
 }
-if(findId('guest')){
+if(findId('guest')&&window.bangContribution){
  const form=findId('guest')
  const by=form.elements.by,words=form.elements.words
  const preview=findId('guest-preview'),forget=findId('forget-note')
- const status=form.querySelector('p'),key='bang-guest-draft'
- function display(note){
-  preview.textContent=note?note.words+'\n— '+note.by:''
-  forget.hidden=!note
+ const status=findId('guest-status'),key='bang-guest-draft'
+ const {guestDraft,guestMessage}=window.bangContribution
+ function display(){
+  const note=guestDraft(by.value,words.value)
+  preview.textContent=note?note.words+(note.by?'\n— '+note.by:''):'Chưa có lời nhắn.'
  }
  try{
-  const note=JSON.parse(localStorage.getItem(key))
-  if(note){by.value=note.by;words.value=note.words;display(note)}
+  const saved=JSON.parse(localStorage.getItem(key))
+  const note=saved&&guestDraft(saved.by,saved.words)
+  if(note){by.value=note.by;words.value=note.words;forget.hidden=false}
  }catch{}
+ findId('guest-fields').disabled=false
+ display()
  function valid(){
-  if(!form.reportValidity())return false
-  if(by.value.trim()&&words.value.trim())return true
-  status.textContent='Nhớ điền cả bút danh và lời nhắn nhé.'
-  return false
+  if(!form.reportValidity())return null
+  const note=guestDraft(by.value,words.value)
+  if(!note)status.textContent='Nhớ điền lời nhắn không quá 600 ký tự nhé.'
+  return note
  }
+ form.addEventListener('input',()=>{display();status.textContent=''})
  findId('keep-note').onclick=()=>{
-  if(!valid())return
-  const note={by:by.value.trim(),words:words.value.trim()}
+  const note=valid()
+  if(!note)return
   try{localStorage.setItem(key,JSON.stringify(note))}
   catch{status.textContent='Không lưu được. Hãy chép lại để giữ lời nhắn.';return}
-  display(note)
+  forget.hidden=false
   status.textContent='Đã lưu trên thiết bị này. Chưa gửi đi.'
   window.bangAward?.('guest')
  }
  forget.onclick=()=>{
   try{localStorage.removeItem(key)}catch{status.textContent='Không bỏ được bản thảo.';return}
-  display(null)
+  forget.hidden=true
   status.textContent='Đã xóa bản lưu. Bạn vẫn có thể sửa phần đang gõ.'
  }
- form.onsubmit=async e=>{
-  e.preventDefault()
-  if(!valid())return
-  const text='Lưu bút giang hồ — '+form.elements.by.value.trim()+'\n'+form.elements.words.value.trim()
+ form.onsubmit=e=>e.preventDefault()
+ findId('copy-guest').onclick=async()=>{
+  const note=valid()
+  if(!note)return
+  const purpose=form.elements.purpose.value
+  const text=guestMessage(note,purpose)
   try{
    await navigator.clipboard.writeText(text)
-   form.querySelector('p').textContent='Đã chép. Mở Messenger, dán rồi gửi để Cái Bang đọc nhé.'
-  }catch{chepTay('Chép lại rồi gửi qua Messenger',text)}
+   const current=guestDraft(by.value,words.value)
+   status.textContent=current?.by===note.by&&current?.words===note.words&&purpose===form.elements.purpose.value
+    ?'Đã chép lời nhắn. Chưa gửi đi; bạn có thể dán và xem lại trước khi tự gửi.'
+    :'Đã chép nội dung lúc bấm. Nội dung hoặc ý định đã đổi; hãy chép lại trước khi gửi.'
+  }catch{chepTay('Chép lời lưu bút',text)}
  }
 }
 window.addEventListener('DOMContentLoaded',()=>initChannel().catch(()=>{

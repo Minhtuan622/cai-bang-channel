@@ -190,7 +190,7 @@ if(toggle){
 function weather(){
  try{
   const data=JSON.parse(read('cb-binh-long'))
-  if(data && Date.now()-data.time<1800000)return data.mode
+  if(data&&Number.isFinite(data.time)&&Date.now()>=data.time&&Date.now()-data.time<1800000&&['clear','rain','fog','wind','cloud'].includes(data.mode))return data.mode
  }catch{}
 }
 let pending=false,retry=0
@@ -208,12 +208,14 @@ async function forecast(){
   refreshFest()
  }catch{}finally{pending=false}
 }
-function climate(){
+function climate(event){
  const now=new Date(),hour=Number(vnHour.format(now))
  const month=Number(localDate.format(now).slice(5,7))
  const night=document.documentElement.classList.contains('night')
  const period=night?'night':'day'
- const manual=read(night?'bang-weather-night':'bang-weather')||'auto'
+ const saved=read(night?'bang-weather-night':'bang-weather')
+ const modes=night?['auto','rain','fog','cloud','wind','light','sky','meteor','off']:['auto','rain','fog','cloud','wind','light','off']
+ const manual=modes.includes(saved)?saved:'auto'
  const real=weather()
  if(manual==='auto')forecast()
  const mode=real||(hour<7?'fog':month>=5&&month<=10&&hour>=14&&hour<18?'rain':'clear')
@@ -226,7 +228,8 @@ function climate(){
  style.setProperty('--canh',branch?mark(branch):'none')
  style.setProperty('--grass',grass?mark(grass):'none')
  style.setProperty('--air',['fog','sun','wisps','cloud','rain'].includes(sky)?mark(sky):'none')
- window.bangClimate={period,autoMode,live:!!real}
+ window.bangClimate={period,autoMode,live:!!real,choice,source:manual!=='auto'?'manual':real?'live':'season',
+   festival:event?{name:holidays[event][0],date:holidays[event][3],motif:motif(event),preview:select.value!=='auto'}:null}
  const source=document.querySelector('#weather-source')
  if(source)source.textContent=manual!=='auto'?'Đang dùng cảnh bạn chọn.':real?'Thời tiết Bình Long · Open-Meteo':'Đang dùng cảnh theo mùa và giờ Việt Nam.'
 }
@@ -244,7 +247,8 @@ function refreshFest(){
     control.querySelector('span').textContent=events[event]||'Lễ hội'
     control.title=events[event]||'Trang trí lễ Tết'
   }
-  climate()
+  climate(event)
+  document.dispatchEvent(new Event('bang-village-context'))
   const next=[event,branch,sky,document.documentElement.classList.contains('night')].join('/')
   if(next===stamp)return
   stamp=next

@@ -95,7 +95,8 @@ def related(item):
                 href = f'{shot["id"]}.jpg'
             else:
                 href = '../nhat-ky-anh.html?anh='+shot['id']
-            links.insert(0,f'<a href="{escape(href)}"><small>Ảnh hậu trường</small>{escape(shot["title"])} ↗</a>')
+            label = "Ảnh hậu trường" if code(item) and code(item)==code(shot) else "Ảnh cùng chủ đề"
+            links.insert(0,f'<a href="{escape(href)}"><small>{label}</small>{escape(shot["title"])} ↗</a>')
     return '<aside class="companions"><h2>Cùng câu chuyện</h2>'+''.join(links)+'</aside>' if links else ''
 
 
@@ -210,10 +211,10 @@ def page(item):
 
 
 metrics=json.loads((root/'data'/'thong-ke.json').read_text())['videos']
-records = json.loads((root / 'data'/'content.json').read_text())
+import du_ky
+records = du_ky.curate_records(json.loads((root / 'data'/'content.json').read_text()))
 items = [x for x in records
          if x.get('type') in ('post', 'friend', 'video') and re.fullmatch(r'[\w-]+', x.get('id', ''))]
-import du_ky
 years,groups=du_ky.archive(root,records,items,VIDEO_ID)
 editions=set()
 

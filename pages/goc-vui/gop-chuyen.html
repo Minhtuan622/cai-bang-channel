@@ -28,6 +28,7 @@
 <script src="assets/js/menu.js" defer></script>
 <script src="assets/js/lu-khach.js" defer></script>
 <script src="assets/js/le-hoi.js" defer></script>
+<script src="assets/js/gop-chuyen-handoff.js" defer></script>
 <script src="assets/js/gop-chuyen.js" defer></script>
 <link rel="stylesheet" href="assets/css/channel.css">
 <script src="assets/js/hanh-tau.js" defer></script>
@@ -42,11 +43,12 @@
 </svg>
 <header class="wrap"></header>
 <main>
-  <div class="mast"><div class="wrap"><a class="quiet" href="goc-vui.html">← Góc vui</a>
+  <div class="mast"><div class="wrap"><a class="quiet" href="hoi-quan.html">← Hội quán</a> · <a class="quiet" href="goc-vui.html">Góc vui</a>
     <h1>Góp chuyện giang hồ</h1>
     <p>Một tấm ảnh, vài dòng kể lại. Chuyện đường xa hay chuyện ngay đầu ngõ đều được.</p>
+    <nav class="contribution-nav" aria-label="Các cách góp chuyện"><a href="#soan-thiep">Bưu thiếp</a><a href="#luu-but">Lưu bút</a><a href="#bang-huu">Chuyện bằng hữu</a></nav>
   </div></div>
-  <div class="wrap studio">
+  <div class="wrap studio" id="soan-thiep">
     <section class="compose" aria-label="Soạn bưu thiếp">
       <h2>Chọn ảnh của bạn</h2>
       <div class="sources">
@@ -68,24 +70,56 @@
       <small id="counter">0 / 450</small>
       <label for="author">Ký tên <small>(tùy bạn)</small></label>
       <input type="text" id="author" placeholder="Tên hoặc biệt danh" maxlength="32" autocomplete="off">
-      <p class="note">Bưu thiếp được làm ngay trên máy bạn. Trang chỉ đọc ảnh bạn chọn và không tự gửi gì cho Cái Bang.</p>
+      <p class="note">Bưu thiếp được làm ngay trên máy bạn. Trang chỉ đọc ảnh bạn chọn và không tự gửi gì cho Cái Bang. Không cần tên thật; nếu trong ảnh có người khác, hãy xin phép họ trước khi chia sẻ.</p>
     </section>
     <section class="preview" aria-label="Bưu thiếp của bạn">
       <p class="eyebrow">Xem trước bưu thiếp</p>
       <canvas id="card" width="1080" height="1150" role="img" aria-label="Bản xem trước ảnh và lời kể"></canvas>
       <div class="sources">
         <button id="save" class="watch" disabled>Mang bưu thiếp về</button>
-        <button id="share" class="outline" hidden disabled>Truyền tay</button>
+        <button id="share" class="outline" hidden disabled>Chia sẻ tệp</button>
       </div>
       <p class="status" id="export-status" role="status">Chọn ảnh và viết vài dòng để tạo bưu thiếp.</p>
-      <p class="note">Để gửi cho Cái Bang, tải bưu thiếp rồi đính kèm trong tin nhắn. Bạn sẽ xem lại trước khi gửi.</p>
-      <a class="quiet" href="https://m.me/caibangchannel" target="_blank" rel="noopener noreferrer">Nhắn cho Cái Bang ↗</a>
+      <details class="handoff">
+        <summary>Muốn góp chuyện cho Cái Bang?</summary>
+        <p>Tải bưu thiếp về, chép lời nhắn bên dưới, sau đó tự mở Messenger để dán lời nhắn và đính kèm ảnh.</p>
+        <fieldset class="handoff-choice" id="card-purpose">
+          <legend>Ý định khi gửi (không phải giấy phép đăng)</legend>
+          <label><input type="radio" name="card-purpose" value="private" checked> Chỉ gửi riêng cho Cái Bang.</label>
+          <label><input type="radio" name="card-purpose" value="ask"> Có thể hỏi lại mình nếu muốn đăng công khai.</label>
+        </fieldset>
+        <button type="button" id="copy-card-note" class="watch" disabled>Chép lời nhắn kèm bưu thiếp</button>
+        <p id="card-handoff-status" role="status" class="status"></p>
+        <a class="quiet" href="https://m.me/caibangchannel" target="_blank" rel="noopener noreferrer">Mở Messenger ↗</a>
+      </details>
     </section>
   </div>
-<div class="wrap solo-block narrow"><section id="luu-but"><h2>Khách điếm</h2><p>Đề đôi câu vào sổ lưu bút. Bản thảo chỉ ở trên máy bạn. Muốn đăng lên sổ chung, hãy gửi qua Messenger để Cái Bang duyệt.</p><div id="notes" class="cho"></div>
-<form id="guest" class="paper"><label>Bút danh<input name="by" maxlength="44" required></label><label>Để lại đôi lời<textarea name="words" maxlength="600" required></textarea></label>
-<div id="guest-preview"></div><div class="row"><button type="button" id="keep-note" class="watch">Cất bản thảo</button><button type="button" id="forget-note" hidden>Bỏ bản thảo</button></div><button>Chép lại lưu bút</button><p role="status"></p><a class="quiet" href="https://m.me/caibangchannel" target="_blank" rel="noopener">Mở Messenger để dán và gửi ↗</a></form></section>
-<section id="bang-huu"><h2>Chuyện của bằng hữu</h2><div id="friends" class="cho"></div><p>Anh em trong bang sẽ đọc và hỏi ý bạn trước khi đăng. Nếu muốn giữ chuyện riêng, cứ dặn một câu trong tin nhắn.</p><a class="quiet" href="#story">Gửi một tấm bưu thiếp →</a></section></div>
+<div class="wrap solo-block narrow">
+<section id="luu-but"><h2>Khách điếm</h2><p>Đề đôi câu vào sổ lưu bút. Bản thảo chỉ ở trên máy bạn. Nếu muốn, hãy chép lại và tự gửi qua Messenger để Cái Bang đọc.</p>
+<form id="guest" class="paper"><fieldset class="guest-fields" id="guest-fields" disabled>
+<label>Bút danh <small>(tùy bạn)</small><input name="by" maxlength="44" autocomplete="off"></label>
+<label>Để lại đôi lời<textarea name="words" maxlength="600" required></textarea></label>
+<p id="guest-preview-title" class="eyebrow">Xem trước lời nhắn</p><div id="guest-preview" role="region" aria-labelledby="guest-preview-title"></div>
+<div class="row"><button type="button" id="keep-note" class="watch">Cất bản thảo</button><button type="button" id="forget-note" hidden>Bỏ bản thảo đã lưu</button></div>
+<fieldset class="handoff-choice"><legend>Ý định khi gửi (không phải giấy phép đăng)</legend>
+<label><input type="radio" name="purpose" value="private" checked> Chỉ gửi riêng cho Cái Bang.</label>
+<label><input type="radio" name="purpose" value="ask"> Có thể hỏi lại mình nếu muốn đăng công khai.</label>
+</fieldset>
+<button type="button" id="copy-guest">Chép lời lưu bút</button><p id="guest-status" role="status"></p>
+<a class="quiet" href="https://m.me/caibangchannel" target="_blank" rel="noopener noreferrer">Mở Messenger để dán và gửi ↗</a>
+</fieldset></form>
+<noscript><p>Hãy bật JavaScript để soạn bản thảo ở trên máy. Không có biểu mẫu gửi trực tiếp.</p></noscript>
+<h3>Lưu bút đã đăng</h3><div id="notes" class="cho"></div>
+</section>
+<section id="bang-huu">
+<h2>Chuyện của bằng hữu</h2>
+<p>Chỉ những lời kể đã được người gửi đồng ý riêng để đăng công khai mới xuất hiện ở đây. Gửi tin nhắn không có nghĩa là đồng ý đăng.</p>
+<div id="friends" class="cho"></div>
+<details class="handoff"><summary>Chuyện được chọn và đăng thế nào?</summary>
+<ol><li>Bạn tự gửi lời nhắn hoặc ảnh. Gửi riêng cũng được, không bắt buộc đề nghị đăng.</li><li>Nếu bạn muốn trao đổi về việc công bố, Cái Bang đọc và hỏi lại về nội dung, tên hiển thị, ảnh và cách biên tập.</li><li>Chỉ đăng khi bạn xác nhận riêng phiên bản cuối. Bạn có thể đề nghị sửa hoặc gỡ bằng tin nhắn.</li></ol>
+<p>Đây là trang công khai, không phải nơi giữ bí mật của nhóm. Đừng gửi thông tin riêng tư của người khác khi chưa có phép.</p></details>
+<a class="quiet" href="#soan-thiep">Tự làm bưu thiếp →</a>
+</section></div>
 </main>
 <footer class="wrap">
 <div class="wrap farewell">

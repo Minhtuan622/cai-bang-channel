@@ -30,6 +30,7 @@
 <script src="assets/js/hanh-tau.js" defer></script>
 
 <link rel="stylesheet" href="assets/css/channel.css">
+<link rel="stylesheet" href="assets/css/nhat-ky-anh.css">
 <script src="assets/js/phong-chieu.js" defer></script>
 <script src="assets/js/channel.js" defer></script>
 <script src="assets/js/journal.js" defer></script>
@@ -50,6 +51,7 @@
 <button aria-pressed="false" data-filter="sky">Bầu trời</button>
 <button aria-pressed="false" data-filter="nature">Cây cỏ &amp; nước</button>
 </div></div>
+<p class="journal-intro">Mỗi tấm ảnh kể một chuyện nhỏ. Bấm vào ảnh để đọc lời kể, xem thông tin chụp khi có và những ký sự liên quan.</p>
 <div class="grid"></div>
 <button id="more" class="outline">Xem tất cả 28 ảnh</button>
 </section>
@@ -63,7 +65,7 @@
 </footer>
 <dialog id="photo-viewer" aria-label="Nhật ký ảnh">
 <button class="close" autofocus aria-label="Đóng ảnh">×</button>
-<figure><img alt=""><figcaption aria-live="polite"><div class="eyebrow" id="chapter-name"></div><h3></h3><p></p></figcaption></figure>
+<figure><img alt=""><figcaption aria-live="polite"><div class="eyebrow" id="chapter-name"></div><h3></h3><p></p><div id="photo-context-meta" hidden></div><ul id="photo-context-related" aria-label="Ký sự liên quan đến ảnh" hidden></ul></figcaption></figure>
 <div class="extras"><span id="camera"></span><button id="full">Toàn màn hình</button></div><div class="controls"><button id="prev">Ảnh trước</button><output></output><button id="redraw" hidden>Rút tấm khác</button><button id="next">Ảnh sau</button></div>
 </dialog>
 </body></html>

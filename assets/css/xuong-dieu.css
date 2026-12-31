@@ -1,0 +1,70 @@
+/* Xưởng diều dùng tranh SVG tương tác, không phải ảnh POV. */
+.xuong-dieu{max-width:1100px;margin-bottom:clamp(40px,6vw,82px);--dieu-line:#7e603d;--dieu-paper:#f3e7ca;--dieu-ink:#72482c;--dieu-sky:#bfcfd0;--dieu-cloud:#f8eae0ad;--dieu-hill:#8fa289;--dieu-near:#778c65;--dieu-field:#b4ab65;--dieu-grass:#776f3f}
+.night .xuong-dieu{--dieu-line:#d7bb86;--dieu-paper:#352d29;--dieu-ink:#e4ca97;--dieu-sky:#22384e;--dieu-cloud:#dfe5d62c;--dieu-hill:#3d5660;--dieu-near:#45644f;--dieu-field:#82744d;--dieu-grass:#c9b36a}
+.xuong-dieu [hidden]{display:none!important}
+.dieu-dau{text-align:center;margin:26px auto 25px;position:relative}
+.dieu-dau>a{display:inline-block;text-align:left;color:var(--go);min-height:44px;line-height:44px}
+.dieu-kicker{color:var(--go);font:700 11px/1.5 var(--font-body);letter-spacing:.2em;text-transform:uppercase}
+.dieu-dau h1{font:600 clamp(43px,6vw,72px)/1.04 var(--font-display);margin:4px 0 10px}
+.xuong-dieu h2{font:600 clamp(28px,3vw,38px)/1.15 var(--font-display);margin:0 0 16px}
+.xuong-dieu h3{font:600 26px/1.2 var(--font-display)}
+.dieu-xuong,.dieu-flight{padding:clamp(15px,3.3vw,32px);border-block:3px double var(--rim);background:var(--giay);box-shadow:0 6px 24px #3d24150f}
+.dieu-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,36px);align-items:start}
+.dieu-ban{margin:0;min-width:0;display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse at 50% 36%,#fbecc655,transparent 70%),var(--dieu-paper);border:1px solid var(--rim);padding:12px}
+.dieu-ban svg{display:block;width:min(100%,290px);height:auto;max-height:320px}
+.dieu-ban figcaption{font-weight:700;text-align:center;font-size:14px;color:var(--text)}
+.dieu-tuy-chinh label,.dieu-kho label,.dieu-flight-settings label{display:block;font-weight:700;font-size:14px;color:var(--text);margin-bottom:4px}
+:root .xuong-dieu :is(input[type=text],select:not([multiple])){width:100%;min-width:0;max-width:100%;min-height:44px;margin:4px 0 8px;box-sizing:border-box}
+.dieu-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.dieu-options label:last-child{grid-column:1/-1}
+.dieu-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.dieu-actions button{padding:8px 14px;min-height:44px;max-width:100%;font:700 14px/1.35 var(--font-body);border:1px solid var(--go);color:var(--text);background:var(--bg)}
+.dieu-actions button.dieu-primary{background:#8E3B26;color:#fff7e5;border-color:#8E3B26}
+.dieu-actions button:disabled{opacity:.55;cursor:default}
+.dieu-actions button:focus-visible,.xuong-dieu :is(input,select):focus-visible{outline:2px solid var(--go);outline-offset:3px}
+#kite-status,#flight-feedback{min-height:1.5em;font-weight:600;color:var(--text);font-size:14px}
+.dieu-kho{margin-top:26px;padding-top:16px;border-top:1px solid var(--rim)}
+.dieu-kho p{font-size:14px;margin:4px 0 8px}
+:root #kite-saved{max-width:460px}
+.dieu-kho small,.dieu-hint,.dieu-flight-settings small{font-size:13px;color:var(--text-muted);line-height:1.5}
+#flight-name{font-weight:700;font-size:16px;margin:-4px 0 10px}
+#flight-scene{display:block;width:100%;height:auto;aspect-ratio:800/440;background:var(--dieu-sky);cursor:crosshair;border:1px solid var(--rim);touch-action:manipulation}
+.dieu-sky{fill:var(--dieu-sky)}.dieu-cloud{stroke:var(--dieu-cloud)}.dieu-hill{fill:var(--dieu-hill)}.dieu-hill-near{fill:var(--dieu-near)}.dieu-field{fill:var(--dieu-field)}.dieu-grass,.dieu-field-lines{stroke:var(--dieu-grass)}
+.dieu-sun{fill:#f3d898}.dieu-moon{display:none;fill:#f6e3b8}.night .dieu-sun{display:none}.night .dieu-moon{display:block}
+#flight-string{stroke:var(--dieu-ink)}#flight-wind-arrow{stroke:var(--dieu-ink)}
+#flight-metrics{display:block;margin:12px 0 2px;text-align:center;font:700 15px/1.5 var(--font-body);color:var(--text);font-variant-numeric:tabular-nums}
+#flight-feedback{margin:2px 0 4px;text-align:center}.dieu-hint{margin:4px 0 16px;text-align:center}
+.dieu-flight-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dieu-flight-settings>div{min-width:0;border-top:1px solid var(--rim);padding-top:10px}
+.dieu-flight-settings output{font-weight:600;color:var(--go)}
+:root .dieu-flight-settings input[type=range]{width:100%;height:44px}
+.dieu-flight-settings .dieu-actions{margin:2px 0}.dieu-flight-settings .dieu-actions button{flex:1 1 80px}
+.dieu-flight-actions{margin-top:22px;justify-content:center}
+@media(max-width:760px){.dieu-editor{grid-template-columns:1fr}.dieu-ban svg{max-height:220px}.dieu-flight-settings{grid-template-columns:1fr}.dieu-dau{margin-top:10px}.dieu-actions button{flex:1 1 auto}.dieu-dau>a{display:block}.dieu-actions{gap:6px}}
+@media(max-width:360px){.dieu-options{grid-template-columns:1fr}.dieu-options label:last-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.xuong-dieu *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Trao mẫu bằng mã ngắn, không cần tài khoản hay gửi dữ liệu tự động. */
+.dieu-chia-se{margin-top:24px;padding-top:16px;border-top:1px solid var(--rim)}
+.dieu-chia-se>p,.dieu-ma small,.dieu-import-result p{font-size:14px;line-height:1.55;color:var(--text-muted)}
+.dieu-chia-se>p{margin:6px 0}.dieu-chia-se #kite-remix-note{padding:10px;border-inline-start:3px solid var(--go);color:var(--text)}
+.dieu-ma{border:1px solid var(--rim);padding:14px;margin-top:10px;min-width:0}
+.dieu-ma label{display:block;font-weight:700;font-size:14px;color:var(--text)}
+.dieu-ma-row{display:flex;align-items:center;gap:10px;max-width:520px}
+:root .dieu-ma-row input[type=text]{font:700 16px/1.5 ui-monospace,monospace;letter-spacing:.04em;margin:0;flex:1 1 0;min-width:0}
+.dieu-ma-row button{flex:0 0 auto;min-height:44px;padding:8px 14px;border:1px solid var(--go);color:var(--text);font-weight:700;background:var(--bg)}
+.dieu-ma-row button:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.dieu-ma small{display:block;margin-top:8px}.dieu-ma [role=status]{font-size:14px;color:var(--text);margin:6px 0;min-height:1.5em}
+.dieu-import-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:14px;margin-top:12px;max-width:720px}
+.dieu-import-result .dieu-ban svg{max-height:210px}.dieu-import-result p{color:var(--text)}
+@media(max-width:540px){.dieu-import-result{grid-template-columns:1fr}.dieu-import-result .dieu-ban svg{max-height:180px}.dieu-ma-row{flex-wrap:wrap}.dieu-ma-row input{flex-basis:100%;width:100%}.dieu-ma-row button{width:100%}}
+
+.dieu-thiep{margin-top:14px;padding-top:12px;border-top:1px solid var(--rim)}
+.dieu-thiep>p:not([role=status]){font-size:14px;color:var(--text-muted);line-height:1.5}
+.dieu-thiep .dieu-actions{margin:8px 0}.dieu-thiep [role=status]{margin-bottom:0}
+
+/* Phản hồi dây không dùng màu làm tín hiệu duy nhất, không thêm chuyển động. */
+.dieu-day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px 18px;max-width:620px;margin:8px auto;padding:8px 12px;border-block:1px solid var(--rim);font:600 14px/1.45 var(--font-body);color:var(--text)}
+.dieu-day>div{min-width:0}.dieu-day label{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px}.dieu-day output{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dieu-day meter{display:block;width:100%;height:12px;accent-color:var(--go);margin:4px 0}
+@media(max-width:540px){.dieu-day{grid-template-columns:1fr;gap:6px;margin-inline:0}}

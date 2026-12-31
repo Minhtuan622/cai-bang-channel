@@ -1,0 +1,24 @@
+/* Dòng ghi cảnh ở ngoài khu chơi; không tạo đích bấm hoặc che đích thật. */
+.khong-khi-lang{
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 18px;
+ color:var(--text);font:600 13px/1.55 var(--font-body);text-align:center;
+ margin:0 auto 14px;max-width:94%;padding:6px 4px;border-block:1px solid var(--rim)
+}
+main[data-san] .khong-khi-lang{color:#fff0cf;text-shadow:0 1px 3px #170a02;border-color:#d3a36b55;margin-bottom:4px}
+.khong-khi-lang .gio-lang{white-space:nowrap}
+.khong-khi-lang .le-lang:not([hidden]){display:inline-flex;align-items:center;gap:.35em}
+.khong-khi-lang .le-lang:not([hidden])::before{content:"";width:1.35em;height:1.35em;background:var(--le-lang,none) center/contain no-repeat}
+.khong-khi-canh{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;--sac:#f9cf8729;--mo:.18}
+.tranh-hoi .khong-khi-canh{z-index:0}
+.khong-khi-canh::before{content:"";position:absolute;inset:0 0 auto;height:32%;background:var(--troi-lang,none) center top/60% auto no-repeat,linear-gradient(var(--sac),transparent);opacity:var(--mo);mask-image:linear-gradient(#000 28%,transparent);pointer-events:none}
+.khong-khi-canh[data-sky="rain"]{--sac:#4b6687b3;--mo:.46}
+.khong-khi-canh[data-sky="fog"]{--sac:#f6e9c4b3;--mo:.34}
+.khong-khi-canh[data-sky="cloud"]{--sac:#bcc5d1a3;--mo:.3}
+.khong-khi-canh[data-sky="wind"]{--sac:#9baa8a7a;--mo:.28}
+.night .khong-khi-canh[data-sky="light"]{--sac:#e1bb3b50;--mo:.24}
+.night .khong-khi-canh:is([data-sky="sky"],[data-sky="meteor"]){--sac:#bacef185;--mo:.28}
+/* Mưa, sương và gió chỉ là lớp tĩnh ở hậu cảnh; không tạo chuyển động hay chặn con trỏ. */
+@media(max-width:760px){
+ .khong-khi-lang{gap:2px 12px;font-size:12px;margin-bottom:10px;text-wrap:balance;max-width:96%}
+ main[data-san] .khong-khi-lang{margin-bottom:0}
+}

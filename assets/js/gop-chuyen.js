@@ -3,7 +3,7 @@
   const canvas=$('card')
   const ctx=canvas.getContext('2d')
   const story=$('story'), author=$('author'), save=$('save'), share=$('share')
-  const status=$('export-status')
+  const status=$('export-status'), copyNote=$('copy-card-note'), handoffStatus=$('card-handoff-status')
   let picture=null, output=null, timer, revision=0, reading=0
   const background=new Image()
   background.onload=()=>{if(!picture)render()}
@@ -76,7 +76,8 @@
     ctx.fillStyle='#c97a2b'
     ctx.fillRect(60,canvas.height-58,960,4)
     canvas.setAttribute('aria-label','Bưu thiếp Cái Bang. '+words+' '+by)
-    save.disabled=share.disabled=true
+    save.disabled=share.disabled=copyNote.disabled=true
+    handoffStatus.textContent=''
     if(overflow){status.textContent='Có quá nhiều dòng. Hãy gộp bớt để vừa bưu thiếp.';return}
     if(!picture||!words){status.textContent='Chọn ảnh và viết vài dòng để tạo bưu thiếp.';return}
     status.textContent='Đang tạo bưu thiếp…'
@@ -84,7 +85,7 @@
       if(current!==revision)return
       if(!blob){status.textContent='Không tạo được tệp. Vui lòng thử lại.';return}
       output=new File([blob],'buu-thiep-cai-bang.jpg',{type:'image/jpeg'})
-      save.disabled=false
+      save.disabled=copyNote.disabled=false
       share.hidden=!navigator.canShare?.({files:[output]})
       share.disabled=share.hidden
       status.textContent='Bưu thiếp đã sẵn sàng. Bạn chưa gửi cho ai cả.'
@@ -143,8 +144,20 @@
     a.click()
     a.remove()
     setTimeout(()=>URL.revokeObjectURL(url),30000)
-    status.textContent='Sau khi tải về, mở tin nhắn và đính kèm bưu thiếp để gửi cho Cái Bang.'
+    status.textContent='Sau khi tải về, bạn có thể giữ riêng hoặc tự đính kèm khi gửi tin nhắn.'
   }
+  copyNote.onclick=async()=>{
+    if(!output)return
+    const purpose=document.querySelector('#card-purpose input:checked')?.value
+    const text=window.bangContribution.cardMessage(purpose)
+    try{
+      await navigator.clipboard.writeText(text)
+      handoffStatus.textContent=purpose===document.querySelector('#card-purpose input:checked')?.value
+        ?'Đã chép lời nhắn. Chưa gửi đi; bạn có thể dán và xem lại trước khi tự gửi.'
+        :'Đã chép theo lựa chọn lúc bấm. Ý định đã đổi; hãy chép lại trước khi gửi.'
+    }catch{chepTay('Chép lời nhắn kèm bưu thiếp',text)}
+  }
+  $('card-purpose').addEventListener('change',()=>{handoffStatus.textContent=''})
   share.onclick=async()=>{
     if(!output)return
     try{await navigator.share({files:[output],title:'Góp chuyện giang hồ'})}

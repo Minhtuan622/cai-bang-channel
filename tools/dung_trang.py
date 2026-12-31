@@ -35,7 +35,7 @@ def version_assets():
         bundles['\n'.join(links)] = f'<link rel="stylesheet" href="assets/css/{name}.css">'
     # Phiên bản của mô-đun phụ phải đi theo cả đường mở ván và chơi tiếp.
     js = SITE / 'assets/js'
-    for module in ('canh-hoi.js', 'ban-hoi.js'):
+    for module in ('khong-khi-lang.js', 'canh-hoi.js', 'ban-hoi.js'):
         digest = hashlib.sha256((js / module).read_bytes()).hexdigest()[:12]
         for path in js.glob('*.js'):
             src = path.read_text()
@@ -66,6 +66,8 @@ def version_assets():
             updated = updated.replace(slot, navigation('./' if current == 'index.html' else current, prefix))
             link = f'<link rel="stylesheet" href="{prefix}assets/css/net-chung.css">'
             updated = updated.replace('</head>', link + '\n</head>', 1)
+        if 'assets/js/hoi-lang.js' in updated or 'assets/css/san-dinh.css' in updated:
+            updated = updated.replace('</head>', '<link rel="stylesheet" href="assets/css/khong-khi-lang.css">\n</head>', 1)
         updated = pattern.sub(lambda m: m[1]+'?v='+versions[m[1]], updated)
         if page.name != 'quan-tri.html':
             updated = updated.replace('</head>', TAI_TRUOC + '</head>', 1)

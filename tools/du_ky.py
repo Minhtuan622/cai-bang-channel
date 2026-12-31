@@ -15,10 +15,29 @@ TITLES = {
     '2026': ('Chuyện trên đường, chuyện ở nhà', 'Tháng Ba, anh em ngồi soi tấm ảnh nguyệt thực. Đến tháng Mười hai, thứ khiến cả hội ghé sát vào xem lại là chiếc đồng hồ trên bàn thi Rubik.'),
 }
 INTRO = {
+    'Những góc nhỏ để thở':'Một vệt nắng trên tường, một góc phòng vừa dọn, một chỗ đủ yên để làm việc. Ba chuyện nhỏ về những nơi ta có thể dừng lại một chút.',
     'Master Cube 2026':'Ngày đầu thi năm môn, riêng Clock có hai lượt không được tính. Ngày thứ hai, thi xong thì ra hàng ghế khán giả ngồi xem chung kết.',
     'Vietnam Championship 2025':'Hai trận chung kết nhìn từ hàng ghế khán giả, rồi đến lượt bang chủ kể chuyện mình đi thi.',
 }
 LABELS = dict(video='video',post='ký sự',photo='ảnh',event='cột mốc',behind='hậu trường')
+
+# Tuyển chọn biên tập bằng mã nội dung công khai; giữ nguyên dữ liệu gốc.
+CURATED_SERIES = {
+    'hai-cua-so': 'Những góc nhỏ để thở',
+    'BC9Obu5gZUk': 'Những góc nhỏ để thở',
+    'tkLsLlOTnS0': 'Những góc nhỏ để thở',
+}
+
+
+def curate_records(records):
+    result = []
+    for record in records:
+        series = CURATED_SERIES.get(record.get('id'))
+        if series and record.get('type') in ('post', 'video') and not record.get('series', '').strip():
+            result.append(dict(record, series=series))
+        else:
+            result.append(record)
+    return result
 
 
 def slug(name):

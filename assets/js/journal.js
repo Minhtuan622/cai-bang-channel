@@ -148,6 +148,42 @@ const grid = $('.grid'), more = $('#more'), dialog = $('#photo-viewer')
 const tabs = document.querySelectorAll('[data-filter]')
 let items=entries, viewing=entries, index=0, expanded=false
 const firstPage=6
+const journalPhotoLabels={day:'Đời thường',sky:'Bầu trời',nature:'Cây cỏ & nước'}
+let journalPhotoRecords=[],journalPhotoDisplayed=null
+function journalPhotoContext(entry,records=[]){
+  const category=journalPhotoLabels[entry[1]]||''
+  const match=typeof entry[6]==='string'&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(entry[6])
+  const date=match?`${match[3]}/${match[2]}/${match[1]}`:''
+  const camera=typeof entry[5]==='string'?entry[5].trim():''
+  const caption=typeof entry[4]==='string'?entry[4].trim():''
+  const related=records.filter(record=>record?.type==='post'&&record.photo===entry[0]&&typeof record.id==='string'&&record.id&&typeof record.title==='string'&&record.title.trim())
+  return {category,date,camera,caption,related}
+}
+// Only the journal page exposes editorial context. Other album dialogs stay unchanged.
+function renderJournalPhotoContext(entry){
+  const meta=$('#photo-context-meta'), related=$('#photo-context-related'), info=$('#camera')
+  if(!meta||!related)return
+  const context=journalPhotoContext(entry,journalPhotoRecords)
+  meta.replaceChildren()
+  for(const value of [context.category,context.date&&'Ngày chụp: '+context.date].filter(Boolean))node('span',meta,value)
+  meta.hidden=!meta.children.length
+  info.textContent=context.camera?'Thiết bị: '+context.camera:''
+  if(entry[7])videoLink(info,entry[7].video)
+  if(entry[7]?.series)node('a',info,'Cùng câu chuyện →','quiet').href='hau-truong.html?nhom='+encodeURIComponent(entry[7].series)
+  if(entry[7]?.type==='post'&&!context.related.some(record=>record.id===entry[7].id))node('a',info,'Đọc ký sự →','quiet').href='bai-viet.html?id='+encodeURIComponent(entry[7].id)
+  info.hidden=!info.textContent.trim()
+  related.replaceChildren()
+  for(const record of context.related){
+    const li=node('li',related)
+    node('a',li,'Đọc ký sự: '+record.title+' →','quiet').href='bai-viet.html?id='+encodeURIComponent(record.id)
+  }
+  related.hidden=!related.children.length
+}
+if(grid)catalog.then(data=>{
+  if(!Array.isArray(data))return
+  journalPhotoRecords=data
+  if(dialog.open&&journalPhotoDisplayed)renderJournalPhotoContext(journalPhotoDisplayed)
+}).catch(()=>{/* The original photo and known context are still available offline. */})
 const collections={
   travel:{
     name:'Du lịch',
@@ -234,19 +270,22 @@ function displayPhoto(entry){
 }
 function show(i){
   const one=viewing.length===1
-  $('#redraw').hidden=!one
+  $('#redraw').hidden=!one||Boolean(grid)
   $('#prev').hidden=$('#next').hidden=$('output').hidden=one
   index=(i+viewing.length)%viewing.length
   const entry=viewing[index]
   if(document.getElementById('nhat-ky'))window.bangAward?.('photo')
   displayPhoto(entry)
   const info=$('#camera')
-  info.textContent=[entry[5],entry[6]].filter(Boolean).join(' · ')
-  if(entry[7])videoLink(info,entry[7].video)
-  if(entry[7]?.series)node('a',info,'Cùng câu chuyện →','quiet').href='hau-truong.html?nhom='+encodeURIComponent(entry[7].series)
-  if(entry[7]?.type==='post')node('a',info,'Đọc ký sự →','quiet').href='bai-viet.html?id='+encodeURIComponent(entry[7].id)
+  if(grid){journalPhotoDisplayed=entry;renderJournalPhotoContext(entry)}
+  else{
+    info.textContent=[entry[5],entry[6]].filter(Boolean).join(' · ')
+    if(entry[7])videoLink(info,entry[7].video)
+    if(entry[7]?.series)node('a',info,'Cùng câu chuyện →','quiet').href='hau-truong.html?nhom='+encodeURIComponent(entry[7].series)
+    if(entry[7]?.type==='post')node('a',info,'Đọc ký sự →','quiet').href='bai-viet.html?id='+encodeURIComponent(entry[7].id)
+  }
   $('#photo-viewer h3').textContent=entry[2]
-  $('#chapter-name').textContent=one?'Rút từ tay nải':chapter?.name||''
+  $('#chapter-name').textContent=one&&!grid?'Rút từ tay nải':chapter?.name||''
   $('#photo-viewer figcaption p').textContent=chapter?chapter.pages[index][1]:entry[4]
   $('output').textContent=(index+1)+' / '+viewing.length
   if (!dialog.open) dialog.showModal()
@@ -263,7 +302,11 @@ function render(){
     const title=document.createElement('strong')
     title.textContent=entry[2]
     b.append(pic,title)
-    b.onclick=()=>{chapter=null; viewing=items; show(i)}
+    const context=journalPhotoContext(entry)
+    const meta=[context.category,context.date].filter(Boolean).join(' · ')
+    if(meta)node('span',b,meta,'journal-photo-meta')
+    if(context.caption)node('span',b,context.caption,'journal-photo-caption')
+    b.onclick=()=>{chapter=null; viewing=items.slice(); show(i)}
     grid.append(b)
   })
   more.hidden=items.length<=firstPage

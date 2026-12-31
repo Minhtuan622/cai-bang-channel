@@ -1,0 +1,13 @@
+/* Chỉ thay nội dung hộp chuyện đang có, không phủ lên mặt chơi lúc chưa mở. */
+.chuyen-hoi.co-chu-hoi{padding-block:clamp(20px,4vw,36px)}
+.chuyen-hoi.co-chu-hoi .chu-hoi-noi{color:var(--text-muted);font-size:13px;margin:4px 0 8px}
+.chuyen-hoi.co-chu-hoi .chu-hoi-an{display:inline-grid;place-items:center;float:left;width:48px;height:48px;margin:0 12px 6px 0;border:2px solid var(--go);color:var(--go);font:600 26px/1 serif;border-radius:2px}
+.chuyen-hoi.co-chu-hoi h2{padding-block:4px}
+.chuyen-hoi.co-chu-hoi .chu-hoi-chao{clear:left;margin-block:14px 20px}
+.chuyen-hoi.co-chu-hoi .chu-hoi-goi-y{padding:14px 16px;border-inline-start:3px solid var(--go);border-block:1px solid var(--rim)}
+.chuyen-hoi.co-chu-hoi :is(.chu-hoi-goi-y,.chu-hoi-tich) h3{font:700 16px/1.5 var(--font-body);color:var(--text)}
+.chuyen-hoi.co-chu-hoi .chu-hoi-goi-y p{margin:8px 0 0}
+.chuyen-hoi.co-chu-hoi .chu-hoi-tich{margin-top:18px}
+.chuyen-hoi.co-chu-hoi .chu-hoi-tich summary{min-height:44px;display:list-item;padding-block:10px;cursor:pointer;font-weight:700;color:var(--go)}
+.chuyen-hoi.co-chu-hoi .chu-hoi-tich summary:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+:is(.chuyen-hoi.co-chu-hoi .chu-hoi-tich p,.chuyen-hoi.co-chu-hoi .chu-hoi-tich h3){margin-block:8px 14px}
