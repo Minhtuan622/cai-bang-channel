@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {CORNER_KEY,SAMPLE_KITE,CORNER_OPTIONS,defaultCorner,validateCorner,readCorner,writeCorner,cornerKites} from '../assets/js/goc-hoi-rieng.js'
+import {CORNER_KEY,SAMPLE_KITE,CORNER_OPTIONS,defaultCorner,validateCorner,readCorner,writeCorner,cornerKites,cornerKiteThread} from '../assets/js/goc-hoi-rieng.js'
 import {STORAGE_KEY,defaultKite,encodeKiteDesign} from '../assets/js/xuong-dieu.js'
 function memory(entries={}){
  const data=new Map(Object.entries(entries)),writes=[]
@@ -94,4 +94,14 @@ test('Scene contains all removable furnishings, honest local disclaimer, and dir
  assert.match(page,/role="status"/);assert.match(page,/không tải lên hoặc sửa giỏ diều/)
  const hall=readFileSync(new URL('../pages/goc-vui/hoi-lang.html',import.meta.url),'utf8')
  assert.equal(hall.split('href="goc-hoi-rieng.html"').length-1,1)
+})
+
+test('The hanging thread reaches the exact upper anchor for every kite shape',()=>{
+ for(const [shape,top] of Object.entries({diamond:-72,swallow:-48,delta:-73})){
+  const actual=cornerKiteThread(shape).match(/ ([0-9.]+) ([0-9.]+)$/).slice(1).map(Number)
+  const radians=-7*Math.PI/180
+  assert.ok(Math.abs(actual[0]-(118-top*Math.sin(radians)*.80))<.1)
+  assert.ok(Math.abs(actual[1]-(105+top*Math.cos(radians)*.80))<.1)
+ }
+ assert.equal(cornerKiteThread('invalid'),'')
 })
