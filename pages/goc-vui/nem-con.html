@@ -42,7 +42,6 @@
 <main data-san="nem-con" class="san nem-con">
 <div class="dinh"><a href="hoi-lang.html">← Hội làng</a><h1><small>Cổng làng</small>Ném còn</h1><button aria-haspopup="dialog" aria-controls="luat" onclick="document.getElementById('luat').showModal()">Luật chơi</button></div>
 <div class="san-hoi">
-<div class="luot-hoi"><b id="luot"></b><span id="phong"></span><b id="diem"></b></div>
 <div id="bai">
 <svg viewBox="0 0 900 580" aria-hidden="true">
 <g id="cot">
@@ -59,12 +58,15 @@
 <g id="tam" fill="none" stroke-width="4"><circle r="20"/><path d="M-31 0H-9M9 0H31M0 -31V-9M0 9V31"/></g>
 <g id="vat"><image href="assets/img/qua-con.svg" x="-47" y="-47" width="94" height="141"/></g>
 </svg></div>
+<div class="dieu-khien">
+<div class="luot-hoi"><b id="luot"></b><span id="phong"></span><b id="diem"></b></div>
 <p id="tin" role="status"></p>
 <div class="can">
 <label>Hướng <output id="huong-so"></output><input id="huong" type="range" min="-100" max="100" value="0"></label>
 <label>Lực <output id="luc-so"></output><input id="luc" type="range" min="0" max="100" value="50"></label>
 <button id="choi">Ném</button>
 </div></div>
+</div>
 <dialog id="luat" aria-labelledby="ten-luat" closedby="any">
 <div><h2 id="ten-luat">Luật chơi Ném còn</h2><button aria-label="Đóng luật chơi" onclick="this.closest('dialog').close()" autofocus>×</button></div><p>Trong nhiều lễ hội của người Tày, Thái và Mường, người chơi tung quả còn bằng vải qua vòng trên ngọn cột.</p>
 <p><b>Cách chơi ở Hội làng.</b> Chạm lên tranh hoặc chỉnh hai thanh để đặt tâm ngắm. Càng ngắm cao, lực ném càng lớn. Đường chấm là hướng ném khi lặng gió. Gió thổi sang phải thì ngắm lệch trái và ngược lại.</p>

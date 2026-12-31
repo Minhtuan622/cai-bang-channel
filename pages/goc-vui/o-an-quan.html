@@ -42,18 +42,20 @@
 <main data-san="o-an-quan" class="san">
 <div class="dinh"><a href="hoi-lang.html">← Hội làng</a><h1><small>Gốc đa</small>Ô ăn quan</h1><button aria-haspopup="dialog" aria-controls="luat" onclick="document.getElementById('luat').showModal()">Luật chơi</button></div>
 <div class="van">
+<div class="nen-san">
+<div id="ban-co" role="group" aria-label="Bàn ô ăn quan"></div>
+</div>
+<div class="dieu-khien">
 <div class="chon"><select id="kieu" aria-label="Cách chơi"><option value="cpu">Đấu với máy</option><option value="two">Hai người</option></select><button id="van-moi">↻ Ván mới</button></div>
 <div class="diem">
 <div id="ben0"><img alt="" src="assets/img/muc/member-26.webp"><span></span><b></b></div>
 <div id="ben1"><img alt="" src="assets/img/muc/member-28.webp"><span></span><b></b></div>
 </div>
-<div class="nen-san">
-<div id="ban-co" role="group" aria-label="Bàn ô ăn quan"></div>
-</div>
 <div class="nhac">
 <p id="luot" role="status"></p>
 <div id="huong" hidden><button id="trai">← Rải trái</button><button id="huy">Chọn lại</button><button id="phai">Rải phải →</button></div>
 <p id="ket-qua"></p>
+</div>
 </div>
 <dialog id="luat" aria-labelledby="ten-luat" closedby="any">
 <div><h2 id="ten-luat">Luật chơi Ô ăn quan</h2><button aria-label="Đóng luật chơi" onclick="this.closest('dialog').close()" autofocus>×</button></div>

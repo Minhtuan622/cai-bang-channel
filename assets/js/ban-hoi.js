@@ -14,7 +14,7 @@ if(root&&stories[id]){
   const bar=document.createElement('div')
   bar.className='tien-ich-hoi'
   bar.innerHTML='<button type="button" aria-haspopup="dialog">Chuyện xưa &amp; mẹo chơi</button><button type="button">Toàn màn hình</button>'
-  root.querySelector('.dinh').after(bar)
+  root.querySelector('.dieu-khien').append(bar)
   const [open,full]=bar.children
   const story=document.createElement('dialog')
   story.className='chuyen-hoi'

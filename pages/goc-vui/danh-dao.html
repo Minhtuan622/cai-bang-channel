@@ -42,7 +42,6 @@
 <main data-san="danh-dao" class="san danh-dao">
 <div class="dinh"><a href="hoi-lang.html">← Hội làng</a><h1><small>Sân đất</small>Đánh đáo</h1><button aria-haspopup="dialog" aria-controls="luat" onclick="document.getElementById('luat').showModal()">Luật chơi</button></div>
 <div class="san-hoi">
-<div class="luot-hoi"><b id="luot"></b><span id="phong"></span><b id="diem"></b></div>
 <div id="bai">
 <svg viewBox="0 0 900 580" aria-hidden="true">
 <path d="M60 448Q410 444 845 451" stroke="#fff0cc" stroke-width="6" fill="none" stroke-linecap="round"/>
@@ -50,12 +49,15 @@
 <g id="tam" fill="none" stroke-width="4"><circle r="20"/><path d="M-31 0H-9M9 0H31M0 -31V-9M0 9V31"/></g>
 <g id="vat"><circle r="32" fill="#34424a" stroke="#211f19" stroke-width="3"/><circle r="26" fill="none" stroke="#eaca8c" stroke-width="3"/><path d="M0 -17L17 0L0 17L-17 0Z" fill="#d9ad65"/></g>
 </svg></div>
+<div class="dieu-khien">
+<div class="luot-hoi"><b id="luot"></b><span id="phong"></span><b id="diem"></b></div>
 <p id="tin" role="status"></p>
 <div class="can">
 <label>Hướng <output id="huong-so"></output><input id="huong" type="range" min="-100" max="100" value="0"></label>
 <label>Lực <output id="luc-so"></output><input id="luc" type="range" min="0" max="100" value="50"></label>
 <button id="choi">Đánh</button>
 </div></div>
+</div>
 <dialog id="luat" aria-labelledby="ten-luat" closedby="any">
 <div><h2 id="ten-luat">Luật chơi Đánh đáo</h2><button aria-label="Đóng luật chơi" onclick="this.closest('dialog').close()" autofocus>×</button></div><p>Đánh đáo có nhiều cách chơi. Ở đây người chơi đứng sau vạch, dùng quân cái đánh vào các đồng xu rải trên sân đất.</p>
 <p><b>Cách chơi ở Hội làng.</b> Chạm hoặc kéo trên sân để ngắm. Điểm ngắm càng xa vạch, lực đánh càng mạnh. Bạn cũng có thể chỉnh hai thanh rồi bấm Đánh.</p>
