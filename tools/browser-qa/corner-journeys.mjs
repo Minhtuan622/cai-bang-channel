@@ -38,10 +38,10 @@ try{
   const row={width,height,entry:false,preview:false,persist:false,readOnly:false,restore:false,conflict:false,dark:false}
   try{
    await page.goto(url('hoi-lang.html'),{waitUntil:'domcontentloaded'})
-   const entry=page.locator('main a[href="goc-hoi-rieng.html"]')
+   const entry=page.locator('.diem-hoi[href="goc-hoi-rieng.html"]')
    await entry.waitFor({state:'visible'})
    assert.equal(await entry.count(),1)
-   await activate('main a[href="goc-hoi-rieng.html"]')
+   await activate('.diem-hoi[href="goc-hoi-rieng.html"]')
    await page.waitForURL(url('goc-hoi-rieng.html'))
    await page.locator('#corner-kite option[value="'+kiteCode+'"]').waitFor({state:'attached'})
    assert.match(await page.locator('#corner-kite option[value="'+kiteCode+'"]').textContent(),/Diều kiểm thử/)
