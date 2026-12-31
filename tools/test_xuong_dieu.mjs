@@ -151,10 +151,15 @@ test('actual UI continuous fixed-step flight, pause freezes, resume and return c
 test('actual UI malformed storage does not overwrite, unsaved creation still flies',()=>{
  const map=new Map([[STORAGE_KEY,'unreadable']]);const app=ui({map});assert.equal(app.node('kite-save').disabled,true);app.change('kite-shape','delta');app.node('kite-launch').fire();assert.equal(app.node('kite-flight').hidden,false);assert.equal(map.get(STORAGE_KEY),'unreadable')
 })
-if(process.argv.includes('--built'))test('actual built route, one new map link, unchanged six game targets and versioned assets',()=>{
+if(process.argv.includes('--built'))test('actual built route, nine map links, unchanged six scored games and versioned assets',()=>{
  const built=p=>readFileSync(new URL('../_site/'+p,import.meta.url),'utf8'),html=built('xuong-dieu.html'),map=built('hoi-lang.html')
  for(const p of ['assets/js/xuong-dieu.js','assets/css/xuong-dieu.css'])assert.ok(html.includes(p+'?v='+createHash('sha256').update(built(p)).digest('hex').slice(0,12)))
- assert.equal((map.match(/class="diem-hoi d[1-6]"/g)||[]).length,6);assert.equal((map.match(/href="xuong-dieu.html"/g)||[]).length,1);assert.match(html,/href="hoi-lang.html"/)
+ const places=[...map.matchAll(/class="diem-hoi d[1-9]" href="([^"]+)"( data-van)?/g)]
+ assert.equal(places.length,9)
+ assert.equal(new Set(places.map(m=>m[1])).size,9)
+ assert.equal(places.filter(m=>m[2]).length,6)
+ for(const entry of ['ganh-to-he','xuong-dieu','goc-hoi-rieng'])assert.ok(places.some(m=>m[1]===entry+'.html'&&!m[2]))
+ assert.equal((map.match(/href="xuong-dieu.html"/g)||[]).length,1);assert.match(html,/href="hoi-lang.html"/)
  for(const id of ['flight-line','flight-steer'])assert.match(html,new RegExp(`id="${id}" type="range"`))
  assert.ok(!html.includes('assets/js/am-canh.js')&&!html.includes('assets/js/le-hoi.js')&&!html.includes('assets/js/lu-khach.js'))
  for(const id of ['flight-tether-state','flight-load','flight-load-value','kite-share-open','kite-receive-open','kite-share-panel','kite-share-code','kite-share-copy','kite-card-download','kite-card-svg','kite-card-status','kite-receive-panel','kite-import-code','kite-import-check','kite-import-result','kite-import-preview','kite-import-fly','kite-import-remix','kite-remix-back'])assert.equal((html.match(new RegExp('id=\"'+id+'\"','g'))||[]).length,1)

@@ -34,7 +34,7 @@ try{
    const save=async()=>{await activate(page.locator('#tohe-save'));await page.waitForFunction(()=>document.getElementById('tohe-status')?.textContent.includes('Đã lưu tò he'))}
    try{
      await page.goto(new URL('hoi-lang.html',base).href,{waitUntil:'domcontentloaded'})
-     await activate(page.locator('.the-hoi a[href="ganh-to-he.html"]'))
+     await activate(page.locator('.ban-hoi a[href="ganh-to-he.html"]'))
      await canvas.waitFor({state:'visible'})
      await page.waitForFunction(()=>document.getElementById('tohe-status')?.textContent.includes('Mặt bàn đã sẵn sàng'))
      assert.equal(await page.locator('#tohe-pieces').textContent(),'0 / 18 khối')

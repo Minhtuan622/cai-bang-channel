@@ -1,7 +1,7 @@
 import './canh-hoi.js'
 import {stats} from "./so-hoi.js"
 import {read} from './giu-van.js'
-const games=[...document.querySelectorAll('.diem-hoi')].map(link=>({
+const games=[...document.querySelectorAll('.diem-hoi[data-van]')].map(link=>({
   link,id:link.getAttribute('href').split('.')[0],name:link.querySelector('.co-hoi').textContent
 }))
 const resume=document.querySelector('#choi-tiep')
@@ -73,6 +73,9 @@ const calls=[
  'Bên suối còn trống một chỗ. Có ai đánh cờ gánh không?',
  'Chiếu cờ sân đình đang đợi người đi nước đầu.',
  'Một đường đáo, hai đồng xu. Ai muốn thử tài?',
+ 'Gió lên rồi, ghé xưởng buộc đuôi diều thôi!',
+ 'Bên hàng tre có bác nặn tò he. Bạn thích con gì?',
+ 'Ấm trà vừa châm. Mời bạn ghé Hiên Lữ Khách!',
  'Quán hội vừa mở bát. Mời khách đoán thử ba mặt hột!'
 ]
 welcome.textContent=calls[Math.floor(Math.random()*calls.length)]

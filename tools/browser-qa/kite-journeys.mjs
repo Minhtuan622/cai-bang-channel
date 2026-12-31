@@ -61,7 +61,7 @@ async function openFromMap(page,activate){
  await page.goto(new URL('hoi-lang.html',base).href,{waitUntil:'domcontentloaded'})
  await page.locator('#dau-trien-count').waitFor({state:'visible'})
  assert.equal(await page.locator('#dau-trien-count').textContent(),'6/6 dấu triện')
- await activate(page.locator('.the-hoi a[href="xuong-dieu.html"]'))
+ await activate(page.locator('.ban-hoi a[href="xuong-dieu.html"]'))
  await page.locator('#kite-name').waitFor({state:'visible'})
 }
 // The design's same path/pattern/fill/tail geometry is rendered in both

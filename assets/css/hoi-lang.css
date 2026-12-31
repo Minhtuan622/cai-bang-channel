@@ -1,13 +1,13 @@
 /* Cổng vào ở Góc vui và bản đồ Hội làng */
-:root{--canh-hoi:url(../img/small/hoi-lang.webp?v=6)}
-:root.night{--canh-hoi:url(../img/small/hoi-lang-dem.webp?v=6)}
+:root{--canh-hoi:url(../img/small/hoi-lang.webp?v=9)}
+:root.night{--canh-hoi:url(../img/small/hoi-lang-dem.webp?v=9)}
 .cong-hoi{
  display:grid;grid-template-columns:39% 61%;grid-template-rows:1fr auto 1fr;
  align-items:center;justify-items:start;margin-top:32px;
  background:var(--giay);border-block:1px solid var(--go);color:var(--text)
 }
 .cong-hoi::before{
- content:"";grid-column:2;grid-row:1/4;width:100%;aspect-ratio:2;
+ content:"";grid-column:2;grid-row:1/4;width:100%;aspect-ratio:3/2;
  background:var(--canh-hoi) center/cover;mask-image:linear-gradient(90deg,transparent,#000 12%)
 }
 .cong-hoi>*{grid-column:1;margin-left:6%}
@@ -23,29 +23,30 @@
 .dau-hoi h1::before{rotate:180deg}
 .lang>p{font-size:15px;line-height:1.5;margin:0 auto 24px}
 .ban-hoi{position:relative;container-type:inline-size}
-.tranh-hoi{grid-column:1/-1;aspect-ratio:2;background:var(--canh-hoi) center/100% 100%;box-shadow:0 6px 14px #3c23121c;outline:1px solid var(--go);outline-offset:3px}
+.tranh-hoi{grid-column:1/-1;aspect-ratio:3/2;background:var(--canh-hoi) center/100% 100%;box-shadow:0 6px 14px #3c23121c;outline:1px solid var(--go);outline-offset:3px}
 @media(min-width:700px),(min-resolution:1.6dppx){
- .tranh-hoi{--canh-hoi:url(../img/hoi-lang.webp?v=6)}
- .night .tranh-hoi{--canh-hoi:url(../img/hoi-lang-dem.webp?v=6)}
+ .tranh-hoi{--canh-hoi:url(../img/hoi-lang.webp?v=9)}
+ .night .tranh-hoi{--canh-hoi:url(../img/hoi-lang-dem.webp?v=9)}
 }
+/* Ba dải theo lối đi trong tranh. Cả cảnh lẫn vùng bấm cùng phóng trong .ban-hoi. */
 .diem-hoi{
- position:absolute;left:var(--left);top:var(--top,0%);width:33.33333%;height:50%;
- display:flex;justify-content:center;align-items:flex-start;padding-top:var(--offset,7cqw)
+ position:absolute;left:var(--left);top:var(--top,0%);width:33.33333%;height:var(--height,34%);
+ display:flex;justify-content:center;align-items:flex-end
 }
-.d1,.d3{--left:0%}
-.d5,.d6{--left:33.33333%}
-.d2,.d4{--left:66.66666%}
-.d3,.d4,.d6{--top:50%;--offset:2cqw}
-.d5{--offset:1.2cqw}
+.d1,.d7,.d3{--left:0%}
+.d5,.d6,.d9{--left:33.33333%}
+.d2,.d8,.d4{--left:66.66666%}
+.d7,.d6,.d8{--top:34%;--height:30%}
+.d3,.d9,.d4{--top:64%;--height:36%;padding-bottom:1.6%}
 .co-hoi{
- position:relative;color:#fff1cd;padding:.28em .68em;background:#302117;
- box-shadow:0 3px 6px #22150766;border:1px solid #edc181;white-space:nowrap;
- font:600 clamp(15px,3.7cqw,24px)/1.15 var(--font-display)
+ position:relative;z-index:1;color:#fff1cd;padding:.2em .6em;background:#302117f5;
+ box-shadow:0 2px 5px #22150766;border:1px solid #edc181;white-space:nowrap;
+ font:600 clamp(12px,3.25cqw,23px)/1.15 var(--font-display)
 }
-.co-hoi::after{content:"";position:absolute;top:100%;left:50%;translate:-50%;border:6px solid transparent;border-top-color:#302117}
+.diem-hoi:is(.d1,.d5,.d2,.d7,.d6,.d8) .co-hoi{translate:0 34%}
 .diem-hoi.van-do .co-hoi::before{content:"";position:absolute;right:-4px;top:-4px;background:#a83517;border:1px solid #ffe0a1;width:10px;height:10px;rotate:10deg}
 .diem-hoi:focus-visible .co-hoi{background:#8b311b;outline:2px solid #ffefc2;outline-offset:2px}
-.diem-hoi:focus-visible .co-hoi::after{border-top-color:#8b311b}
+
 
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) .co-hoi{transition:transform .18s}
@@ -63,8 +64,8 @@
  .dau-hoi{margin-top:8px}
  .dau-hoi a{position:static;translate:none;display:block;text-align:left}
  .lang>p{font-size:14px;max-width:29ch;margin-bottom:16px}
- .co-hoi{padding:.22em .4em}
- .d5{--offset:1.6cqw}
+ .co-hoi{padding:.15em .28em}
+
 }
 .the-hoi:not([hidden]){
  display:flex;align-items:center;justify-content:center;gap:8px 20px;
@@ -139,7 +140,7 @@
 #am-hoi,#in-so{color:var(--text);background:none;font:600 15px var(--font-body);border:0;border-bottom:1px solid var(--go);min-height:44px;padding:4px;cursor:pointer}
 #in-so{margin-top:16px}
 #so-hoi dl:empty+button{display:none}
-.khung-hoi{width:100%;aspect-ratio:2;overflow:auto;scrollbar-width:none;outline:1px solid var(--go);outline-offset:3px;user-select:none}
+.khung-hoi{width:100%;aspect-ratio:3/2;overflow:auto;scrollbar-width:none;outline:1px solid var(--go);outline-offset:3px;user-select:none}
 .khung-hoi::-webkit-scrollbar{display:none}
 .phong .diem-hoi{cursor:grab}
 .phong .diem-hoi:active{cursor:grabbing}

@@ -61,8 +61,13 @@ if(map){
   map.style.transformOrigin=(area.left-map.getBoundingClientRect().left+area.width/2)+'px '+(area.top-map.getBoundingClientRect().top+area.height/2)+'px'
   map.classList.add('vao-hoi')
   map.style.transform='translate('+dx+'px,'+dy+'px) scale('+k+')'
-  const img=new Image()
-  img.src=new URL('../img/san/'+link.pathname.split('/').pop().split('.')[0]+(html.classList.contains('night')?'-dem':'-ngay')+'.webp',import.meta.url)
+  const id=place.getAttribute('href').split('.')[0]
+  const art=place.hasAttribute('data-van')?'pov/'+id:
+    {'ganh-to-he':'../hoi-lang/to-he-ban','xuong-dieu':'ban-dieu','goc-hoi-rieng':'goc-hoi/hien'}[id]
+  if(art){
+   const mode=html.classList.contains('night')?'dem':'ngay'
+   new Image().src=new URL('../img/san/'+art+'-'+mode+'.webp',import.meta.url)
+  }
   try{sessionStorage.setItem('vao-hoi',JSON.stringify([link.pathname,Date.now()]))}catch{}
   setTimeout(()=>location.assign(link.href),360)
  })
