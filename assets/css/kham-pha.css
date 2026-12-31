@@ -40,3 +40,11 @@
 .discover-other a{padding:7px 0;min-height:44px;display:flex;align-items:center}
 @media(max-width:900px){#results{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#results{grid-template-columns:1fr;gap:14px}.discover-filters{grid-template-columns:1fr 1fr;gap:8px}.discover-filters button{grid-column:1/-1;justify-self:start}.discover-copy{padding:12px}.discover-result-head{gap:3px}.discover-cover{aspect-ratio:16/9}.discover-input{gap:6px}}
+/* Nét viền nút không lấn ra ngoài form; cột nhỏ không bị kéo rộng theo tên chủ đề. */
+form.discover-form{grid-template-columns:minmax(0,1fr);min-width:0}
+.discover-query,.discover-input,.discover-filters,.discover-filters label{min-width:0}
+.discover-input input{flex:1 1 0%;width:0}
+.discover-input .watch{flex:0 0 auto}
+#search .watch::before{inset:0}
+@media(max-width:560px){.discover-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.discover-filters{grid-template-columns:minmax(0,1fr)}}
