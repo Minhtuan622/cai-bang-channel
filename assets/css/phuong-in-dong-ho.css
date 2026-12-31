@@ -70,3 +70,6 @@
 .dh-draft-actions button{flex:1 1 auto;padding:6px 9px}
 .phuong-in-dong-ho #dh-draft-toggle[aria-pressed=true]{outline:2px solid var(--go);outline-offset:-2px;background:color-mix(in srgb,var(--go) 12%,var(--giay))}
 .dh-draft-panel .dh-note{margin:6px 0 0;font-size:13px}
+
+/* Sau khi lưu thành công, lối đi riêng sang hiên vẫn để khách tự chọn bản in. */
+.dh-porch-offer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--go);text-decoration:underline;text-underline-offset:3px}

@@ -20,6 +20,7 @@ export function installDongHo(doc=document,win=window){
  let storage;try{storage=win.localStorage}catch{}
  let draft=readDraft(storage),keepDraft=false,draftNote=''
  let sheet=defaultSheet(),shelf=readShelf(storage),savedId=null,baseline=stable(sheet),stroke=null,cursor={x:WIDTH/2,y:HEIGHT/2},frame=0,shownLayers=null,shownPalette=null
+ const hidePorchOffer=()=>{$('dh-porch-offer').hidden=true}
  const status=msg=>$('dh-status').textContent=msg,pressure=()=>Number($('dh-pressure').value)/100,radius=()=>Number($('dh-radius').value)
  const dirty=()=>baseline!==stable(sheet)
  const safeLeave=()=>!dirty()||win.confirm(keepDraft?'Tờ đang in chưa lưu vào giá. Bạn muốn chuyển sang tờ khác và tạm dừng giữ tự động không? Bản phục hồi hiện tại vẫn được giữ.':'Tờ tranh đang in hoặc chưa lưu. Bạn có muốn bỏ bản đang làm không?')
@@ -75,7 +76,7 @@ export function installDongHo(doc=document,win=window){
    if(latest.raw!==current.raw||latest.status!=='ok'||!latest.sheet){draft=latest;draftNote='Bản phục hồi vừa thay đổi. Chưa tiếp tục bản cũ; hãy kiểm tra bản mới.';renderDraft();return}
    // A recovered draft is always detached from any saved work ID; finishing it
    // saves a new print instead of accidentally overwriting a shelf original.
-   sheet=copy(latest.sheet);savedId=null;baseline='';cursor={x:WIDTH/2,y:HEIGHT/2}
+   hidePorchOffer();sheet=copy(latest.sheet);savedId=null;baseline='';cursor={x:WIDTH/2,y:HEIGHT/2}
    draft=latest;keepDraft=true;draftNote='';update();status('Đã tiếp tục đúng bản phục hồi. Tờ này chưa được lưu vào giá tranh.')
  })
  bind($('dh-draft-forget'),()=>{
@@ -139,11 +140,11 @@ export function installDongHo(doc=document,win=window){
    for(const id of ['dh-pressure','dh-radius'])$(id).disabled=!['ink','rub'].includes(stage)
    requestDraw();persistDraft()
  }
- function change(next,msg){if(next===sheet)return;sheet=next;update();if(msg)status(msg)}
+ function change(next,msg){if(next===sheet)return;hidePorchOffer();sheet=next;update();if(msg)status(msg)}
  function openSheet(next,id){
    if(!safeLeave())return
    if(keepDraft){keepDraft=false;draftNote='Đã tạm dừng giữ tự động khi chuyển tờ. Bản phục hồi của tờ trước vẫn được giữ, không thay bằng tờ mới.'}
-   sheet=copy(next);savedId=id;baseline=stable(sheet);cursor={x:WIDTH/2,y:HEIGHT/2};update()
+   hidePorchOffer();sheet=copy(next);savedId=id;baseline=stable(sheet);cursor={x:WIDTH/2,y:HEIGHT/2};update()
    status(id===null?'Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.':'Đã mở bản in đã lưu trên thiết bị này.')
  }
  for(const id of [null,...INK_IDS]){
@@ -184,7 +185,7 @@ export function installDongHo(doc=document,win=window){
  bind($('dh-center'),()=>change(setRegistration(sheet,0,0),'Đã căn giấy vào dấu giữa.'))
  bind($('dh-reset-plate'),()=>{if((hasCoverage(sheet.ink)||sheet.stage!=='ink')&&!win.confirm('Lau mực và đặt lại giấy ở lượt in đang làm? Những mảng đã bóc vẫn còn.'))return;change(redoPlate(sheet),'Đã làm lại ván hiện tại.')})
  bind($('dh-undo-peel'),()=>{if(!win.confirm('Bỏ lượt in đã bóc cuối cùng và in lại ván đó?'))return;savedId=null;change(undoPeel(sheet),'Đã trở lại ván trước. Bản lưu cũ (nếu có) vẫn ở giá tranh.')})
- $('dh-name').oninput=e=>{sheet={...sheet,name:e.target.value.slice(0,40)};persistDraft()}
+ $('dh-name').oninput=e=>{hidePorchOffer();sheet={...sheet,name:e.target.value.slice(0,40)};persistDraft()}
  function position(e){
    const r=canvas.getBoundingClientRect()
    return {x:clamp((e.clientX-r.left)*WIDTH/r.width,0,WIDTH),y:clamp((e.clientY-r.top)*HEIGHT/r.height,0,HEIGHT)}
@@ -245,12 +246,14 @@ export function installDongHo(doc=document,win=window){
        if(!win.confirm('Xóa bản in này khỏi giá tranh?'))return
        const next=writeShelf(storage,shelf.raw,shelf.works.filter(x=>x.id!==item.id))
        if(next.status!=='ok'){status('Không xóa được. Đọc lại giá tranh rồi thử lại.');return}
-       shelf=next;if(savedId===item.id){savedId=null;baseline='';update()}renderShelf();status('Đã xóa bản in khỏi giá tranh. Bản đang mở vẫn được giữ.')
+       hidePorchOffer();shelf=next;if(savedId===item.id){savedId=null;baseline='';update()}renderShelf();status('Đã xóa bản in khỏi giá tranh. Bản đang mở vẫn được giữ.')
      })
      controls.append(b,del);card.append(picture,h,label,controls);box.append(card)
    }
  }
  function save(asCopy=false){
+   // Lối treo hiên chỉ xuất hiện sau một lần ghi vào giá tranh thành công.
+   hidePorchOffer()
    const print=finishedPrint(sheet)
    if(!print){status('Bóc đủ bốn lượt in trước khi lưu.');return}
    if(shelf.status!=='ok'){status('Giá tranh chưa đọc được. Bản đang in được giữ nguyên; bạn có thể tải PNG.');return}
@@ -260,18 +263,18 @@ export function installDongHo(doc=document,win=window){
    if(next.status!=='ok'){status(next.status==='conflict'?'Giá tranh vừa thay đổi ở tab khác. Đọc lại giá trước khi lưu; bản hiện tại được giữ nguyên.':'Không lưu được trên trình duyệt. Bạn vẫn có thể tải PNG.');return}
    shelf=next;savedId=saved.id;baseline=stable(sheet)
    if(keepDraft)clearOwnedDraft()
-   renderShelf();update();status('Đã lưu bản in trên thiết bị này.')
+   renderShelf();update();status('Đã lưu bản in trên thiết bị này.');$('dh-porch-offer').hidden=false
  }
  bind($('dh-save'),()=>save(false));bind($('dh-copy'),()=>save(true))
  bind($('dh-new'),()=>openSheet(defaultSheet(sheet.motif),null))
  bind($('dh-refresh'),()=>{
-   shelf=readShelf(storage)
+   hidePorchOffer();shelf=readShelf(storage)
    if(savedId!==null&&!shelf.works.some(w=>w.id===savedId)){savedId=null;baseline=''}
    else if(savedId!==null)baseline=stable({...defaultSheet(),...shelf.works.find(x=>x.id===savedId).print,stage:'done'})
    renderShelf();update();status(shelf.status==='ok'?'Đã đọc lại giá tranh, giữ nguyên bản đang mở.':'Vẫn chưa đọc được giá tranh. Bản đang mở được giữ nguyên.')
  })
  win.addEventListener('storage',e=>{
-   if(e.key===KEY||e.key===null)status('Giá tranh có thể đã đổi ở tab khác. Đọc lại giá trước khi lưu.')
+   if(e.key===KEY||e.key===null){hidePorchOffer();status('Giá tranh có thể đã đổi ở tab khác. Đọc lại giá trước khi lưu.')}
    if(e.key===DRAFT_KEY||e.key===null){
      const latest=readDraft(storage)
      if(keepDraft&&latest.raw!==draft.raw){suspendDraft({status:'conflict'});return}

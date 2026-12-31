@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {defaultCorner,encodeCornerShare} from '../../assets/js/goc-hoi-rieng.js'
 const base=new URL(process.env.BASE_URL||'http://127.0.0.1:8787')
 assert.ok(['127.0.0.1','[::1]','localhost'].includes(base.hostname)&&base.protocol==='http:'&&!base.username&&!base.password&&base.pathname==='/','Loopback QA only')
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
@@ -11,6 +12,8 @@ const key='cb-dong-ho-v1',draftKey='cb-dong-ho-draft-v1',report=[],dimensions=[[
 const sentinels={'cb-to-he-v1':'synthetic untouched tohe','cb-xuong-dieu-v1':'synthetic untouched kite','cb-goc-hoi-rieng-v1':'synthetic untouched porch','cb-so-hoi-co-tuong':'synthetic untouched game'}
 const record=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),key)
 const draftRaw=page=>page.evaluate(k=>localStorage.getItem(k),draftKey)
+const porchKeys=['cb-goc-hoi-dong-ho-v1','cb-goc-hoi-dong-ho-v2']
+const porchRaw=page=>page.evaluate(keys=>keys.map(key=>localStorage.getItem(key)),porchKeys)
 try{
  for(const [width,height] of dimensions){
    const motif=width===1280||width===390?'ca-rong':'chim-sen',other=motif==='ca-rong'?'doi-chim':'sen-no'
@@ -92,6 +95,7 @@ try{
      await page.waitForFunction(()=>document.getElementById('dh-preview')?.getContext('2d').getImageData(10,10,1,1).data[3]>0)
      assert.equal(await page.locator('#dh-place').isDisabled(),true)
      assert.equal(await record(page),null)
+     assert.equal(await page.locator('#dh-porch-link').isVisible(),false)
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow')
      const cards=page.locator('#dh-motif-list button')
      assert.equal(await cards.count(),6)
@@ -245,9 +249,14 @@ try{
      assert.equal(JSON.parse(await draftRaw(page)).sheet.name,name)
      assert.equal(JSON.parse(await draftRaw(page)).sheet.stage,'done')
      assert.equal(await record(page),null)
+     assert.equal(await page.locator('#dh-porch-link').isVisible(),false)
      await page.locator('.dh-print').screenshot({path:resolve(out,'dong-ho-final-'+width+'.png')})
      await activate(page.locator('#dh-save'));await page.waitForFunction(()=>document.getElementById('dh-status')?.textContent.includes('Đã lưu bản in'))
      const saved=await record(page);assert.equal(saved.works.length,1)
+     assert.equal(await page.locator('#dh-porch-link').isVisible(),true)
+     assert.equal(await page.locator('#dh-porch-link').getAttribute('href'),'goc-hoi-rieng.html#corner-print-box')
+     assert.equal(page.url(),new URL('phuong-in-dong-ho.html',base).href)
+     assert.deepEqual(await porchRaw(page),[null,null],'shelf save cannot auto-hang or alter porch')
      assert.equal(await draftRaw(page),null,'explicit successful shelf save clears only active draft')
      assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'false')
      assert.equal(saved.v,custom?2:1)
@@ -278,11 +287,13 @@ try{
      await stage('ink')
      assert.equal(await canvas.getAttribute('data-motif'),other)
      assert.equal(await canvas.getAttribute('data-pigment'),'default')
+     assert.equal(await page.locator('#dh-porch-link').isVisible(),false)
      assert.deepEqual(await record(page),saved,'switching must not overwrite saved print')
      assert.equal(await draftRaw(page),null)
      await page.reload({waitUntil:'domcontentloaded'});await page.locator('.dh-card h3').waitFor({state:'visible'})
      await activate(page.locator('.dh-card button').first());assert.equal(await canvas.getAttribute('data-stage'),'done')
      assert.equal(await page.locator('#dh-name').inputValue(),name)
+     assert.equal(await page.locator('#dh-porch-link').isVisible(),false,'opening an existing print is not a successful save')
      assert.equal(await canvas.getAttribute('data-motif'),motif)
      await page.waitForFunction(expected=>document.getElementById('dh-preview')?.toDataURL()===expected,savedPixels)
      assert.equal(await palettePixels(),savedPalette)
@@ -306,6 +317,57 @@ try{
        row.passiveOwnership=true
      }
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow after reopen')
+     // A failed shelf write must not expose a shortcut, even if a prior save succeeded.
+     await page.evaluate(key=>{
+       const original=Storage.prototype.setItem
+       window.__dhQaRestoreShelfWrite=()=>{Storage.prototype.setItem=original}
+       Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('Synthetic denied','QuotaExceededError');return original.call(this,k,v)}
+     },key)
+     await activate(page.locator('#dh-save'))
+     await page.waitForFunction(()=>document.getElementById('dh-status')?.textContent.includes('Không lưu được'))
+     assert.equal(await page.locator('#dh-porch-link').isVisible(),false)
+     assert.deepEqual(await record(page),saved)
+     assert.deepEqual(await porchRaw(page),[null,null])
+     await page.evaluate(()=>window.__dhQaRestoreShelfWrite())
+     await activate(page.locator('#dh-save'))
+     await page.waitForFunction(()=>document.getElementById('dh-status')?.textContent.includes('Đã lưu bản in'))
+     const shortcut=page.locator('#dh-porch-link')
+     await shortcut.waitFor({state:'visible'})
+     assert.equal(page.url(),new URL('phuong-in-dong-ho.html',base).href,'save never navigates by itself or leaks a touch click into the shortcut')
+     assert.equal(await shortcut.getAttribute('href'),'goc-hoi-rieng.html#corner-print-box')
+     assert.deepEqual(await porchRaw(page),[null,null])
+     if(touch)await activate(shortcut)
+     else{await shortcut.focus();await shortcut.press('Enter')}
+     await page.waitForURL(new URL('goc-hoi-rieng.html#corner-print-box',base).href)
+     // The section begins hidden in source HTML; hydration reveals it and
+     // explicitly focuses the heading, then normal Tab reaches the existing select.
+     await page.waitForFunction(()=>{
+       const heading=document.getElementById('corner-print-title'),chooser=document.getElementById('corner-print'),box=document.getElementById('corner-print-box')
+       if(!heading||!chooser||!box||box.hidden||document.activeElement!==heading)return false
+       const h=heading.getBoundingClientRect(),c=chooser.getBoundingClientRect()
+       return h.top>=-2&&h.bottom<=innerHeight+2&&c.top>=-2&&c.bottom<=innerHeight+2
+     })
+     assert.equal(await page.locator('#corner-print-box').isVisible(),true)
+     assert.equal(await page.locator('#corner-print').inputValue(),'none')
+     assert.ok((await page.locator('#corner-print option').allTextContents()).some(text=>text.includes(name)))
+     assert.equal(await page.locator('#corner-print-save').isDisabled(),true)
+     assert.equal(await page.locator('#corner-print-art').isVisible(),false)
+     assert.deepEqual(await porchRaw(page),[null,null],'deep link only points to chooser; never selects or auto-hangs')
+     assert.deepEqual(await record(page),saved)
+     await page.keyboard.press('Tab')
+     assert.equal(await page.evaluate(()=>document.activeElement?.id),'corner-print')
+     const guestURL=new URL('goc-hoi-rieng.html#goc='+encodeCornerShare(defaultCorner(),false),base).href
+     await page.goto(guestURL,{waitUntil:'domcontentloaded'})
+     await page.locator('#corner-visit-banner').waitFor({state:'visible'})
+     assert.equal(await page.locator('#corner-print-box').isVisible(),false)
+     assert.equal(await page.locator('#corner-print option').count(),0)
+     assert.equal(await page.locator('#corner-print-art').isVisible(),false)
+     assert.notEqual(await page.evaluate(()=>document.activeElement?.id),'corner-print-title')
+     await page.goto(new URL('goc-hoi-rieng.html',base).href,{waitUntil:'domcontentloaded'})
+     await page.locator('#corner-print-box').waitFor({state:'visible'})
+     assert.notEqual(await page.evaluate(()=>document.activeElement?.id),'corner-print-title','ordinary own porch navigation keeps normal focus')
+     assert.deepEqual(await porchRaw(page),[null,null])
+     row.porchShortcut=true
      assert.deepEqual(errors,[]);row.ok=true
    }catch(e){row.error=e.stack||String(e);row.events=await page.evaluate(()=>window.__dhQaTrace||[]).catch(()=>[]);process.exitCode=1;await page.screenshot({path:resolve(out,'dong-ho-fail-'+width+'.png'),fullPage:true}).catch(()=>{})}
    finally{report.push(row);await context.close()}
