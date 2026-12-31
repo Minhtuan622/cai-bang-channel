@@ -35,6 +35,13 @@
 <section class="dh-motif-picker" aria-labelledby="dh-motif-heading">
 <h2 id="dh-motif-heading">Chọn mẫu tranh</h2><p class="dh-note">Sáu họa tiết minh họa tự thiết kế. Chọn một mẫu trước khi chấm mực; nếu đang in dở, bạn sẽ được hỏi trước khi đổi. Bản đã lưu vẫn nằm trong giá tranh.</p>
 <div id="dh-motif-list" class="dh-motif-list" role="group" aria-label="Mẫu tranh Đông Hồ minh họa"></div>
+<details class="dh-template dh-keys"><summary>Trao mẫu và màu</summary>
+<p class="dh-note">Chia sẻ mẫu và ba màu để bằng hữu tự in tờ riêng. Mã không chứa tên, bản in, vùng mực hay lịch sử; không phải ảnh tác phẩm.</p>
+<label for="dh-template-code">Mã mẫu và màu trên bàn</label><input id="dh-template-code" type="text" readonly spellcheck="false" autocomplete="off"><div class="dh-actions"><button type="button" id="dh-template-copy">Sao chép mã</button></div>
+<label for="dh-template-input">Mã mẫu nhận được</label><textarea id="dh-template-input" rows="2" maxlength="64" spellcheck="false" autocomplete="off"></textarea>
+<div class="dh-actions"><button type="button" id="dh-template-check">Xem mẫu nhận được</button><button type="button" id="dh-template-apply" disabled>Đặt tờ mới theo mẫu</button></div>
+<figure id="dh-template-proof" hidden><canvas id="dh-template-preview" width="240" height="180" role="img" aria-label="Mẫu nhận được với ba màu dự kiến"></canvas><figcaption id="dh-template-caption"></figcaption></figure>
+<p id="dh-template-status" class="dh-note" role="status"></p></details>
 </section>
 <section class="dh-workshop" id="dh-workshop" aria-labelledby="dh-workshop-heading">
 <div class="dh-stage">

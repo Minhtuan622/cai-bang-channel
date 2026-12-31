@@ -16,6 +16,19 @@ const finite=Number.isFinite
 const validId=v=>Number.isInteger(v)&&v>=1&&v<=99999
 export function defaultSheet(motif=MOTIF){return {name:'',motif:motifOf(motif)?motif:MOTIF,impressions:[],pigment:null,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}}
 export const plateOf=sheet=>PLATES[sheet.impressions.length]||null
+export function validPalette(v){
+ return Array.isArray(v)&&v.length===3&&[0,1,2].every(i=>Object.hasOwn(v,i)&&(v[i]===null||validPigment(PLATES[i].id,v[i])))
+}
+export function paletteOf(sheet){
+ const colors=validPalette(sheet.planned)?[...sheet.planned]:[null,null,null]
+ for(let i=0;i<Math.min(3,sheet.impressions.length);i++)colors[i]=sheet.impressions[i].pigment??null
+ if(sheet.impressions.length<3)colors[sheet.impressions.length]=sheet.pigment??null
+ return colors
+}
+export function sheetFromTemplate(motif,palette){
+ if(!motifOf(motif)||!validPalette(palette))return null
+ return {...defaultSheet(motif),planned:[...palette],pigment:palette[0]}
+}
 export function validCoverage(values){
  if(!Array.isArray(values)||values.length!==CELLS)return false
  for(let i=0;i<CELLS;i++){const v=values[i];if(!Object.hasOwn(values,i)||!Number.isInteger(v)||v<0||v>100)return false}
@@ -26,7 +39,10 @@ export function choosePigment(sheet,pigment){
  const plate=plateOf(sheet)
  if(sheet.stage!=='ink'||!plate||plate.id==='muc'||hasCoverage(sheet.ink))return sheet
  if(pigment!==null&&!validPigment(plate.id,pigment))return sheet
- return sheet.pigment===pigment?sheet:{...sheet,pigment}
+ if(sheet.pigment===pigment)return sheet
+ const next={...sheet,pigment}
+ if(validPalette(sheet.planned)){next.planned=[...sheet.planned];next.planned[sheet.impressions.length]=pigment}
+ return next
 }
 export function applyBrush(values,x,y,pressure=.6,radius=86){
  if(!validCoverage(values)||![x,y,pressure,radius].every(finite))return values
@@ -84,7 +100,7 @@ export function peelPaper(sheet){
  const impression={plate:plate.id,dx:sheet.dx,dy:sheet.dy,coverage}
  if(validPigment(plate.id,sheet.pigment))impression.pigment=sheet.pigment
  const impressions=[...sheet.impressions,impression]
- return {...sheet,impressions,pigment:null,ink:zero(),rub:zero(),dx:0,dy:0,stage:impressions.length===PLATES.length?'done':'ink'}
+ return {...sheet,impressions,pigment:sheet.planned?.[impressions.length]??null,ink:zero(),rub:zero(),dx:0,dy:0,stage:impressions.length===PLATES.length?'done':'ink'}
 }
 export function redoPlate(sheet){
  if(sheet.stage==='done'||!plateOf(sheet))return sheet

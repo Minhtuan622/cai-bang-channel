@@ -73,3 +73,6 @@
 
 /* Sau khi lưu thành công, lối đi riêng sang hiên vẫn để khách tự chọn bản in. */
 .dh-porch-offer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--go);text-decoration:underline;text-underline-offset:3px}
+
+/* Bảng trao mẫu gấp lại mặc định; không che ván và không cuộn ngang. */
+.dh-template{border-top:1px solid var(--rim);padding-top:8px}.dh-template label{display:block;font-weight:650;margin:8px 0 4px}.dh-template :is(input,textarea){width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px;padding:8px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--rim)}.dh-template textarea:focus-visible{outline:2px solid var(--go);outline-offset:3px}.dh-template figure{margin:10px 0}.dh-template canvas{display:block;max-width:100%;height:auto;border:1px solid var(--rim)}
