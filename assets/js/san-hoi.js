@@ -40,6 +40,27 @@ export function layout(offset){
   return [...pair(-148+offset),...pair(148+offset),[378,95],[522,95],[450-offset,202],[450+offset,335]]
 }
 
+// Luồng kéo ngắm: chỉ giữ đúng con trỏ đang thao tác và giải phóng ngay khi buông/hủy.
+export function bindAimPointer(field,ready,point){
+  let drag=null
+  function end(e){
+    if(drag!==e.pointerId)return
+    const pointer=drag
+    drag=null
+    if(field.hasPointerCapture(pointer))field.releasePointerCapture(pointer)
+  }
+  field.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||drag!==null||!ready())return
+    field.setPointerCapture(e.pointerId)
+    drag=e.pointerId
+    point(e)
+  }
+  field.onpointermove=e=>{if(drag===e.pointerId&&ready())point(e)}
+  field.onpointerup=end
+  field.onpointercancel=end
+  field.onlostpointercapture=e=>{if(drag===e.pointerId)drag=null}
+}
+
 if(typeof document!=='undefined'){
   const get=id=>document.getElementById(id)
   const con=!!get('cot'),field=get('bai'),button=get('choi'),power=get('luc'),aim=get('huong')
@@ -48,7 +69,7 @@ if(typeof document!=='undefined'){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   const shift=(id,x,y,extra='')=>get(id).setAttribute('transform','translate('+x+' '+y+') '+extra)
   const title=button.textContent
-  let round,score,busy=false,over=false,wind,tx,ty,coins,x,y,drag
+  let round,score,busy=false,over=false,wind,tx,ty,coins,x,y
   function guide(){
     x=450+aim.value*4
     y=420-3.8*power.value
@@ -116,20 +137,12 @@ if(typeof document!=='undefined'){
     guide()
   }
   function point(e){
-    if(busy||over||drag!==e.pointerId)return
     const r=field.firstElementChild.getBoundingClientRect()
     aim.value=Math.round(((e.clientX-r.left)*900/r.width-450)/4)
     power.value=Math.round((420-(e.clientY-r.top)*580/r.height)/3.8)
     guide()
   }
-  field.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0||busy||over)return
-    field.setPointerCapture(e.pointerId)
-    drag=e.pointerId
-    point(e)
-  }
-  field.onpointermove=point
-  field.onlostpointercapture=()=>{drag=null}
+  bindAimPointer(field,()=>!busy&&!over,point)
   power.oninput=aim.oninput=guide
   button.onclick=()=>{
     if(busy)return

@@ -117,8 +117,18 @@ try{
   }
   async function shot(){
    const prior=await page.locator('#luot').textContent()
-   await activate(page.locator('#choi'))
-   await page.waitForFunction(prior=>document.getElementById('luot').textContent!==prior,prior)
+   const button=page.locator('#choi')
+   await button.scrollIntoViewIfNeeded()
+   try{
+    await activate(button)
+    await page.waitForFunction(prior=>document.getElementById('luot').textContent!==prior,prior)
+   }catch(error){
+    row.shotDiagnostic=await page.evaluate(()=>{
+     const button=document.getElementById('choi'),r=button.getBoundingClientRect()
+     return {round:document.getElementById('luot').textContent,notice:document.getElementById('tin').textContent,disabled:button.disabled,button:[r.x,r.y,r.width,r.height],centerTarget:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id||null,events:(window.__shotEvents||[]).slice(-20)}
+    })
+    throw error
+   }
   }
   async function drag(){
    const svg=game.locator('#bai svg')
@@ -129,11 +139,22 @@ try{
    const from=point(.45,.35),to=point(.62,.25)
    const before=[await page.locator('#huong').inputValue(),await page.locator('#luc').inputValue()]
    if(mobile){
+    await page.evaluate(()=>{
+     window.__shotEvents=[]
+     for(const type of ['pointerdown','pointerup','pointercancel','gotpointercapture','lostpointercapture','click'])document.addEventListener(type,e=>{
+      const target=e.target.closest?.('#bai,#choi')?.id||null
+      window.__shotEvents.push({type,target,pointer:e.pointerId??null,pointerType:e.pointerType??null,isTrusted:e.isTrusted,at:Math.round(performance.now())})
+      if(window.__shotEvents.length>60)window.__shotEvents.shift()
+     },true)
+    })
     const cdp=await context.newCDPSession(page)
     try{
-     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]})
-     for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from.x+(to.x-from.x)*i/5,y:from.y+(to.y-from.y)*i/5}]})
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...from,id:1}]})
+     for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from.x+(to.x-from.x)*i/5,y:from.y+(to.y-from.y)*i/5,id:1}]})
      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+     // Finish the actual touch gesture and capture release before the separate tap.
+     await page.waitForFunction(()=>window.__shotEvents.some(e=>e.type==='pointerup'&&e.target==='bai')&&window.__shotEvents.some(e=>e.type==='lostpointercapture'&&e.target==='bai'))
+     row.dragEvents=await page.evaluate(()=>window.__shotEvents.slice())
     }finally{await cdp.detach()}
    }else{
     await page.mouse.move(from.x,from.y);await page.mouse.down()
