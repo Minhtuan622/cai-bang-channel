@@ -46,7 +46,7 @@
 <div class="dinh"><a href="hoi-lang.html">← Hội làng</a><h1><small>Sân đình</small>Cờ tướng</h1><button aria-haspopup="dialog" aria-controls="luat" onclick="document.getElementById('luat').showModal()">Luật chơi</button></div>
 <div class="the-co">
 <div class="nen-san">
-<div id="ky-ban" role="group" aria-label="Bàn cờ tướng, Đỏ ở dưới">
+<div id="ky-ban" role="group" tabindex="-1" aria-label="Bàn cờ tướng, Đỏ ở dưới">
 <svg preserveAspectRatio="none" viewBox="0 0 900 1000" aria-hidden="true">
 <defs><filter id="but-long" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" result="hat"/><feDisplacementMap in="SourceGraphic" in2="hat" scale="2.5" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
 <path filter="url(#but-long)" d="M50 50H850V950H50Z M350 50l200 200M550 50L350 250M350 750l200 200M550 750L350 950M50 50h800M50 150h800M50 250h800M50 350h800M50 450h800M50 550h800M50 650h800M50 750h800M50 850h800M50 950h800M150 50v400m0 100v400M250 50v400m0 100v400M350 50v400m0 100v400M450 50v400m0 100v400M550 50v400m0 100v400M650 50v400m0 100v400M750 50v400m0 100v400M129 243h14v-14M129 257h14v14M171 243h-14v-14M171 257h-14v14M729 243h14v-14M729 257h14v14M771 243h-14v-14M771 257h-14v14M71 343h-14v-14M71 357h-14v14M229 343h14v-14M229 357h14v14M271 343h-14v-14M271 357h-14v14M429 343h14v-14M429 357h14v14M471 343h-14v-14M471 357h-14v14M629 343h14v-14M629 357h14v14M671 343h-14v-14M671 357h-14v14M829 343h14v-14M829 357h14v14M71 643h-14v-14M71 657h-14v14M229 643h14v-14M229 657h14v14M271 643h-14v-14M271 657h-14v14M429 643h14v-14M429 657h14v14M471 643h-14v-14M471 657h-14v14M629 643h14v-14M629 657h14v14M671 643h-14v-14M671 657h-14v14M829 643h14v-14M829 657h14v14M129 743h14v-14M129 757h14v14M171 743h-14v-14M171 757h-14v14M729 743h14v-14M729 757h14v14M771 743h-14v-14M771 757h-14v14"/>
@@ -55,7 +55,7 @@
 </div>
 <div class="so dieu-khien">
 <div class="chon"><select id="kieu" aria-label="Cách chơi"><option value="cpu">Đấu với máy</option><option value="two">Hai người</option></select><button id="van-moi">↻ Ván mới</button></div>
-<div class="luot-co"><h2 id="bao" role="status"></h2><p id="goi-y"></p></div>
+<div class="luot-co"><h2 id="bao" role="status"></h2><p id="goi-y" role="status" aria-atomic="true"></p></div>
 <div class="tuy"><label><input type="checkbox" id="chu"> Tên tiếng Việt</label><button id="lui">↶ Đi lại</button></div>
 <div class="ky-luc"><h3>Biên bản <span id="dem"></span></h3><ol id="so-nuoc"></ol></div>
 </div></div>

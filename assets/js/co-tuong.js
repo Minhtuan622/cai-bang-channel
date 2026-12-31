@@ -160,13 +160,19 @@ if(typeof document!=='undefined'){
   const current=review.position
   const cells=Array.from({length:90},(_,i)=>{
     const cell=document.createElement('button')
-    cell.onclick=()=>{
+    cell.onclick=e=>{
       if(end||busy)return
       const {b,side}=current()
-      if(b[i]*side>0)selected=selected===i?null:i
-      else if(options.some(([a,z])=>a===selected&&z===i))return play([selected,i])
-      else selected=null
-      draw()
+      if(b[i]*side>0){
+        const cancelled=selected===i
+        selected=cancelled?null:i
+        draw(cancelled?'Đã bỏ chọn quân.':'')
+      }else if(options.some(([a,z])=>a===selected&&z===i)){
+        const keyboard=e.detail===0&&document.activeElement===cell
+        play([selected,i])
+        // Bàn cờ vẫn giữ điểm xuất phát Tab sau khi nút đích bị vô hiệu hóa.
+        if(keyboard&&cell.disabled&&!board.inert)board.focus({preventScroll:true})
+      }else {selected=null;draw()}
     }
     board.append(cell)
     return cell
@@ -189,7 +195,7 @@ if(typeof document!=='undefined'){
     daily.onclick=()=>{location.hash='bi='+day}
     helper.panel.prepend(daily)
   }
-  function draw(){
+  function draw(announcement=''){
     const {b,side,move}=current()
     const king=check(b,side)?b.indexOf(side*K):-1
     cells.forEach((cell,i)=>{
@@ -201,10 +207,15 @@ if(typeof document!=='undefined'){
       cell.className=[p?'piece':'',p>0?'red':'',selected===i?'picked':'',valid?'target':'',move?.includes(i)?'recent':'',king===i?'danger':''].join(' ')
       cell.textContent=p?(labels.checked?names[kind]:glyphs[p>0?1:2][kind-1]):''
       cell.disabled=busy||!!end||(!valid && p*side<=0)
+      if(!cell.disabled&&p*side>0)cell.setAttribute('aria-pressed',String(selected===i))
+      else cell.removeAttribute('aria-pressed')
     })
     board.classList.toggle('viet',labels.checked)
-    get('bao').textContent=end || (busy?'Máy đang tính…':'Lượt '+color(side))+(king>=0?' · Bị chiếu':'')
-    get('goi-y').textContent=end?'Chọn Ván mới để chơi tiếp.':selected!==null?names[Math.abs(b[selected])]+' '+square(selected)+' · '+options.filter(m=>m[0]===selected).length+' nước đi':busy?'Bạn cầm quân Đỏ.':'Chọn quân rồi chọn điểm đến.'
+    const turn=end || (busy?'Máy đang tính…':'Lượt '+color(side))+(king>=0?' · Bị chiếu':'')
+    if(get('bao').textContent!==turn)get('bao').textContent=turn
+    const hint=end?'Chọn Ván mới để chơi tiếp.':selected!==null?'Đã chọn '+names[Math.abs(b[selected])]+' '+square(selected)+' · '+options.filter(m=>m[0]===selected).length+' nước đi':busy?'Bạn cầm quân Đỏ.':'Chọn quân rồi chọn điểm đến.'
+    const message=[announcement,hint].filter(Boolean).join(' ')
+    if(get('goi-y').textContent!==message)get('goi-y').textContent=message
     get('lui').disabled=history.length===1
     const log=get('so-nuoc')
     log.replaceChildren()
@@ -224,7 +235,7 @@ if(typeof document!=='undefined'){
     busy=false
     version++
   }
-  function refresh(restoring=false){
+  function refresh(restoring=false,announcement=''){
     helper.clear()
     const depth=level(duo)
     selected=null
@@ -242,10 +253,10 @@ if(typeof document!=='undefined'){
     }
     if(!special&&!guest&&!restoring)save('co-tuong',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
-    draw()
+    draw(announcement)
     if(task){
       get('bao').textContent=end?'Đã phá thế!':'Đỏ đi · Chiếu bí trong một nước'
-      get('goi-y').textContent='Thế '+(index+1)+(index===day?' · Hôm nay':'')
+      get('goi-y').textContent=[announcement,'Thế '+(index+1)+(index===day?' · Hôm nay':'')].filter(Boolean).join(' ')
     }
     if(!busy)return
     const ticket=version
@@ -267,14 +278,14 @@ if(typeof document!=='undefined'){
     const {b,side}=current(),[i,j]=move
     if(task&&!mates(b).some(([a,z])=>a===i&&z===j)){
       selected=null
-      draw()
+      draw('Chưa chiếu bí. Thử lại nhé!')
       helper.message.textContent='Chưa chiếu bí. Thử lại nhé!'
       return
     }
     const note=color(side)+' · '+names[Math.abs(b[i])]+' '+square(i)+(b[j]?' × '+names[Math.abs(b[j])]+' ':' → ')+square(j)
     const next={b:after(b,move),side:-side,move,note}
     history.push(next)
-    refresh()
+    refresh(false,'Đã đi: '+note+'.')
     if(!document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       const dx=(i%9-j%9)*100,dy=(rank(i)-rank(j))*100
       const arrival=cells[j].animate([
@@ -302,7 +313,7 @@ if(typeof document!=='undefined'){
     history=[{b:start(),side:1}]
     refresh()
   }
-  labels.onchange=draw
+  labels.onchange=()=>draw()
   get('van-moi').onclick=mode.onchange=reset
   const saved=restoreBoard('co-tuong',90)
   window.addEventListener('hashchange',()=>{if(special||/^#(the|bi)=/.test(location.hash))location.reload()})
