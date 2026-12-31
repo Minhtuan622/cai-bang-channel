@@ -12,7 +12,9 @@ const sentinels={'cb-to-he-v1':'synthetic untouched tohe','cb-xuong-dieu-v1':'sy
 const record=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),key)
 try{
  for(const [width,height] of dimensions){
-   const row={width,height},touch=width<500
+   const motif=width===1280||width===390?'ca-rong':'chim-sen',other=motif==='ca-rong'?'doi-chim':'sen-no'
+   const name=motif==='ca-rong'?'Cá và rong thử nghiệm':'Chim bên sen thử nghiệm'
+   const row={width,height,motif},touch=width<500
    const context=await browser.newContext({viewport:{width,height},hasTouch:touch,colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block',acceptDownloads:true})
    await context.route('**/*',route=>{let allowed=false;try{allowed=new URL(route.request().url()).origin===base.origin}catch{}return allowed?route.continue():route.abort()})
    await context.addInitScript(({sentinels})=>{if(location.origin==='null')return;if(!sessionStorage.getItem('dh-qa-seed')){for(const [k,v] of Object.entries(sentinels))localStorage.setItem(k,v);sessionStorage.setItem('dh-qa-seed','1')}localStorage.setItem('bang-night','false')},{sentinels})
@@ -89,6 +91,20 @@ try{
      assert.equal(await page.locator('#dh-place').isDisabled(),true)
      assert.equal(await record(page),null)
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow')
+     const cards=page.locator('#dh-motif-list button')
+     assert.equal(await cards.count(),6)
+     const thumbnails=await cards.locator('canvas').evaluateAll(items=>items.map(c=>c.toDataURL()))
+     assert.equal(new Set(thumbnails).size,6,'all thumbnails render different actual plates')
+     const choose=async id=>{await activate(page.locator('#dh-motif-list button[data-motif="'+id+'"]'));await page.waitForFunction(expected=>document.getElementById('dh-canvas')?.dataset.motif===expected,id)}
+     // Switch before using ink and verify that the actual carved plate changes.
+     const initialPlate=await canvas.evaluate(c=>c.toDataURL())
+     await choose(other)
+     await page.waitForFunction(before=>document.getElementById('dh-canvas')?.toDataURL()!==before,initialPlate)
+     await choose(motif)
+     assert.equal(await page.locator('#dh-motif-list button[aria-pressed="true"]').getAttribute('data-motif'),motif)
+     assert.equal(await page.locator('#dh-place').isDisabled(),true)
+     row.motifs=thumbnails.length
+
      const firstImage=await page.locator('#dh-preview').evaluate(c=>c.toDataURL())
      for(let i=0;i<4;i++){
        assert.equal(await canvas.getAttribute('data-stage'),'ink')
@@ -102,6 +118,15 @@ try{
          for(const y of [140,240,340,430])await drag(85,y,635,y)
        }
        assert.equal(await page.locator('#dh-place').isDisabled(),false)
+       if(i===0){
+         // Dismissing an unsaved switch preserves the current ink and selected motif.
+         let asked=false
+         page.once('dialog',async d=>{asked=true;await d.dismiss()})
+         await activate(page.locator('#dh-motif-list button[data-motif="'+other+'"]'))
+         assert.equal(asked,true)
+         assert.equal(await canvas.getAttribute('data-motif'),motif)
+         assert.equal(await page.locator('#dh-place').isDisabled(),false)
+       }
        if(touch&&i===0){await rejectedTouch(page.locator('#dh-place'));await rejectedTouch(page.locator('#dh-place'),true)}
        await activate(page.locator('#dh-place'))
        await stage('align')
@@ -136,11 +161,12 @@ try{
        assert.equal(await record(page),null)
      }
      assert.equal(await canvas.getAttribute('data-stage'),'done')
-     await page.locator('#dh-name').fill('Chim bên sen thử nghiệm')
+     await page.locator('#dh-name').fill(name)
      await page.locator('.dh-print').screenshot({path:resolve(out,'dong-ho-final-'+width+'.png')})
      await activate(page.locator('#dh-save'));await page.waitForFunction(()=>document.getElementById('dh-status')?.textContent.includes('Đã lưu bản in'))
      const saved=await record(page);assert.equal(saved.works.length,1)
-     assert.equal(saved.works[0].print.name,'Chim bên sen thử nghiệm')
+     assert.equal(saved.works[0].print.name,name)
+     assert.equal(saved.works[0].print.motif,motif)
      const layers=saved.works[0].print.impressions
      assert.deepEqual(layers.map(x=>x.plate),['vang','do','luc','muc'])
      assert.equal(layers[1].dx,8);assert.equal(layers[1].dy,4)
@@ -152,9 +178,16 @@ try{
      const [download]=await Promise.all([page.waitForEvent('download'),activate(page.locator('#dh-download'))])
      assert.equal(download.suggestedFilename(),'tranh-dong-ho-cai-bang.png')
      assert.deepEqual(await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(sentinels)),sentinels)
+     const savedPixels=await page.locator('#dh-preview').evaluate(c=>c.toDataURL())
+     await activate(page.locator('#dh-motif-list button[data-motif="'+other+'"]'))
+     await stage('ink')
+     assert.equal(await canvas.getAttribute('data-motif'),other)
+     assert.deepEqual(await record(page),saved,'switching must not overwrite saved print')
      await page.reload({waitUntil:'domcontentloaded'});await page.locator('.dh-card h3').waitFor({state:'visible'})
      await activate(page.locator('.dh-card button').first());assert.equal(await canvas.getAttribute('data-stage'),'done')
-     assert.equal(await page.locator('#dh-name').inputValue(),'Chim bên sen thử nghiệm')
+     assert.equal(await page.locator('#dh-name').inputValue(),name)
+     assert.equal(await canvas.getAttribute('data-motif'),motif)
+     await page.waitForFunction(expected=>document.getElementById('dh-preview')?.toDataURL()===expected,savedPixels)
      assert.deepEqual(await record(page),saved)
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow after reopen')
      assert.deepEqual(errors,[]);row.ok=true

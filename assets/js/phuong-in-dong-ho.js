@@ -1,5 +1,6 @@
 import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,plateOf,hasCoverage,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
-import {renderPrint,renderBoard} from './dong-ho-ve.js'
+import {renderPrint,renderBoard,renderMotifPreview} from './dong-ho-ve.js'
+import {MOTIF_IDS,motifOf} from './dong-ho-motifs.js'
 import {bindWorkshopButtons} from './dong-ho-touch.js'
 const HELP={
  ink:'Miết ngang, dọc trên phần nổi của ván gỗ để chấm mực. Mực đậm dần theo lực và số lượt chấm.',
@@ -29,13 +30,19 @@ export function installDongHo(doc=document,win=window){
  function signed(x){return x>0?'+'+x:String(x)}
  function update(){
    const stage=sheet.stage,p=plateOf(sheet)
-   canvas.dataset.stage=stage
+   canvas.dataset.stage=stage;canvas.dataset.motif=sheet.motif
+   $('dh-preview').dataset.motif=sheet.motif
+   const design=motifOf(sheet.motif)
+   $('dh-motif-title').textContent=design.label
+   $('dh-motif-description').textContent=design.blurb+' · Họa tiết minh họa, không phải bản sao tranh cổ.'
+   for(const b of $('dh-motif-list').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.motif===sheet.motif))
    $('dh-help').textContent=HELP[stage]
    $('dh-stage-caption').textContent=stage==='done'?'Tờ tranh đã hoàn tất':p.label+' · '+({ink:'chấm mực lên mặt ván đối xứng',align:'căn giấy vào dấu',rub:'chà mặt sau giấy'})[stage]
    $('dh-impressions').textContent=sheet.impressions.length===0?'Chưa bóc lượt in nào.':sheet.impressions.length===4?'Đã bóc cả bốn lượt in.':'Đã bóc '+sheet.impressions.length+' lượt in; các mảng màu đã hiện trên giấy.'
    for(const [i,li] of [...$('dh-plate-list').children].entries()){
      if(i===sheet.impressions.length)li.setAttribute('aria-current','step')
      else li.removeAttribute('aria-current')
+     li.querySelector('i').style.setProperty('--dh-pigment',design.colors[PLATES[i].id])
      li.querySelector('small').textContent=i<sheet.impressions.length?'Đã bóc':i===sheet.impressions.length?'Đang in':'Chưa in'
    }
    $('dh-place').hidden=stage!=='ink';$('dh-place').disabled=!hasCoverage(sheet.ink)
@@ -56,6 +63,17 @@ export function installDongHo(doc=document,win=window){
    if(!safeLeave())return
    sheet=copy(next);savedId=id;baseline=stable(sheet);cursor={x:WIDTH/2,y:HEIGHT/2};update()
    status(id===null?'Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.':'Đã mở bản in đã lưu trên thiết bị này.')
+ }
+ for(const id of MOTIF_IDS){
+   const design=motifOf(id),button=doc.createElement('button');button.type='button';button.className='dh-motif-card';button.dataset.motif=id;button.setAttribute('aria-pressed',String(id===sheet.motif))
+   button.setAttribute('aria-label','Chọn mẫu '+design.label)
+   const thumb=doc.createElement('canvas');thumb.width=240;thumb.height=180;thumb.setAttribute('aria-hidden','true')
+   const g=thumb.getContext('2d');if(g)renderMotifPreview(g,id)
+   const label=doc.createElement('strong');label.textContent=design.label
+   const note=doc.createElement('small');note.textContent=design.blurb
+   button.append(thumb,label,note)
+   bind(button,()=>{if(sheet.motif!==id)openSheet(defaultSheet(id),null)})
+   $('dh-motif-list').append(button)
  }
  for(const p of PLATES){const li=doc.createElement('li'),ink=doc.createElement('i'),name=doc.createElement('span'),line=doc.createElement('small')
    ink.setAttribute('aria-hidden','true');ink.style.setProperty('--dh-pigment',p.color);name.textContent=p.label;line.style.display='block';li.append(ink,name,line);$('dh-plate-list').append(li)
@@ -131,6 +149,7 @@ export function installDongHo(doc=document,win=window){
      const picture=doc.createElement('canvas');picture.width=WIDTH;picture.height=HEIGHT;picture.setAttribute('role','img');picture.setAttribute('aria-label','Bản in '+(item.print.name||item.id))
      const c=picture.getContext('2d');if(c)renderPrint(c,item.print)
      const h=doc.createElement('h3');h.textContent=item.print.name||'Bản in '+item.id
+     const label=doc.createElement('small');label.className='dh-motif-label';label.textContent='Mẫu: '+motifOf(item.print.motif).label
      const controls=doc.createElement('div');controls.className='dh-actions'
      const b=doc.createElement('button');b.type='button';b.textContent='Mở';b.setAttribute('aria-label','Mở '+h.textContent);bind(b,()=>openSheet({...defaultSheet(),...item.print,stage:'done'},item.id))
      const del=doc.createElement('button');del.type='button';del.textContent='Xóa';del.setAttribute('aria-label','Xóa '+h.textContent);bind(del,()=>{
@@ -139,7 +158,7 @@ export function installDongHo(doc=document,win=window){
        if(next.status!=='ok'){status('Không xóa được. Đọc lại giá tranh rồi thử lại.');return}
        shelf=next;if(savedId===item.id){savedId=null;baseline='';update()}renderShelf();status('Đã xóa bản in khỏi giá tranh. Bản đang mở vẫn được giữ.')
      })
-     controls.append(b,del);card.append(picture,h,controls);box.append(card)
+     controls.append(b,del);card.append(picture,h,label,controls);box.append(card)
    }
  }
  function save(asCopy=false){
@@ -153,7 +172,7 @@ export function installDongHo(doc=document,win=window){
    shelf=next;savedId=saved.id;baseline=stable(sheet);renderShelf();update();status('Đã lưu bản in trên thiết bị này.')
  }
  bind($('dh-save'),()=>save(false));bind($('dh-copy'),()=>save(true))
- bind($('dh-new'),()=>openSheet(defaultSheet(),null))
+ bind($('dh-new'),()=>openSheet(defaultSheet(sheet.motif),null))
  bind($('dh-refresh'),()=>{
    shelf=readShelf(storage)
    if(savedId!==null&&!shelf.works.some(w=>w.id===savedId)){savedId=null;baseline=''}

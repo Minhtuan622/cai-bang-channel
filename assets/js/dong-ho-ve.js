@@ -1,42 +1,20 @@
 import {WIDTH,HEIGHT,COLS,ROWS,CELL,PLATES,mirrorCoverage} from './dong-ho-core.js'
-/* Họa tiết minh họa mới "Chim bên sen", không sao chép tranh bảo tàng.
-   Các nét và mảng dùng chung tọa độ để sai lệch đăng ký hiện ra thật. */
-const BIRD='M236 321Q190 305 185 267Q187 232 230 219Q276 202 335 221Q346 171 385 146Q431 118 463 153Q489 183 467 212Q445 239 422 234Q439 302 387 339Q307 391 236 321Z'
-const WING='M231 265Q284 230 356 251Q385 265 366 295Q310 346 237 307Q220 288 231 265Z'
-const LEAF='M408 389Q471 333 570 370Q527 431 438 421Z'
-const LEAF2='M181 408Q113 351 55 389Q83 443 178 436Z'
-const PETALS='M188 390Q151 381 134 342Q164 345 192 369Q183 333 206 298Q223 330 218 369Q251 337 281 346Q268 386 225 398Z'
-const TAIL='M220 261Q166 205 83 226Q119 261 171 278Q112 260 69 288Q146 325 218 294Z'
-const CREST='M383 147Q389 108 406 112Q421 116 414 147Q443 111 458 128Q469 142 444 159Z'
-const BEAK='M467 175L514 191L463 208Z'
-const SUN='M572 63A38 38 0 1 1 571.9 63Z'
-const STEM='M209 390Q196 440 205 472M443 415Q412 452 371 469'
-const FEET='M327 349L319 393L291 403M319 393L337 404M361 340L360 386L338 397M360 386L380 398'
-const WATER='M54 462Q106 454 162 465M261 458Q299 453 340 462M458 455Q524 449 620 460M83 484Q151 477 202 487M368 487Q445 479 516 487'
-const VEINS='M137 410Q156 418 180 430M438 421Q477 394 536 380M211 380L202 335M201 380L161 359M218 383L251 359'
-const WINGLINES='M242 273Q286 263 341 266M247 287Q294 287 343 278M262 301Q302 310 336 292'
-const DETAILS='M413 172Q429 160 447 167M420 212Q432 218 443 212M90 238Q138 242 184 268M86 289Q134 282 185 292'
-const FILL={
- vang:[BIRD,SUN,BEAK],do:[WING,CREST,PETALS],luc:[TAIL,LEAF,LEAF2],muc:[]
-}
-const LINE={
- vang:[],do:[],luc:[STEM],muc:[BIRD,WING,TAIL,CREST,BEAK,SUN,LEAF,LEAF2,PETALS,STEM,FEET,WATER,VEINS,WINGLINES,DETAILS]
-}
+import {motifOf} from './dong-ho-motifs.js'
 const TAU=Math.PI*2
 let paths
 function path(s){if(!paths)paths=new Map();if(!paths.has(s))paths.set(s,new Path2D(s));return paths.get(s)}
-function color(id){return PLATES.find(p=>p.id===id)?.color||'#3e3028'}
-function plate(ctx,id,fill=color(id),outline=fill){
+function plate(ctx,motif,id,fill=undefined,outline=undefined){
+ const design=motifOf(motif)
+ if(!design)return
+ fill=fill??design.colors[id];outline=outline??fill
  ctx.fillStyle=fill;ctx.strokeStyle=outline;ctx.lineCap='round';ctx.lineJoin='round'
- for(const s of FILL[id])ctx.fill(path(s))
+ for(const s of design.fill[id])ctx.fill(path(s))
  ctx.lineWidth=id==='muc'?5:5.8
- for(const s of LINE[id])ctx.stroke(path(s))
+ for(const s of design.line[id])ctx.stroke(path(s))
  if(id==='muc'){
-   ctx.beginPath();ctx.arc(436,183,5.7,0,TAU);ctx.fill()
-   ctx.beginPath();ctx.arc(434.5,181.8,1.3,0,TAU);ctx.fillStyle='#efdfa8';ctx.fill()
-   ctx.fillStyle=fill
-   for(const [x,y] of [[570,190],[585,210],[561,226],[116,124],[133,143],[103,152]]){
-     ctx.beginPath();ctx.arc(x,y,2.8,0,TAU);ctx.fill()
+   for(const {x,y,r,shine} of design.dots){
+     ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()
+     if(shine){ctx.beginPath();ctx.arc(x-1.5,y-1.2,1.3,0,TAU);ctx.fillStyle='#efdfa8';ctx.fill()}
    }
  }
 }
@@ -66,10 +44,10 @@ function texture(ctx,kind){
 }
 const coverageCache=new WeakMap()
 const plateCache=new WeakMap()
-function maskPlate(ctx,layer){
+function maskPlate(ctx,layer,motif){
  const parent=ctx.canvas.ownerDocument||ctx.canvas
  let cache=coverageCache.get(parent);if(!cache){cache=new WeakMap();coverageCache.set(parent,cache)}
- const cached=cache.get(layer.coverage);if(cached&&cached.plate===layer.plate)return cached.canvas
+ const cached=cache.get(layer.coverage);if(cached&&cached.plate===layer.plate&&cached.motif===motif)return cached.canvas
  const c=makeCanvas(ctx),g=c.getContext('2d'),m=makeCanvas(ctx),mask=m.getContext('2d')
  if(!g||!mask)return null
  // Keep it matte: ink is laid on paper only where both ink and rubbing have acted.
@@ -78,18 +56,19 @@ function maskPlate(ctx,layer){
    if(opacity){mask.fillStyle='rgba(255,255,255,'+opacity+')';mask.fillRect(i*CELL,j*CELL,CELL,CELL)}
  }
  let source=plateCache.get(parent);if(!source){source={};plateCache.set(parent,source)}
- let pigment=source[layer.plate]
- if(!pigment){pigment=makeCanvas(ctx);const paint=pigment.getContext('2d');plate(paint,layer.plate);source[layer.plate]=pigment}
+ const cacheKey=motif+':'+layer.plate
+ let pigment=source[cacheKey]
+ if(!pigment){pigment=makeCanvas(ctx);const paint=pigment.getContext('2d');plate(paint,motif,layer.plate);source[cacheKey]=pigment}
  g.drawImage(pigment,0,0)
  g.globalCompositeOperation='destination-in'
  if('filter' in g)g.filter='blur(4px)'
  g.drawImage(m,0,0)
  if('filter' in g)g.filter='none'
  g.globalCompositeOperation='source-over'
- cache.set(layer.coverage,{plate:layer.plate,canvas:c});return c
+ cache.set(layer.coverage,{plate:layer.plate,motif,canvas:c});return c
 }
-function renderLayer(ctx,layer){
- const c=maskPlate(ctx,layer)
+function renderLayer(ctx,layer,motif){
+ const c=maskPlate(ctx,layer,motif)
  if(!c)return
  ctx.save();ctx.globalAlpha=layer.plate==='muc'?.95:.91;ctx.drawImage(c,layer.dx,layer.dy);ctx.restore()
 }
@@ -103,7 +82,16 @@ export function renderPrint(ctx,print,{paper:showPaper=true}={}){
  ctx.clearRect(0,0,WIDTH,HEIGHT)
  if(showPaper)paper(ctx)
  ctx.save();ctx.beginPath();ctx.rect(5,5,WIDTH-10,HEIGHT-10);ctx.clip()
- for(const layer of print.impressions||[])renderLayer(ctx,layer)
+ for(const layer of print.impressions||[])renderLayer(ctx,layer,print.motif)
+ ctx.restore()
+}
+// Small selection thumbnails use the exact plate geometry, not unrelated images.
+export function renderMotifPreview(ctx,id){
+ const design=motifOf(id)
+ if(!design)return
+ ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)
+ ctx.save();ctx.scale(ctx.canvas.width/WIDTH,ctx.canvas.height/HEIGHT);paper(ctx)
+ for(const {id:plateId} of PLATES){ctx.globalAlpha=plateId==='muc'?.95:.91;plate(ctx,id,plateId)}
  ctx.restore()
 }
 function registration(ctx,dx,dy){
@@ -138,8 +126,8 @@ export function renderBoard(ctx,sheet,{cursor=null,radius=86}={}){
    // Raised motif represented in pale carved wood beneath the ink.
    ctx.shadowColor='rgba(57,32,14,.28)';ctx.shadowBlur=3;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3
    ctx.translate(WIDTH,0);ctx.scale(-1,1)
-   plate(ctx,id,'#d4bb83','#d4bb83');ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0
-   renderLayer(ctx,{plate:id,dx:0,dy:0,coverage:mirrorCoverage(sheet.ink)})
+   plate(ctx,sheet.motif,id,'#d4bb83','#d4bb83');ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0
+   renderLayer(ctx,{plate:id,dx:0,dy:0,coverage:mirrorCoverage(sheet.ink)},sheet.motif)
    ctx.restore()
    if(sheet.stage==='align'){
      ctx.save();ctx.globalAlpha=.68;ctx.translate(sheet.dx,-sheet.dy);paper(ctx,true);ctx.restore()

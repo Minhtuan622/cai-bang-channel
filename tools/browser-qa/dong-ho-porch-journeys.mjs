@@ -15,7 +15,8 @@ const out=resolve(process.env.ARTIFACT_DIR||'_qa-browser-results')
 mkdirSync(out,{recursive:true})
 const result=[]
 const fixture={name:'Tên bản in kiểm thử riêng',motif:'chim-sen',impressions:['vang','do','luc','muc'].map((plate,index)=>({plate,dx:index*2,dy:-index,coverage:Array(432).fill(70+index*5)}))}
-const shelf=JSON.stringify({v:1,works:[{id:8,print:fixture}]})
+const second={...fixture,name:'Tên riêng của bản cá',motif:'ca-rong'}
+const shelf=JSON.stringify({v:1,works:[{id:8,print:fixture},{id:9,print:second}]})
 const clay=addPiece(defaultWork(),'son',360,270,55).work
 const privateClay=JSON.stringify({v:1,work:clay})
 const url=path=>new URL(path,base).href
@@ -60,13 +61,20 @@ try{
    await activate('#corner-print-save')
    assert.equal(await page.locator('#corner-print-art').isVisible(),true)
    assert.ok(await alpha()>100000)
+   const legacyPixels=await stamp()
+   assert.equal(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),PORCH_PRINT_KEY)).print.motif,'chim-sen')
+   // Another motif with identical ink coverage must paint different geometry.
+   await page.locator('#corner-print').selectOption('saved-9')
+   await activate('#corner-print-save')
+   assert.notEqual(await stamp(),legacyPixels)
+   assert.equal(JSON.parse(await page.evaluate(key=>localStorage.getItem(key),PORCH_PRINT_KEY)).print.motif,'ca-rong')
    const placement=await page.locator('#corner-print-art').evaluate(c=>{
     const r=c.getBoundingClientRect(),s=document.getElementById('corner-scene').getBoundingClientRect(),t=document.getElementById('corner-tohe-art').getBoundingClientRect()
     return {left:(r.left-s.left)/s.width,right:(r.right-s.left)/s.width,bottom:(r.bottom-s.top)/s.height,top:(r.top-s.top)/s.height,toheLeft:(t.left-s.left)/s.width}
    })
    assert.ok(placement.left>=.04&&placement.right<=.20&&placement.top>=.51&&placement.bottom<=.72&&placement.right<=placement.toheLeft+.01,JSON.stringify(placement))
    const saved=await page.evaluate(key=>localStorage.getItem(key),PORCH_PRINT_KEY)
-   assert.doesNotMatch(saved,/Tên bản in kiểm thử riêng|saved-8/)
+   assert.doesNotMatch(saved,/Tên bản in kiểm thử riêng|Tên riêng của bản cá|saved-8|saved-9/)
    assert.equal(await page.evaluate(key=>localStorage.getItem(key),PRINT_KEY),shelf)
    assert.equal(await page.evaluate(key=>localStorage.getItem(key),PORCH_TO_HE_KEY),privateClay)
    assert.equal(await page.evaluate(key=>localStorage.getItem(key),CORNER_KEY),null)
@@ -86,7 +94,7 @@ try{
    await page.reload({waitUntil:'domcontentloaded'})
    await page.locator('#corner-print-art').waitFor({state:'visible'})
    assert.equal(await stamp(),day)
-   assert.equal(await page.locator('#corner-print').inputValue(),'saved-8')
+   assert.equal(await page.locator('#corner-print').inputValue(),'saved-9')
    row.reload=true
    // Bản in & tò he đều không có mặt trong mã ghé hoặc SVG bưu thiếp.
    await activate('#corner-share-open')
@@ -98,7 +106,7 @@ try{
    await activate('#corner-card-svg')
    const card=await downloaded,svg=readFileSync(await card.path(),'utf8')
    assert.match(svg,/GH1-/)
-   assert.doesNotMatch(svg,/corner-print|corner-tohe|Tên bản in kiểm thử riêng|saved-8|cb-goc-hoi-dong-ho/)
+   assert.doesNotMatch(svg,/corner-print|corner-tohe|Tên bản in kiểm thử riêng|Tên riêng của bản cá|saved-8|saved-9|cb-goc-hoi-dong-ho/)
    await page.locator('#corner-card-dialog button[aria-label="Đóng"]').click()
    row.export=true
    await activate('#corner-visit-open')
