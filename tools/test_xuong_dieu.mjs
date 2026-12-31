@@ -296,3 +296,14 @@ test('actual UI tether labels target vs actual, accessible range values, pause f
  app.node('flight-pause').fire();app.advance(32);assert.notEqual(app.node('flight-wind-arrow').attributes.transform,arrow);assert.equal(app.frames.size,1);app.node('flight-edit').fire();assert.equal(app.frames.size,0)
  const reduced=ui();reduced.node('kite-launch').fire();assert.equal(reduced.frames.size,0);assert.match(reduced.node('flight-tether-state').textContent,/Dây/);reduced.node('flight-land').fire();assert.match(reduced.node('flight-tether-state').textContent,/Đã hạ/);assert.equal(reduced.node('flight-load').value,0);assert.equal(reduced.node('flight-line').disabled,true);reduced.node('flight-reset').fire();assert.equal(reduced.node('flight-line').disabled,false);assert.equal(reduced.frames.size,0)
 })
+
+test('bản giảm chuyển động mở ở trên đồng với diều đã lên cao',()=>{
+ const app=ui()
+ for(const action of ['kite-launch','flight-reset']){
+  if(action==='flight-reset')app.node('flight-land').fire()
+  app.node(action).fire()
+  const height=app.node('flight-metrics').textContent.match(/^Cao ([\d.]+) m/)
+  assert.ok(height&&Number(height[1])>0)
+ }
+ assert.equal(app.frames.size,0)
+})

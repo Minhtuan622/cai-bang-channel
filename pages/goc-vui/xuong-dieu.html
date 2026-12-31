@@ -24,18 +24,25 @@
 <script type="module" src="assets/js/xuong-dieu.js"></script>
 </head>
 <body id="top">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<filter id="giay-dieu" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" result="van"/>
+<feColorMatrix in="van" type="saturate" values="0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+<feBlend in2="SourceGraphic" mode="overlay"/>
+</filter></defs></svg>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
 <symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
 </svg>
 <header class="wrap"></header>
 <main class="wrap xuong-dieu">
-<div class="dieu-dau"><a href="hoi-lang.html">← Hội làng</a><p class="dieu-kicker">Thú vui đồng quê</p><h1>Xưởng diều</h1><p>Tự làm một chiếc diều giấy, rồi mang chính chiếc diều ấy ra đồng đón gió.</p></div>
+<div class="dieu-dau"><a href="hoi-lang.html">← Hội làng</a><h1>Xưởng diều</h1></div>
 <section id="kite-workshop" class="dieu-xuong" aria-labelledby="kite-heading">
-<h2 id="kite-heading" tabindex="-1">Chiếc diều của bạn</h2>
 <div class="dieu-editor">
 <figure class="dieu-ban"><svg viewBox="0 0 260 280" role="img" id="kite-preview-art" aria-label="Bản xem trước chiếc diều"><g id="kite-preview" transform="translate(130 88)"></g></svg><figcaption id="kite-preview-caption">Bản xem trước</figcaption></figure>
 <div class="dieu-tuy-chinh">
+<h2 id="kite-heading" tabindex="-1">Chiếc diều của bạn</h2>
 <label for="kite-name">Tên diều (không bắt buộc)</label><input id="kite-name" type="text" maxlength="40" placeholder="Chiếc diều của tôi" autocomplete="off">
 <div class="dieu-options">
 <label for="kite-shape">Dáng diều<select id="kite-shape"><option value="diamond">Hình thoi</option><option value="swallow">Cánh én</option><option value="delta">Cánh tam giác</option></select></label>
@@ -47,9 +54,10 @@
 <div class="dieu-actions"><button type="button" id="kite-save" class="dieu-primary">Lưu diều</button><button type="button" id="kite-launch">Ra đồng thả diều →</button></div>
 <p id="kite-status" role="status"></p>
 </div></div>
+<div class="dieu-ke">
 <section class="dieu-chia-se" aria-labelledby="kite-exchange-heading">
 <h3 id="kite-exchange-heading">Trao diều cho bạn bè</h3>
-<p>Gửi một mẫu diều để bạn bè thả thử hoặc tự phối lại. Chỉ chia sẻ dáng, màu, hoa văn và đuôi; không có tên diều, danh tính hay dữ liệu giỏ của bạn.</p>
+<p>Gửi mã để bạn bè thả thử hoặc phối lại. Mã chỉ chứa dáng, màu, hoa văn và đuôi diều.</p>
 <div class="dieu-actions"><button type="button" id="kite-share-open" aria-controls="kite-share-panel" aria-expanded="false">Chia sẻ mẫu này</button><button type="button" id="kite-receive-open" aria-controls="kite-receive-panel" aria-expanded="false">Nhận mẫu từ bạn</button><button type="button" id="kite-remix-back" hidden>← Về mẫu trước</button></div>
 <p id="kite-remix-note" hidden>Mẫu trước đang được giữ tạm trong phiên trang này. Lưu bản phối mới nếu muốn giữ lâu, rồi quay lại mẫu trước để tiếp tục và quản lý giỏ diều.</p>
 <div id="kite-share-panel" class="dieu-ma" hidden>
@@ -68,29 +76,30 @@
 </div>
 </div>
 </section>
-<section class="dieu-kho" aria-labelledby="kite-shelf-heading"><h3 id="kite-shelf-heading">Giỏ diều</h3><p id="kite-count">0/12 chiếc</p><label for="kite-saved">Chọn diều đã lưu</label><select id="kite-saved"><option value="">Chưa có diều đã lưu</option></select><div class="dieu-actions"><button id="kite-new" type="button">Làm diều mới</button><button id="kite-delete" type="button" disabled>Xóa diều này</button></div><small>Chỉ lưu trên trình duyệt này. Bạn có thể thả diều mà không lưu; xóa dữ liệu trang sẽ mất những chiếc đã lưu.</small></section>
-</section>
+<section class="dieu-kho" aria-labelledby="kite-shelf-heading"><h3 id="kite-shelf-heading">Giỏ diều</h3><p id="kite-count">0/12 chiếc</p><label for="kite-saved">Chọn diều đã lưu</label><select id="kite-saved"><option value="">Chưa có diều đã lưu</option></select><div class="dieu-actions"><button id="kite-new" type="button">Làm diều mới</button><button id="kite-delete" type="button" disabled>Xóa diều này</button></div><small>Giỏ lưu trên trình duyệt này. Xóa dữ liệu trang cũng sẽ xóa giỏ diều.</small></section>
+</div></section>
 <section id="kite-flight" class="dieu-flight" aria-labelledby="flight-heading" hidden>
 <h2 id="flight-heading" tabindex="-1">Ra đồng đón gió</h2><p id="flight-name"></p>
+<div class="dieu-dong">
 <svg id="flight-scene" viewBox="0 0 800 440" role="img" aria-label="Cánh đồng và chiếc diều đang thả">
-<rect class="dieu-sky" width="800" height="440"/><circle class="dieu-sun" cx="640" cy="71" r="38"/><circle class="dieu-moon" cx="640" cy="71" r="28"/>
-<path class="dieu-cloud" d="M18 135Q68 99 119 132T211 135 M305 72Q348 49 390 71T474 71 M550 155Q595 134 648 154T761 154" fill="none" stroke-width="8" stroke-linecap="round"/>
-<path class="dieu-hill" d="M0 289 Q95 185 215 255T390 253 Q515 144 640 233T800 250V440H0Z"/><path class="dieu-hill-near" d="M0 323 Q105 255 230 315T465 301 Q610 239 800 313V440H0Z"/><path class="dieu-field" d="M0 350Q211 317 400 352T800 337V440H0Z"/>
-<path class="dieu-field-lines" d="M0 390Q240 365 460 390T800 380 M0 424Q190 390 405 416T800 412" fill="none" stroke-width="2"/>
-<g aria-hidden="true" class="dieu-grass"><path d="M12 440Q16 414 7 404M12 440Q29 413 30 400M775 440Q768 408 756 400M775 440Q784 404 793 388" fill="none" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(394 367) scale(1.28) translate(-400 -360)">
 <path id="flight-string" d="M400 360L400 240" fill="none" stroke-width="1.8" stroke-linecap="round"/>
-<g id="flight-kite" transform="translate(400 240) scale(.46)"></g>
-<g id="flight-wind-arrow" aria-hidden="true" transform="translate(70 40)"><path d="M-28 0H28M14 -9L28 0L14 9" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="flight-kite" transform="translate(400 240) scale(.46)"></g></g>
+<circle cx="70" cy="40" r="31" fill="#f9e6bddd" stroke="#78442d" stroke-width="2"/>
+<g id="flight-wind-arrow" aria-hidden="true" transform="translate(70 40)"><path d="M-19 0H19M9 -7L19 0L9 7M-18 -5L-12 0L-18 5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>
 <output id="flight-metrics" aria-live="off"></output>
-<div class="dieu-day" aria-live="off"><span id="flight-tether-state">Trạng thái dây</span><div><label for="flight-load">Lực kéo tương đối <output id="flight-load-value" for="flight-load">0/100</output></label><meter id="flight-load" min="0" max="100" value="0" aria-label="Mức lực kéo mô phỏng tương đối"></meter></div></div>
-<p id="flight-feedback" role="status"></p><p class="dieu-hint">Kéo dây bằng thanh trượt, các nút hoặc chạm vào khoảng trời để đổi hướng. Khi dùng bàn phím, Tab tới thanh trượt rồi dùng phím mũi tên. Mô hình vật lý minh họa; chỉ báo 0–100 không phải sức chịu lực thật của dây. Không có tính điểm hay giới hạn thời gian.</p>
+<div class="dieu-day" aria-live="off"><span id="flight-tether-state">Trạng thái dây</span><div><label for="flight-load">Lực kéo mô phỏng <output id="flight-load-value" for="flight-load">0/100</output></label><meter id="flight-load" min="0" max="100" value="0" aria-label="Mức lực kéo mô phỏng tương đối"></meter></div></div>
+<p id="flight-feedback" role="status"></p><p class="dieu-hint">Chạm vào trời để kéo diều sang trái hoặc phải. Dùng phím mũi tên khi chọn thanh trượt.</p>
+</div>
+<div class="dieu-lai">
 <div class="dieu-flight-settings">
-<div><label for="flight-line">Độ dài dây mục tiêu <output id="flight-line-value" for="flight-line">14.3 m</output></label><input id="flight-line" type="range" min="10" max="100" step="1" value="45"><div class="dieu-actions"><button type="button" id="flight-reel-in">Thu dây −</button><button type="button" id="flight-reel-out">Nhả dây +</button></div></div>
+<div><label for="flight-line">Dây mục tiêu <output id="flight-line-value" for="flight-line">14.3 m</output></label><input id="flight-line" type="range" min="10" max="100" step="1" value="45"><div class="dieu-actions"><button type="button" id="flight-reel-in">Thu dây −</button><button type="button" id="flight-reel-out">Nhả dây +</button></div></div>
 <div><label for="flight-steer">Hướng kéo <output id="flight-steer-value" for="flight-steer">Giữa</output></label><input id="flight-steer" type="range" min="-100" max="100" step="1" value="0"><div class="dieu-actions"><button type="button" id="flight-left">← Kéo trái</button><button type="button" id="flight-right">Kéo phải →</button></div></div>
-<div><label for="flight-wind">Gió mô phỏng<select id="flight-wind"><option value="1">Gió nhẹ</option><option value="2">Gió vừa</option><option value="3">Gió mạnh</option></select></label><label for="flight-wind-dir">Hướng gió<select id="flight-wind-dir"><option value="1">Thổi sang phải</option><option value="-1">Thổi sang trái</option></select></label><small id="flight-wind-source">Gió mô phỏng, không phải tốc độ gió thực tế.</small></div>
+<div><label for="flight-wind">Sức gió<select id="flight-wind"><option value="1">Gió nhẹ</option><option value="2">Gió vừa</option><option value="3">Gió mạnh</option></select></label><label for="flight-wind-dir">Hướng gió<select id="flight-wind-dir"><option value="1">Thổi sang phải</option><option value="-1">Thổi sang trái</option></select></label><small id="flight-wind-source">Gió mô phỏng, không phải tốc độ gió thực tế.</small></div>
 </div>
 <div class="dieu-actions dieu-flight-actions"><button type="button" id="flight-land" class="dieu-primary">Hạ diều</button><button type="button" id="flight-pause" aria-pressed="false">Tạm dừng</button><button type="button" id="flight-reset">Thả lại</button><button type="button" id="flight-edit">← Về xưởng</button></div>
+</div>
 </section>
 <noscript><p>Xưởng diều cần JavaScript để vẽ và điều khiển chiếc diều.</p></noscript>
 </main>

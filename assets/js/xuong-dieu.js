@@ -106,6 +106,18 @@ export function kiteDrawing(value){
 }
 const SVG='http://www.w3.org/2000/svg'
 function svgNode(doc,tag,attrs={}){const node=doc.createElementNS(SVG,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node}
+// Cùng một bộ nét in cho bàn làm diều, bản nhận, ngoài đồng và thiệp.
+function inkLines(body){
+ const stroke=(d,color,width,opacity)=>({tag:'path',d,fill:'none',stroke:color,'stroke-width':width,'stroke-opacity':opacity,'stroke-linecap':'round'})
+ return [
+  stroke(body,'#572d17',12,.42),stroke(body,'#ffe4a2',8,.92),stroke(body,'#4b2617',5,.73),
+  stroke('M-88 -8Q0 -18 88 -8M0 -86V80','#56371d',2.8,.7),
+  stroke('M-88 -9Q0 -19 88 -9M-.7 -84V80','#f8d791',1,.95),
+  stroke('M-82 -36L0 -13L82 -36M-70 47L0 -13L70 47','#fff0b6',1.2,.42),
+  stroke('M-6 -17L6 -10M-6 -10L6 -17M-3 -9H3M-3 -18H3','#442414',1.5,.95),
+  stroke('M-5 -16L5 -11M-5 -11L5 -16','#ffde96',.8,1)
+ ]
+}
 export function renderKite(target,kite){
  const draw=kiteDrawing(kite)
  if(!draw)return false
@@ -116,7 +128,7 @@ export function renderKite(target,kite){
  skin.append(svgNode(doc,'path',{d:draw.body,fill:draw.fill}))
  for(const {tag,...attrs} of draw.parts)skin.append(svgNode(doc,tag,attrs))
  const details=svgNode(doc,'g',{'clip-path':`url(#${clipId})`})
- details.append(svgNode(doc,'path',{d:'M0 -90V90M-100 -8H100',fill:'none',stroke:'#67432a','stroke-opacity':.48,'stroke-width':1.6}))
+ details.append(...inkLines(draw.body).map(({tag,...attrs})=>svgNode(doc,tag,attrs)))
  const outline=svgNode(doc,'path',{d:draw.body,fill:'none',stroke:'#68422e','stroke-width':2.5,'stroke-linejoin':'round'})
  const tail=svgNode(doc,'g',{'data-tail-anchor':draw.tailAnchor})
  tail.append(...draw.tail.map(({tag,...attrs})=>svgNode(doc,tag,attrs)))
@@ -143,7 +155,7 @@ export function kiteCardSvg(value){
 <g fill="#402c20"><text x="72" y="77" font-family="Arial,sans-serif" font-size="19" letter-spacing="3">CÁI BANG CHANNEL  ·  HỘI LÀNG</text><text x="68" y="137" font-family="Georgia,serif" font-size="64" font-weight="700">Thiệp diều</text></g>
 <path d="M641 125H1128" stroke="#a58150" stroke-width="1"/><g transform="translate(1082 56)"><rect width="46" height="46" rx="1" fill="#9d3d2e" transform="rotate(5 23 23)"/><rect x="4" y="4" width="38" height="38" fill="none" stroke="#f4dfb9" transform="rotate(5 23 23)"/><text x="23" y="19" text-anchor="middle" fill="#fff0d0" font-family="Georgia,serif" font-size="12" font-weight="700">Cái</text><text x="23" y="33" text-anchor="middle" fill="#fff0d0" font-family="Georgia,serif" font-size="12" font-weight="700">Bang</text></g>
 <g clip-path="url(#card-field-clip)"><rect x="72" y="162" width="516" height="505" fill="url(#card-sky)"/><circle cx="495" cy="239" r="43" fill="#f6dfa8"/><path d="M72 382Q130 305 218 373T368 359Q455 287 588 385V667H72Z" fill="#899e88"/><path d="M72 445Q161 379 275 432T454 417Q522 376 588 426V667H72Z" fill="#6f8a69"/><path d="M72 500Q188 453 319 504T588 482V667H72Z" fill="#bba963"/><path d="M72 551Q190 518 326 558T588 544M72 611Q214 571 357 615T588 604" fill="none" stroke="#897b47" stroke-width="2" opacity=".65"/><path d="M330 300Q367 429 494 650" fill="none" stroke="#59462d" stroke-width="2" opacity=".75"/>
-<g id="kite-card-design" transform="translate(330 300) scale(1.7)"><g data-tail-anchor="${draw.tailAnchor}">${tail}</g><g clip-path="url(#card-kite-clip)"><path d="${body}" fill="${fill}"/>${parts}</g><g clip-path="url(#card-kite-clip)"><path d="M0 -90V90M-100 -8H100" fill="none" stroke="#67432a" stroke-opacity="0.48" stroke-width="1.6"/></g><path d="${body}" fill="none" stroke="#68422e" stroke-width="2.5" stroke-linejoin="round"/></g></g>
+<g id="kite-card-design" transform="translate(330 300) scale(1.7)"><g data-tail-anchor="${draw.tailAnchor}">${tail}</g><g clip-path="url(#card-kite-clip)"><path d="${body}" fill="${fill}"/>${parts}</g><g clip-path="url(#card-kite-clip)">${inkLines(draw.body).map(cardNode).join("")}</g><path d="${body}" fill="none" stroke="#68422e" stroke-width="2.5" stroke-linejoin="round"/></g></g>
 <rect x="72" y="162" width="516" height="505" rx="4" fill="none" stroke="#88633c" stroke-width="2"/>
 <g fill="#402c20"><text x="640" y="196" font-family="Georgia,serif" font-size="31" font-weight="700">Một cánh diều,</text><text x="640" y="234" font-family="Georgia,serif" font-size="31" font-weight="700">một khoảng trời.</text><path d="M640 262H1128" stroke="#b48b57" stroke-width="1"/>
 <text x="640" y="303" font-family="Arial,sans-serif" font-size="17" letter-spacing="3" font-weight="700">MÃ MẪU DIỀU</text><rect x="640" y="323" width="488" height="91" rx="3" fill="#f8edcf" stroke="#987040" stroke-width="1.5"/><text id="kite-card-code" x="884" y="379" text-anchor="middle" font-family="monospace" font-size="43" letter-spacing="1.2" font-weight="700">${label}</text>
@@ -507,16 +519,21 @@ export function installWorkshop(doc=document,win=window){
  function act(action,value){
   if(!state)return
   state=flightAction(state,action,value)
-  if(action==='reset'){paused=false;stopFrame();physics=initialPhysics(flightDesign,state);lastMetrics=-1}
+  if(action==='reset'){paused=false;stopFrame();physics=airborne();lastMetrics=-1}
   if(action==='land'){paused=false;stopFrame()}
   reflectFlight()
+ }
+ // Vào cảnh khi diều vừa đón gió, dây còn chùng nhẹ trước khi căng.
+ function airborne(){
+  const start=initialPhysics(flightDesign,state)
+  return {...start,x:state.dir*.76*start.length,z:.6*start.length}
  }
  function launchDesign(design,received=false){
   const valid=validateKite(design);if(!valid)return
   flightReturn=received?'kite-import-fly':'kite-heading'
   flightDesign={...valid};renderKite(get('flight-kite'),flightDesign);get('flight-name').textContent=received?'Mẫu diều nhận được · Đang thả thử':displayName(flightDesign)+' · Diều do bạn làm'
   const wind=initialWind(storage,doc.documentElement.classList.contains('night'));get('flight-wind-source').textContent=wind.source
-  state=initialFlight(wind.strength);params=kitePhysicsParameters(flightDesign);physics=initialPhysics(flightDesign,state);paused=false;lastMetrics=-1;stopFrame();workshop.hidden=true;flight.hidden=false;reflectFlight();get('flight-heading').focus()
+  state=initialFlight(wind.strength);params=kitePhysicsParameters(flightDesign);physics=airborne();paused=false;lastMetrics=-1;stopFrame();workshop.hidden=true;flight.hidden=false;reflectFlight();get('flight-heading').focus()
  }
  get('kite-launch').addEventListener('click',()=>launchDesign(draft))
  get('kite-share-open').addEventListener('click',()=>showSharePanel(sharePanel.hidden?'share':null))
