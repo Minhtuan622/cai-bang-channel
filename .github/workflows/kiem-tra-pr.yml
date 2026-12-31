@@ -24,6 +24,7 @@ jobs:
       - run: node --test tools/test_*.mjs
       - run: python3 -B tools/dung_trang.py
       - run: python3 -B tools/kiem_tra.py --offline
+      - run: python3 -B tools/test_loi_ghe_lang.py
       - run: node tools/test_khong_khi_lang.mjs --built
       - run: node tools/test_xuong_dieu.mjs --built
   journeys:
@@ -73,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [feedback, friends, corner, heritage, moments, to-he, tohe-porch, dong-ho, dong-ho-porch]
+        suite: [feedback, friends, corner, heritage, moments, to-he, tohe-porch, dong-ho, dong-ho-porch, wayfinding]
     steps:
       - uses: actions/checkout@v4
         with:

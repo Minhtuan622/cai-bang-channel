@@ -153,3 +153,35 @@
 [data-buoi=sang] .tranh-hoi{filter:brightness(1.07) saturate(.86)}
 [data-buoi=trua] .tranh-hoi{filter:contrast(1.07)}
 [data-buoi=chieu] .tranh-hoi{filter:sepia(.28) saturate(1.38) brightness(.93)}
+
+/* Lối ghé làng: danh mục song song với bản đồ, dùng được cả khi tắt JavaScript. */
+.loi-ghe-lang{
+ margin:clamp(36px,5vw,64px) auto 0;text-align:left;
+ padding:clamp(16px,2.7vw,30px);background:var(--giay);border-block:1px solid var(--go)
+}
+.loi-ghe-lang h2{font:600 clamp(32px,3.6vw,48px)/1.15 var(--font-display);margin:0}
+.loi-ghe-lang>p{font:400 15px/1.6 var(--font-body);margin:6px 0 18px}
+.nhom-loi-ghe{display:grid;grid-template-columns:1fr 1.1fr 1.9fr;gap:clamp(14px,2vw,24px)}
+.nhom-loi-ghe section{min-width:0}
+.nhom-loi-ghe h3{
+ font:600 25px/1.25 var(--font-display);margin:0 0 5px;
+ padding-bottom:6px;border-bottom:1px solid var(--go)
+}
+.nhom-loi-ghe ul{list-style:none;padding:0;margin:0}
+.nhom-loi-ghe section:last-child ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+.nhom-loi-ghe li{min-width:0;border-bottom:1px solid var(--rim)}
+.loi-ghe-lang a{
+ display:flex;flex-direction:column;justify-content:center;min-height:56px;
+ color:var(--text);padding:9px 6px;gap:3px;text-decoration:none;
+ scroll-margin-block:90px 16px
+}
+.loi-ghe-lang a strong{font:600 16px/1.35 var(--font-body);text-decoration:underline;text-underline-offset:3px}
+.loi-ghe-lang a small{font:400 13px/1.5 var(--font-body)}
+.loi-ghe-lang a:hover{background:color-mix(in srgb,var(--go) 12%,transparent)}
+.loi-ghe-lang a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:900px){
+ .nhom-loi-ghe{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:550px){
+ .nhom-loi-ghe section:last-child ul{grid-template-columns:1fr}
+}

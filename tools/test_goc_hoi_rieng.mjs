@@ -94,7 +94,8 @@ test('Scene contains all removable furnishings, honest local disclaimer, and dir
  }
  assert.match(page,/role="status"/);assert.match(page,/không tải lên hoặc sửa giỏ diều/)
  const hall=readFileSync(new URL('../pages/goc-vui/hoi-lang.html',import.meta.url),'utf8')
- assert.equal(hall.split('href="goc-hoi-rieng.html"').length-1,1)
+ assert.equal((hall.match(/class="diem-hoi d9" href="goc-hoi-rieng.html"/g)||[]).length,1)
+ assert.equal(hall.split('href="goc-hoi-rieng.html"').length-1,2)
 })
 
 test('The hanging thread reaches the exact upper anchor for every kite shape',()=>{
