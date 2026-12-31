@@ -50,7 +50,7 @@ try{
   }
   async function open(path){await page.goto(url(path),{waitUntil:'domcontentloaded'})}
   async function archive(path){await page.waitForURL(url(path))}
-  const row={width,height,home:false,story:false,photos:false,contribution:false}
+  const row={width,height,home:false,story:false,photos:false,contribution:false,discover:false}
   try{
    // Home: existing latest, real-dated agenda, local saved point, generated topic.
    await open('')
@@ -188,6 +188,46 @@ try{
    assert.equal(requests.filter(r=>!['GET','HEAD'].includes(r.method)).length,0,'Editorial journey made a write request')
    assert.deepEqual(errors,[],'Editorial journey page errors')
    row.contribution=true
+   // Tìm chuyện: discovery first, finite pagination, Vietnamese accent-insensitive search and exact photo link.
+   await open('');
+   await activate(page.locator('.travel-links a[href="tim-kiem.html"]'))
+   await archive('tim-kiem.html')
+   const cards=page.locator('#results .discover-card')
+   await cards.first().waitFor({state:'visible'})
+   const publicIndex=await page.evaluate(()=>fetch('data/tim-chuyen.json').then(r=>r.json()))
+   assert.ok(publicIndex.length>=52 && publicIndex.every(x=>['post','video','photo'].includes(x.type)))
+   assert.equal(await cards.count(),6)
+   assert.equal((await cards.evaluateAll(rows=>new Set(rows.map(x=>x.dataset.kind)).size)),3)
+   await fit('.discover-form');await fit('#results')
+   await page.locator('.discover').screenshot({path:resolve(out,'editorial-discover-'+width+'.png'),animations:'disabled'})
+   await activate(page.locator('#search-more'))
+   assert.equal(await cards.count(),Math.min(15,publicIndex.length))
+   await page.locator('#discover-q').fill('nguyet thuc')
+   await page.locator('#search-format').selectOption('photo')
+   await page.locator('#results .discover-card[data-kind="photo"][data-id="moon"]').waitFor({state:'visible'})
+   assert.ok((await cards.evaluateAll(rows=>rows.every(r=>r.dataset.kind==='photo'))))
+   assert.match(await page.locator('[data-id="moon"] h3').textContent(),/Nguyệt thực/)
+   assert.match(await page.locator('[data-id="moon"] .discover-meta').textContent(),/Khớp tiêu đề/)
+   await activate(page.locator('[data-id="moon"] h3 a'))
+   await page.waitForURL(url('nhat-ky-anh.html?anh=moon'))
+   await page.locator('#photo-viewer[open] img[data-photo="moon"]').waitFor({state:'visible'})
+   await page.goBack()
+   await page.waitForFunction(()=>document.getElementById('discover-q')?.value==='nguyet thuc'&&document.getElementById('search-format')?.value==='photo')
+   assert.equal(await page.locator('#discover-q').inputValue(),'nguyet thuc')
+   assert.equal(await page.locator('#search-format').inputValue(),'photo')
+   await activate(page.locator('#search-reset'))
+   await page.locator('#search-topic').selectOption('bau troi')
+   await page.locator('#results .discover-card[data-kind="photo"]').first().waitFor({state:'visible'})
+   assert.ok((await cards.evaluateAll(rows=>rows.every(r=>r.dataset.kind==='photo'))))
+   await page.locator('#discover-q').fill('zzzz-khong-co-chuyen')
+   assert.match(await page.locator('#found').textContent(),/Chưa có nội dung phù hợp/)
+   assert.equal(await cards.count(),0)
+   await activate(page.locator('#search-reset'))
+   assert.equal(await cards.count(),6)
+   assert.equal(await page.locator('#screen').count(),0)
+   assert.deepEqual(errors,[],'Discovery journey page errors')
+   row.discover=true
+
   }catch(e){row.error=e.stack||String(e);process.exitCode=1}
   finally{results.push(row);await context.close()}
  }
