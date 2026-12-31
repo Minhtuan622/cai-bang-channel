@@ -16,7 +16,11 @@ const finite=Number.isFinite
 const validId=v=>Number.isInteger(v)&&v>=1&&v<=99999
 export function defaultSheet(motif=MOTIF){return {name:'',motif:motifOf(motif)?motif:MOTIF,impressions:[],pigment:null,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}}
 export const plateOf=sheet=>PLATES[sheet.impressions.length]||null
-export function validCoverage(values){return Array.isArray(values)&&values.length===CELLS&&values.every(v=>Number.isInteger(v)&&v>=0&&v<=100)}
+export function validCoverage(values){
+ if(!Array.isArray(values)||values.length!==CELLS)return false
+ for(let i=0;i<CELLS;i++){const v=values[i];if(!Object.hasOwn(values,i)||!Number.isInteger(v)||v<0||v>100)return false}
+ return true
+}
 export function hasCoverage(values){return values.some(v=>v>0)}
 export function choosePigment(sheet,pigment){
  const plate=plateOf(sheet)
@@ -91,7 +95,7 @@ export function undoPeel(sheet){
  const layers=sheet.impressions.slice(0,-1)
  return {...sheet,impressions:layers,pigment:sheet.impressions.at(-1).pigment??null,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}
 }
-function validImpression(item,index){
+export function validateImpression(item,index){
  if(!plain(item)||item.plate!==PLATES[index]?.id||![item.dx,item.dy].every(v=>Number.isInteger(v)&&Math.abs(v)<=LIMIT)||!validCoverage(item.coverage))return null
   const layer={plate:item.plate,dx:item.dx||0,dy:item.dy||0,coverage:[...item.coverage]}
  if(Object.hasOwn(item,'pigment')){
@@ -103,7 +107,7 @@ function validImpression(item,index){
 export function validatePrint(p){
  if(!plain(p)||typeof p.name!=='string'||p.name.length>40||!motifOf(p.motif)||!Array.isArray(p.impressions)||p.impressions.length!==PLATES.length)return null
  const impressions=[]
- for(let i=0;i<p.impressions.length;i++){const layer=validImpression(p.impressions[i],i);if(!layer)return null;impressions.push(layer)}
+ for(let i=0;i<p.impressions.length;i++){const layer=validateImpression(p.impressions[i],i);if(!layer)return null;impressions.push(layer)}
  return {name:p.name,motif:p.motif,impressions}
 }
 export function hasCustomPigments(print){return Array.isArray(print?.impressions)&&print.impressions.some(layer=>layer&&typeof layer==='object'&&Object.hasOwn(layer,'pigment'))}

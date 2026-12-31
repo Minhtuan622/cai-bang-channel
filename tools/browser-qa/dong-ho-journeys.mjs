@@ -7,9 +7,10 @@ assert.ok(['127.0.0.1','[::1]','localhost'].includes(base.hostname)&&base.protoc
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})})
 const out=resolve(process.env.ARTIFACT_DIR||'_qa-browser-results');mkdirSync(out,{recursive:true})
-const key='cb-dong-ho-v1',report=[],dimensions=[[1280,900],[768,1024],[390,844],[320,740]]
+const key='cb-dong-ho-v1',draftKey='cb-dong-ho-draft-v1',report=[],dimensions=[[1280,900],[768,1024],[390,844],[320,740]]
 const sentinels={'cb-to-he-v1':'synthetic untouched tohe','cb-xuong-dieu-v1':'synthetic untouched kite','cb-goc-hoi-rieng-v1':'synthetic untouched porch','cb-so-hoi-co-tuong':'synthetic untouched game'}
 const record=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),key)
+const draftRaw=page=>page.evaluate(k=>localStorage.getItem(k),draftKey)
 try{
  for(const [width,height] of dimensions){
    const motif=width===1280||width===390?'ca-rong':'chim-sen',other=motif==='ca-rong'?'doi-chim':'sen-no'
@@ -119,6 +120,37 @@ try{
      await chooseInk('default')
      assert.equal(await palettePixels(),originalPalette,'explicit original restores exact default preview')
      if(custom)await chooseInk('cham')
+     assert.equal(await draftRaw(page),null,'choosing motif and pigment does not write a draft by default')
+     assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'false')
+     await activate(page.locator('#dh-draft-toggle'))
+     await page.waitForFunction(()=>document.getElementById('dh-draft-toggle')?.getAttribute('aria-pressed')==='true')
+     assert.ok(await draftRaw(page),'explicit opt-in starts local draft')
+     assert.equal(await record(page),null)
+     const resumeAfterReload=async state=>{
+       // Remove transient cursor overlay before comparing the exact rendered pixels.
+       await page.locator(state==='ink'?'#dh-place':'#dh-peel').focus()
+       await canvas.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+       const raw=await draftRaw(page),before=JSON.parse(raw).sheet
+       assert.equal(before.stage,state);assert.equal(before.motif,motif)
+       const board=await canvas.evaluate(c=>c.toDataURL()),preview=await page.locator('#dh-preview').evaluate(c=>c.toDataURL()),ideal=await palettePixels()
+       await page.reload({waitUntil:'domcontentloaded'})
+       await page.locator('#dh-draft-resume').waitFor({state:'visible'})
+       assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'false')
+       assert.equal(await canvas.getAttribute('data-stage'),'ink','reload must not silently restore')
+       assert.equal(await draftRaw(page),raw,'read-only reload cannot rewrite draft')
+       assert.equal(await record(page),null)
+       await activate(page.locator('#dh-draft-resume'))
+       await page.waitForFunction(()=>document.getElementById('dh-draft-toggle')?.getAttribute('aria-pressed')==='true')
+       await stage(state)
+       assert.equal(await canvas.getAttribute('data-motif'),before.motif)
+       assert.equal(await canvas.getAttribute('data-pigment'),before.pigment??'default')
+       assert.equal(await draftRaw(page),raw,'resume must preserve exact stage data')
+       await page.waitForFunction(before=>document.getElementById('dh-canvas')?.toDataURL()===before,board)
+       await page.waitForFunction(before=>document.getElementById('dh-preview')?.toDataURL()===before,preview)
+       assert.equal(await palettePixels(),ideal)
+       assert.equal(await record(page),null)
+       row[state+'Recovery']=true
+     }
      const firstImage=await page.locator('#dh-preview').evaluate(c=>c.toDataURL())
      for(let i=0;i<4;i++){
        assert.equal(await canvas.getAttribute('data-stage'),'ink')
@@ -147,6 +179,18 @@ try{
          assert.equal(asked,true)
          assert.equal(await canvas.getAttribute('data-motif'),motif)
          assert.equal(await page.locator('#dh-place').isDisabled(),false)
+         const draftBeforeSwitch=await draftRaw(page)
+         // A confirmed switch pauses recovery, retaining the previous draft
+         // until explicit Continue or Forget rather than automatically replacing it.
+         page.once('dialog',d=>d.accept())
+         await activate(page.locator('#dh-motif-list button[data-motif="'+other+'"]'))
+         await page.waitForFunction(expected=>document.getElementById('dh-canvas')?.dataset.motif===expected,other)
+         assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'false')
+         assert.equal(await draftRaw(page),draftBeforeSwitch)
+         await activate(page.locator('#dh-draft-resume'))
+         await page.waitForFunction(expected=>document.getElementById('dh-canvas')?.dataset.motif===expected,motif)
+         assert.equal(await draftRaw(page),draftBeforeSwitch)
+         await resumeAfterReload('ink')
        }
        if(touch&&i===0){await rejectedTouch(page.locator('#dh-place'));await rejectedTouch(page.locator('#dh-place'),true)}
        await activate(page.locator('#dh-place'))
@@ -173,6 +217,21 @@ try{
        if(i===0)await drag(235,225,375,225)
        else for(const y of [140,240,340,430])await drag(85,y,635,y)
        assert.equal(await page.locator('#dh-peel').isDisabled(),false)
+       if(i===1){
+         await resumeAfterReload('rub')
+         const pending=JSON.parse(await draftRaw(page)).sheet
+         assert.equal(pending.dx,8);assert.equal(pending.dy,4)
+         assert.ok(pending.ink.some(x=>x>0)&&pending.rub.some(x=>x>0))
+         assert.equal(pending.impressions.length,1)
+         // Pausing is not deletion and explicit Continue re-enables the same draft.
+         const raw=await draftRaw(page)
+         await activate(page.locator('#dh-draft-toggle'))
+         assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'false')
+         assert.equal(await draftRaw(page),raw)
+         await activate(page.locator('#dh-draft-resume'))
+         assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'true')
+         assert.equal(await draftRaw(page),raw)
+       }
        await activate(page.locator('#dh-peel'))
        await stage(i===3?'done':'ink')
        if(i===0){
@@ -183,9 +242,14 @@ try{
      }
      assert.equal(await canvas.getAttribute('data-stage'),'done')
      await page.locator('#dh-name').fill(name)
+     assert.equal(JSON.parse(await draftRaw(page)).sheet.name,name)
+     assert.equal(JSON.parse(await draftRaw(page)).sheet.stage,'done')
+     assert.equal(await record(page),null)
      await page.locator('.dh-print').screenshot({path:resolve(out,'dong-ho-final-'+width+'.png')})
      await activate(page.locator('#dh-save'));await page.waitForFunction(()=>document.getElementById('dh-status')?.textContent.includes('Đã lưu bản in'))
      const saved=await record(page);assert.equal(saved.works.length,1)
+     assert.equal(await draftRaw(page),null,'explicit successful shelf save clears only active draft')
+     assert.equal(await page.locator('#dh-draft-toggle').getAttribute('aria-pressed'),'false')
      assert.equal(saved.v,custom?2:1)
      assert.equal(saved.works[0].print.name,name)
      assert.equal(saved.works[0].print.motif,motif)
@@ -215,6 +279,7 @@ try{
      assert.equal(await canvas.getAttribute('data-motif'),other)
      assert.equal(await canvas.getAttribute('data-pigment'),'default')
      assert.deepEqual(await record(page),saved,'switching must not overwrite saved print')
+     assert.equal(await draftRaw(page),null)
      await page.reload({waitUntil:'domcontentloaded'});await page.locator('.dh-card h3').waitFor({state:'visible'})
      await activate(page.locator('.dh-card button').first());assert.equal(await canvas.getAttribute('data-stage'),'done')
      assert.equal(await page.locator('#dh-name').inputValue(),name)
@@ -222,6 +287,24 @@ try{
      await page.waitForFunction(expected=>document.getElementById('dh-preview')?.toDataURL()===expected,savedPixels)
      assert.equal(await palettePixels(),savedPalette)
      assert.deepEqual(await record(page),saved)
+     if(width===1280){
+       // Another tab opts into recovery of the same completed saved work.
+       // Saving this passive tab must not delete that tab's identical record.
+       const secondPage=await context.newPage()
+       await secondPage.goto(new URL('phuong-in-dong-ho.html',base).href,{waitUntil:'domcontentloaded'})
+       await secondPage.locator('.dh-card button').first().click()
+       await secondPage.locator('#dh-draft-toggle').click()
+       await secondPage.waitForFunction(k=>localStorage.getItem(k)!==null,draftKey)
+       await page.locator('#dh-draft-resume').waitFor({state:'visible'})
+       const passive=await draftRaw(page)
+       await activate(page.locator('#dh-save'))
+       assert.equal(await draftRaw(page),passive,'passive same-state save must not delete another tab draft')
+       await secondPage.close()
+       page.once('dialog',d=>d.accept())
+       await activate(page.locator('#dh-draft-forget'))
+       assert.equal(await draftRaw(page),null);assert.equal(await canvas.getAttribute('data-stage'),'done')
+       row.passiveOwnership=true
+     }
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal overflow after reopen')
      assert.deepEqual(errors,[]);row.ok=true
    }catch(e){row.error=e.stack||String(e);row.events=await page.evaluate(()=>window.__dhQaTrace||[]).catch(()=>[]);process.exitCode=1;await page.screenshot({path:resolve(out,'dong-ho-fail-'+width+'.png'),fullPage:true}).catch(()=>{})}

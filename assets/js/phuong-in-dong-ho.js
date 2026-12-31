@@ -3,6 +3,7 @@ import {renderPrint,renderBoard,renderMotifPreview} from './dong-ho-ve.js'
 import {MOTIF_IDS,motifOf} from './dong-ho-motifs.js'
 import {INK_IDS,inkFor} from './dong-ho-ink.js'
 import {bindWorkshopButtons} from './dong-ho-touch.js'
+import {DRAFT_KEY,readDraft,writeDraft,removeDraft} from './dong-ho-draft.js'
 const HELP={
  ink:'Miết ngang, dọc trên phần nổi của ván gỗ để chấm mực. Mực đậm dần theo lực và số lượt chấm.',
  align:'Kéo tờ giấy trên ván hoặc dùng các nút mũi tên để căn dấu. Mép xanh trùng dấu cố định là vị trí giữa.',
@@ -17,10 +18,70 @@ export function installDongHo(doc=document,win=window){
  if(!ctx||!preview){$('dh-status').textContent='Trình duyệt chưa hỗ trợ mặt bàn in.';return}
  const bind=bindWorkshopButtons(canvas.closest('main.phuong-in-dong-ho'),win)
  let storage;try{storage=win.localStorage}catch{}
+ let draft=readDraft(storage),keepDraft=false,draftNote=''
  let sheet=defaultSheet(),shelf=readShelf(storage),savedId=null,baseline=stable(sheet),stroke=null,cursor={x:WIDTH/2,y:HEIGHT/2},frame=0,shownLayers=null,shownPalette=null
  const status=msg=>$('dh-status').textContent=msg,pressure=()=>Number($('dh-pressure').value)/100,radius=()=>Number($('dh-radius').value)
  const dirty=()=>baseline!==stable(sheet)
- const safeLeave=()=>!dirty()||win.confirm('Tờ tranh đang in hoặc chưa lưu. Bạn có muốn bỏ bản đang làm không?')
+ const safeLeave=()=>!dirty()||win.confirm(keepDraft?'Tờ đang in chưa lưu vào giá. Bạn muốn chuyển sang tờ khác và tạm dừng giữ tự động không? Bản phục hồi hiện tại vẫn được giữ.':'Tờ tranh đang in hoặc chưa lưu. Bạn có muốn bỏ bản đang làm không?')
+ function renderDraft(){
+   const toggle=$('dh-draft-toggle'),resume=$('dh-draft-resume'),forget=$('dh-draft-forget'),summary=$('dh-draft-summary')
+   toggle.setAttribute('aria-pressed',String(keepDraft))
+   toggle.textContent=keepDraft?'Dừng giữ tự động':'Giữ bản đang in trên thiết bị này'
+   toggle.disabled=draft.status==='unavailable'||(!keepDraft&&draft.raw!==null)
+   resume.hidden=keepDraft||draft.status!=='ok'||!draft.sheet
+   forget.hidden=draft.raw===null||draft.status==='unavailable'
+   summary.hidden=!draft.sheet
+   if(draft.sheet){
+     const label={ink:'chấm mực',align:'căn giấy',rub:'chà giấy',done:'đã bóc đủ'}[draft.sheet.stage]
+     summary.textContent=motifOf(draft.sheet.motif).label+' · '+draft.sheet.impressions.length+'/4 lượt · '+label
+   }else summary.textContent=''
+   const msg=draftNote||(draft.status==='unavailable'?'Trình duyệt không cho lưu bản phục hồi. Bạn vẫn có thể tiếp tục in.':draft.status==='invalid'?'Bản phục hồi không đọc được. Có thể bỏ bản lỗi bằng nút Bỏ bản phục hồi; không tự ghi đè.':keepDraft?'Đang giữ bản đang in sau từng thao tác trên thiết bị này, không lưu vào giá tranh.':draft.sheet?'Có một bản phục hồi trên thiết bị này. Chọn Tiếp tục hoặc Bỏ; bản đang mở chưa bị thay đổi.':'Mặc định tắt. Bật để giữ bản đang in sau từng thao tác, riêng trên trình duyệt này; không tự lưu vào giá tranh.')
+   if($('dh-draft-status').textContent!==msg)$('dh-draft-status').textContent=msg
+ }
+ function suspendDraft(result){
+   keepDraft=false;draft=readDraft(storage)
+   draftNote=result.status==='conflict'?'Bản phục hồi vừa thay đổi ở tab khác. Đã dừng giữ tự động; tờ đang in vẫn còn trên bàn.':'Không cập nhật được bản phục hồi. Đã dừng giữ tự động; tờ đang in vẫn còn trên bàn.'
+   renderDraft()
+ }
+ function persistDraft(){
+   if(keepDraft){
+     const result=writeDraft(storage,draft.raw,sheet)
+     if(result.status!=='ok'){suspendDraft(result);return}
+     draft=result;draftNote=''
+   }
+   renderDraft()
+ }
+ // Delete only the recovery record this session still owns. The current
+ // drawing is not touched, including on conflict or localStorage denial.
+ function clearOwnedDraft(){
+   if(draft.raw===null){keepDraft=false;return true}
+   const result=removeDraft(storage,draft.raw)
+   if(result.status!=='ok'){suspendDraft(result);return false}
+   draft=result;keepDraft=false;draftNote='Đã cất bản phục hồi. Tờ tranh trên bàn không bị xóa.';return true
+ }
+ bind($('dh-draft-toggle'),()=>{
+   if(keepDraft){keepDraft=false;draftNote='Đã dừng giữ tự động. Bản phục hồi cuối cùng vẫn còn; chọn Tiếp tục hoặc Bỏ khi muốn.';renderDraft();return}
+   const current=readDraft(storage)
+   if(current.status!=='ok'||current.raw!==null){draft=current;draftNote='';renderDraft();return}
+   draft=current;keepDraft=true;draftNote='';persistDraft()
+ })
+ bind($('dh-draft-resume'),()=>{
+   const current=readDraft(storage)
+   if(current.raw!==draft.raw||current.status!=='ok'||!current.sheet){
+     draft=current;draftNote='Bản phục hồi vừa thay đổi hoặc không còn. Kiểm tra bản mới trước khi tiếp tục.';renderDraft();return
+   }
+   if(dirty()&&stable(sheet)!==stable(current.sheet)&&!win.confirm('Tiếp tục bản phục hồi sẽ thay tờ đang làm trên bàn. Bạn có muốn tiếp tục không?'))return
+   const latest=readDraft(storage)
+   if(latest.raw!==current.raw||latest.status!=='ok'||!latest.sheet){draft=latest;draftNote='Bản phục hồi vừa thay đổi. Chưa tiếp tục bản cũ; hãy kiểm tra bản mới.';renderDraft();return}
+   // A recovered draft is always detached from any saved work ID; finishing it
+   // saves a new print instead of accidentally overwriting a shelf original.
+   sheet=copy(latest.sheet);savedId=null;baseline='';cursor={x:WIDTH/2,y:HEIGHT/2}
+   draft=latest;keepDraft=true;draftNote='';update();status('Đã tiếp tục đúng bản phục hồi. Tờ này chưa được lưu vào giá tranh.')
+ })
+ bind($('dh-draft-forget'),()=>{
+   if(draft.raw===null||!win.confirm('Bỏ bản phục hồi trên thiết bị này? Tờ đang mở trên bàn vẫn giữ nguyên.'))return
+   clearOwnedDraft();renderDraft()
+ })
  function requestDraw(){
    if(frame)return
    frame=win.requestAnimationFrame(()=>{
@@ -76,11 +137,12 @@ export function installDongHo(doc=document,win=window){
    $('dh-copy').disabled=savedId===null
    if($('dh-name').value!==sheet.name)$('dh-name').value=sheet.name
    for(const id of ['dh-pressure','dh-radius'])$(id).disabled=!['ink','rub'].includes(stage)
-   requestDraw()
+   requestDraw();persistDraft()
  }
  function change(next,msg){if(next===sheet)return;sheet=next;update();if(msg)status(msg)}
  function openSheet(next,id){
    if(!safeLeave())return
+   if(keepDraft){keepDraft=false;draftNote='Đã tạm dừng giữ tự động khi chuyển tờ. Bản phục hồi của tờ trước vẫn được giữ, không thay bằng tờ mới.'}
    sheet=copy(next);savedId=id;baseline=stable(sheet);cursor={x:WIDTH/2,y:HEIGHT/2};update()
    status(id===null?'Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.':'Đã mở bản in đã lưu trên thiết bị này.')
  }
@@ -122,7 +184,7 @@ export function installDongHo(doc=document,win=window){
  bind($('dh-center'),()=>change(setRegistration(sheet,0,0),'Đã căn giấy vào dấu giữa.'))
  bind($('dh-reset-plate'),()=>{if((hasCoverage(sheet.ink)||sheet.stage!=='ink')&&!win.confirm('Lau mực và đặt lại giấy ở lượt in đang làm? Những mảng đã bóc vẫn còn.'))return;change(redoPlate(sheet),'Đã làm lại ván hiện tại.')})
  bind($('dh-undo-peel'),()=>{if(!win.confirm('Bỏ lượt in đã bóc cuối cùng và in lại ván đó?'))return;savedId=null;change(undoPeel(sheet),'Đã trở lại ván trước. Bản lưu cũ (nếu có) vẫn ở giá tranh.')})
- $('dh-name').oninput=e=>{sheet={...sheet,name:e.target.value.slice(0,40)}}
+ $('dh-name').oninput=e=>{sheet={...sheet,name:e.target.value.slice(0,40)};persistDraft()}
  function position(e){
    const r=canvas.getBoundingClientRect()
    return {x:clamp((e.clientX-r.left)*WIDTH/r.width,0,WIDTH),y:clamp((e.clientY-r.top)*HEIGHT/r.height,0,HEIGHT)}
@@ -196,7 +258,9 @@ export function installDongHo(doc=document,win=window){
    if(!saved){status('Giá tranh có thể đã đủ tám bức. Xóa một bản cũ hoặc tải PNG để giữ tác phẩm.');return}
    const next=writeShelf(storage,shelf.raw,saved.works)
    if(next.status!=='ok'){status(next.status==='conflict'?'Giá tranh vừa thay đổi ở tab khác. Đọc lại giá trước khi lưu; bản hiện tại được giữ nguyên.':'Không lưu được trên trình duyệt. Bạn vẫn có thể tải PNG.');return}
-   shelf=next;savedId=saved.id;baseline=stable(sheet);renderShelf();update();status('Đã lưu bản in trên thiết bị này.')
+   shelf=next;savedId=saved.id;baseline=stable(sheet)
+   if(keepDraft)clearOwnedDraft()
+   renderShelf();update();status('Đã lưu bản in trên thiết bị này.')
  }
  bind($('dh-save'),()=>save(false));bind($('dh-copy'),()=>save(true))
  bind($('dh-new'),()=>openSheet(defaultSheet(sheet.motif),null))
@@ -206,7 +270,14 @@ export function installDongHo(doc=document,win=window){
    else if(savedId!==null)baseline=stable({...defaultSheet(),...shelf.works.find(x=>x.id===savedId).print,stage:'done'})
    renderShelf();update();status(shelf.status==='ok'?'Đã đọc lại giá tranh, giữ nguyên bản đang mở.':'Vẫn chưa đọc được giá tranh. Bản đang mở được giữ nguyên.')
  })
- win.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)status('Giá tranh có thể đã đổi ở tab khác. Đọc lại giá trước khi lưu.')})
+ win.addEventListener('storage',e=>{
+   if(e.key===KEY||e.key===null)status('Giá tranh có thể đã đổi ở tab khác. Đọc lại giá trước khi lưu.')
+   if(e.key===DRAFT_KEY||e.key===null){
+     const latest=readDraft(storage)
+     if(keepDraft&&latest.raw!==draft.raw){suspendDraft({status:'conflict'});return}
+     if(!keepDraft){draft=latest;draftNote='';renderDraft()}
+   }
+ })
  bind($('dh-download'),()=>{
    const print=finishedPrint(sheet);if(!print)return
    try{
