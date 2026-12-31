@@ -1,7 +1,7 @@
 import {stats} from "./so-hoi.js"
 import {read} from './giu-van.js'
 const games=[...document.querySelectorAll('.diem-hoi')].map(link=>({
-  link,id:link.getAttribute('href').split('.')[0],name:link.querySelector('.co-hoi b').textContent
+  link,id:link.getAttribute('href').split('.')[0],name:link.querySelector('.co-hoi').textContent
 }))
 const resume=document.querySelector('#choi-tiep')
 const draw=document.querySelector('#boc-tham')
@@ -11,12 +11,10 @@ function update(){
   let latest=0
   for(const {link,id,name} of games){
     const saved=read(id)
-    link.querySelector('.van-do')?.remove()
+    link.classList.toggle('van-do',!!saved)
+    link.setAttribute('aria-label',saved?name+' · Chơi tiếp · '+saved.detail:name)
+    link.title=saved?'Chơi tiếp · '+saved.detail:name
     if(!saved)continue
-    const tag=document.createElement('span')
-    tag.className='van-do'
-    tag.append('Chơi tiếp',document.createElement('br'),saved.detail)
-    link.append(tag)
     if(saved.time>latest){
       latest=saved.time
       resume.href=link.href
@@ -46,11 +44,11 @@ function showBook(){
   list.replaceChildren()
   for(const {id,name} of games){
     const {count,win,loss,tie,best,duo}=stats(id)
+    if(!count)continue
     const row=document.createElement('div')
     const title=document.createElement('dt'),detail=document.createElement('dd')
     title.textContent=name
-    if(!count)detail.textContent='Chưa ghi kết quả'
-    else if(id==='nem-con'||id==='danh-dao'){
+    if(id==='nem-con'||id==='danh-dao'){
       detail.textContent=count+' ván · Kỷ lục '+best+(id==='nem-con'?'/5 lần lọt vòng':'/8 xu')
     }else if(id==='bau-cua'){
       detail.textContent=count+' lần lắc · '+win+' lời, '+tie+' hòa, '+loss+' lỗ · Cao nhất '+best+' điểm'
@@ -63,5 +61,7 @@ function showBook(){
     row.append(title,detail)
     list.append(row)
   }
+  list.previousElementSibling.textContent=list.childElementCount?
+    'Ghi lại những ván đã chơi trên trình duyệt này.':'Chơi xong ván đầu, bạn sẽ thấy kết quả ở đây.'
   list.parentElement.hidden=false
 }
