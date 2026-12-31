@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {CORNER_KEY,SAMPLE_KITE} from '../../assets/js/goc-hoi-rieng.js'
+import {CORNER_KEY,SAMPLE_KITE,defaultCorner,encodeCornerShare} from '../../assets/js/goc-hoi-rieng.js'
 import {STORAGE_KEY,defaultKite,encodeKiteDesign} from '../../assets/js/xuong-dieu.js'
 const base=new URL(process.env.BASE_URL||'http://127.0.0.1:8787')
 assert.ok(['127.0.0.1','[::1]','localhost'].includes(base.hostname)&&base.protocol==='http:'&&!base.username&&!base.password&&base.pathname==='/','Loopback QA only')
@@ -16,7 +16,8 @@ const kiteCode=encodeKiteDesign(kite),shelf=JSON.stringify({v:1,kites:[kite],sel
 const url=path=>new URL(path,base).href
 try{
  for(const [width,height] of [[1280,900],[768,1024],[390,844],[320,740]]){
-  const context=await browser.newContext({viewport:{width,height},hasTouch:width<500,reducedMotion:'reduce',colorScheme:'light',serviceWorkers:'block'})
+  const context=await browser.newContext({viewport:{width,height},hasTouch:width<500,reducedMotion:'reduce',colorScheme:'light',serviceWorkers:'block',acceptDownloads:true})
+  await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:base.origin})
   await context.route('**/*',route=>new URL(route.request().url()).origin===base.origin?route.continue():route.abort())
   await context.addInitScript(({key,shelf})=>{
    localStorage.setItem('bang-night','false')
@@ -118,6 +119,68 @@ try{
    assert.equal(await page.locator('.corner-day-view').isVisible(),false)
    await page.locator('.corner-frame').screenshot({path:resolve(out,'corner-night-'+width+'.png'),animations:'disabled'})
    row.dark=true
+   // Manual visit and direct link never write the original corner or workshop storage.
+   const beforeShare=await page.evaluate(key=>localStorage.getItem(key),CORNER_KEY)
+   const beforeKite=await page.evaluate(key=>localStorage.getItem(key),STORAGE_KEY)
+   await page.locator('#corner-lamp').selectOption('oil')
+   await activate('#corner-share-open')
+   await fit('#corner-share-dialog')
+   const ownLink=await page.locator('#corner-share-link').inputValue()
+   assert.match(ownLink,/#goc=GH1-/)
+   await activate('#corner-copy-link')
+   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),ownLink)
+   await page.locator('#corner-share-dialog button[aria-label="Đóng"]').click()
+   const friendLayout={...defaultCorner(),lamp:'paper',mat:'natural',furniture:'flowers',kite:''}
+   const friendCode=encodeCornerShare(friendLayout,false)
+   const friendLink=url('goc-hoi-rieng.html')+'#goc='+friendCode
+   await activate('#corner-visit-open');await fit('#corner-visit-dialog')
+   await page.locator('#corner-receive').fill('GH1-invalid')
+   await activate('#corner-visit-check')
+   assert.match(await page.locator('#corner-visit-status').textContent(),/không hợp lệ/)
+   await page.locator('#corner-receive').fill(friendLink)
+   await activate('#corner-visit-check')
+   assert.equal(await page.locator('#corner-visit-banner').isVisible(),true)
+   assert.equal(await page.locator('#corner-kite').isDisabled(),true)
+   assert.equal(await page.locator('.corner-day-view').isVisible(),true)
+   assert.equal(await page.locator('[data-corner-lamp="paper"]').isVisible(),true)
+   assert.equal(await page.evaluate(key=>localStorage.getItem(key),CORNER_KEY),beforeShare)
+   await activate('#corner-return')
+   assert.equal(await page.locator('#corner-lamp').inputValue(),'oil')
+   assert.equal(await page.locator('.corner-night-view').isVisible(),true)
+   assert.equal(await page.evaluate(key=>localStorage.getItem(key),CORNER_KEY),beforeShare)
+   row.visit=true
+   const guest=await context.newPage();guest.setDefaultTimeout(10000)
+   await guest.goto(friendLink,{waitUntil:'domcontentloaded'})
+   await guest.locator('#corner-visit-banner').waitFor()
+   assert.equal(await guest.locator('[data-corner-furniture="flowers"]').isVisible(),true)
+   assert.equal(await guest.locator('#corner-kite-mount').isVisible(),false)
+   // Export snapshot exactly as shown; code embeds no identifying data or external resources.
+   await guest.locator('#corner-card-open').click()
+   let downloaded=guest.waitForEvent('download')
+   await guest.locator('#corner-card-svg').click()
+   const svg=await downloaded, content=readFileSync(await svg.path(),'utf8')
+   assert.equal(svg.suggestedFilename(),'buu-thiep-goc-hien.svg')
+   assert.ok(content.includes(friendCode)&&content.includes('data:image/webp;base64,'))
+   assert.ok(!content.includes('Diều kiểm thử')&&!content.includes('dieu-1')&&!content.includes('href="assets/'))
+   await guest.waitForFunction(()=>!document.getElementById('corner-card-png').disabled)
+   if(width===1280||width===390){
+    downloaded=guest.waitForEvent('download')
+    await guest.locator('#corner-card-png').click()
+    const png=await downloaded,pixels=readFileSync(await png.path())
+    assert.equal(png.suggestedFilename(),'buu-thiep-goc-hien.png')
+    assert.deepEqual([...pixels.subarray(0,8)],[137,80,78,71,13,10,26,10])
+    assert.equal(pixels.readUInt32BE(16),1200);assert.equal(pixels.readUInt32BE(20),960)
+    await png.saveAs(resolve(out,'corner-postcard-'+width+'.png'))
+   }
+   await guest.locator('#corner-card-dialog button[aria-label="Đóng"]').click()
+   assert.equal(await guest.evaluate(key=>localStorage.getItem(key),CORNER_KEY),beforeShare)
+   assert.equal(await guest.evaluate(key=>localStorage.getItem(key),STORAGE_KEY),beforeKite)
+   await guest.locator('#corner-remix').click()
+   assert.equal(await guest.locator('#corner-visit-banner').isVisible(),false)
+   assert.equal(await guest.locator('#corner-furniture').inputValue(),'flowers')
+   assert.equal(await guest.evaluate(key=>localStorage.getItem(key),CORNER_KEY),beforeShare)
+   await guest.close()
+   row.postcard=true
    assert.deepEqual(errors,[])
   }finally{
    results.push(row)
@@ -125,5 +188,5 @@ try{
    await context.close()
   }
  }
- console.log('Góc riêng: '+results.length+' kích thước, '+results.reduce((n,r)=>n+['entry','preview','persist','readOnly','restore','conflict','dark'].filter(k=>r[k]).length,0)+'/28 hành trình.')
+ console.log('Góc riêng: '+results.length+' kích thước, '+results.reduce((n,r)=>n+['entry','preview','persist','readOnly','restore','conflict','dark','visit','postcard'].filter(k=>r[k]).length,0)+'/36 hành trình.')
 }finally{await browser.close()}
