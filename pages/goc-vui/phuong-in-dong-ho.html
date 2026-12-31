@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phường in Đông Hồ · Cái Bang Channel</title>
+<link rel="canonical" href="https://minhtuan622.github.io/cai-bang-channel/phuong-in-dong-ho.html">
+<meta name="description" content="Trải nghiệm từng lượt in mộc bản bằng chấm mực, căn giấy và chà tay.">
+<meta property="og:title" content="Phường in Đông Hồ · Cái Bang Channel">
+<meta property="og:description" content="Tự tay in họa tiết minh họa theo nghề tranh dân gian Đông Hồ.">
+<meta property="og:url" content="https://minhtuan622.github.io/cai-bang-channel/phuong-in-dong-ho.html">
+<meta property="og:image" content="https://minhtuan622.github.io/cai-bang-channel/assets/img/small/share/hoi-lang.jpg">
+<meta property="og:image:alt" content="Hội làng Cái Bang">
+<meta property="og:locale" content="vi_VN">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="assets/img/small/icon.png">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/channel.css">
+<link rel="stylesheet" href="assets/css/phuong-in-dong-ho.css">
+<script src="assets/js/menu.js" defer></script>
+<script type="module" src="assets/js/phuong-in-dong-ho.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
+</svg>
+<header class="wrap"></header>
+<main class="wrap phuong-in-dong-ho">
+<div class="dh-heading"><a href="hoi-lang.html">← Hội làng</a><p class="eyebrow">Nghề xưa · Mộc bản</p><h1>Phường in Đông Hồ</h1><p>Chấm màu lên ván, đặt giấy vào dấu định vị, xoa tay cho mực thấm rồi bóc từng lượt in.</p></div>
+<section class="dh-workshop" id="dh-workshop" aria-labelledby="dh-workshop-heading">
+<div class="dh-stage">
+<h2 id="dh-workshop-heading">Ván in của phường</h2>
+<p id="dh-stage-caption" class="dh-caption">Ván vàng · chấm mực lên phần nổi</p>
+<div class="dh-board"><canvas id="dh-canvas" width="720" height="540" tabindex="0" aria-label="Bàn in tương tác: chấm mực, đặt giấy, căn dấu và chà giấy" aria-describedby="dh-help dh-keys"></canvas></div>
+<div class="dh-controls">
+<label for="dh-pressure">Lực chấm và chà <output id="dh-pressure-label">Vừa</output></label><input id="dh-pressure" type="range" min="20" max="100" step="10" value="60">
+<label for="dh-radius">Bề rộng tay xoa <output id="dh-radius-label">Vừa</output></label><input id="dh-radius" type="range" min="42" max="114" step="12" value="78">
+</div>
+<p class="dh-note" id="dh-help">Kéo trên ván để chấm mực; một vùng được chấm nhiều lần sẽ đậm hơn.</p>
+<details class="dh-keys"><summary>Điều khiển bằng bàn phím</summary><p id="dh-keys">Đặt tiêu điểm lên mặt ván. Dùng mũi tên di chuyển điểm chấm/chà; nhấn Space để chấm hoặc chà tại điểm đó. Giữ Shift cùng mũi tên để thao tác liên tục. Ở bước căn giấy, mũi tên dịch giấy từng nấc, hay dùng các nút căn giấy bên dưới. Không cần thao tác đúng giờ.</p></details>
+</div>
+<div class="dh-panel">
+<h2>Chim bên sen</h2><p class="dh-note">Họa tiết minh họa tự thiết kế cho Hội làng, không phải bản sao tranh cổ.</p>
+<ol id="dh-plate-list" class="dh-plates" aria-label="Thứ tự các ván in"></ol>
+<div class="dh-print"><canvas id="dh-preview" width="720" height="540" role="img" aria-label="Tờ tranh sau các lượt in đã bóc"></canvas></div>
+<p id="dh-impressions" class="dh-caption">Chưa bóc lượt in nào.</p>
+<div class="dh-actions">
+<button id="dh-place" class="dh-primary" type="button" disabled>Đặt giấy</button>
+<button id="dh-rub" class="dh-primary" type="button" hidden>Bắt đầu chà giấy</button>
+<button id="dh-peel" class="dh-primary" type="button" hidden disabled>Bóc giấy</button>
+</div>
+<div id="dh-align-controls" class="dh-align" hidden>
+<h3>Căn dấu giấy</h3><p>Mép giấy và dấu góc trùng nhau khi lệch ngang, dọc bằng 0. Bạn có thể thử lệch nhẹ để thấy các mảng in không khớp nét.</p>
+<div class="dh-register">
+<button data-align="left" type="button" aria-label="Dịch giấy sang trái">←</button><button data-align="up" type="button" aria-label="Dịch giấy lên trên">↑</button><button data-align="down" type="button" aria-label="Dịch giấy xuống dưới">↓</button><button data-align="right" type="button" aria-label="Dịch giấy sang phải">→</button>
+<button id="dh-center" type="button">Căn giữa</button></div>
+<output id="dh-offset" role="status">Ngang 0 · Dọc 0</output>
+</div>
+<div class="dh-actions"><button type="button" id="dh-reset-plate">Lau ván, làm lại</button><button type="button" id="dh-undo-peel" disabled>In lại ván trước</button></div>
+<p id="dh-status" role="status"></p>
+<div class="dh-finish" id="dh-finish" hidden>
+<label for="dh-name">Tên bản in (không bắt buộc)</label><input id="dh-name" type="text" maxlength="40" autocomplete="off" placeholder="Bản in của tôi">
+<div class="dh-actions"><button class="dh-primary" id="dh-save" type="button">Lưu tranh</button><button id="dh-copy" type="button" disabled>Lưu bản sao</button><button id="dh-download" type="button">Tải PNG</button></div>
+</div>
+</div>
+</section>
+<section class="dh-shelf" aria-labelledby="dh-shelf-heading"><h2 id="dh-shelf-heading">Giá tranh</h2><p id="dh-shelf-count">0 / 8 bức tranh</p><div id="dh-gallery" class="dh-gallery"></div><div class="dh-actions"><button id="dh-new" type="button">In tờ mới</button><button id="dh-refresh" type="button">Đọc lại giá tranh</button></div><p class="dh-note">Chỉ lưu khi bạn bấm lưu; giá tranh ở trên trình duyệt này. Có thể tải PNG để giữ hình. Không cần đăng nhập và không gửi dữ liệu đi.</p></section>
+<aside class="dh-heritage"><h2>Chuyện nghề làm tranh</h2><p>Nghề tranh dân gian Đông Hồ sử dụng ván khắc, giấy và màu, in lần lượt từng mảng rồi in bản nét. Ván hiển thị đối xứng trái-phải với mặt tranh sau khi bóc giấy. Bản in ở đây chỉ giúp trải nghiệm một quy trình minh họa rút gọn, không tái hiện mọi kỹ thuật, công thức màu hay chất liệu của nghệ nhân.</p><p><a href="https://ich.unesco.org/en/USL/art-of-dong-ho-folk-woodblock-printing-01737" target="_blank" rel="noopener noreferrer">Tư liệu UNESCO về nghề in tranh dân gian Đông Hồ ↗</a><br><a href="https://vicast.org.vn/pages/detail/625/7273/BAO-CAO-KET-QUA-KIEM-KE-KHOA-HOC-NGHE-LAM-TRANH-DAN-GIAN-DONG-HO.html" target="_blank" rel="noopener noreferrer">Kiểm kê khoa học nghề làm tranh Đông Hồ ↗</a></p></aside>
+<noscript><p>Phường in cần JavaScript để in và lưu tranh.</p></noscript>
+</main>
+<footer class="wrap"><div class="wrap farewell"><p>Giang hồ tái ngộ!</p><small><img src="assets/img/small/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small><a class="loi-quan-tri" href="quan-tri.html" rel="nofollow">Tổng quản đường</a></div></footer>
+</body>
+</html>

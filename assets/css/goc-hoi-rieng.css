@@ -81,3 +81,12 @@ html #corner-scene[data-visit-theme="day"] .corner-unlit{filter:none;opacity:1}
 #corner-tohe-save{padding:8px 12px;min-height:44px;max-width:100%;font:700 14px/1.4 var(--font-body);border:1px solid var(--go);color:var(--text);background:var(--giay)}
 #corner-tohe-save:disabled{opacity:.53;cursor:default}
 #corner-tohe-status{min-height:1.4em;margin:9px 0 12px;font:600 14px/1.5 var(--font-body);overflow-wrap:anywhere}
+
+/* Giấy in nhỏ bám vách dưới cánh diều, riêng tư và nằm ngoài SVG chia sẻ. */
+#corner-print-art{position:absolute;left:4.7%;top:53.5%;width:14.1%;height:auto;pointer-events:none;transform-origin:left top;transform:skewY(-3deg) rotate(-.5deg);filter:saturate(.70) brightness(.82) contrast(.94);box-shadow:1px 2px 2px #30201666}
+.night #corner-print-art{filter:saturate(.56) brightness(.57) contrast(.94)}
+.corner-print-box{border-top:1px solid var(--rim);padding-top:16px;margin-top:16px}
+.corner-print-box h3{margin:0 0 10px;font:600 clamp(23px,2.8vw,29px)/1.2 var(--font-display)}
+#corner-print-save{padding:8px 12px;min-height:44px;max-width:100%;font:700 14px/1.4 var(--font-body);border:1px solid var(--go);color:var(--text);background:var(--giay)}
+#corner-print-save:disabled{opacity:.53;cursor:default}
+#corner-print-status{min-height:1.4em;margin:9px 0 12px;font:600 14px/1.5 var(--font-body);overflow-wrap:anywhere}
