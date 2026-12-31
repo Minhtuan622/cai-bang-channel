@@ -1,3 +1,4 @@
+import {shelfThumbnails} from './anh-gio.js'
 import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,paletteOf,sheetFromTemplate,plateOf,hasCoverage,choosePigment,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
 import {renderPrint,renderBoard,renderMotifPreview} from './dong-ho-ve.js'
 import {MOTIF_IDS,motifOf} from './dong-ho-motifs.js'
@@ -255,14 +256,15 @@ export function installDongHo(doc=document,win=window){
    if(e.shiftKey){sheet=brushLine(sheet,cursor,next,pressure(),radius());update()}
    cursor=next;requestDraw()
  })
+ const shelfImages=shelfThumbnails(win)
  function renderShelf(){
+   shelfImages.reset()
    const box=$('dh-gallery');box.replaceChildren()
    $('dh-shelf-count').textContent=shelf.status==='ok'?shelf.works.length+' / '+MAX_WORKS+' bức tranh':'Chưa đọc được giá tranh'
    if(shelf.status!=='ok'||!shelf.works.length){const p=doc.createElement('p');p.className='dh-note';p.textContent=shelf.status==='ok'?'Giá tranh còn trống. Hãy lưu tác phẩm đầu tiên khi muốn.':'Giá tranh chưa đọc được; không ghi đè dữ liệu cũ. Bạn vẫn có thể tải PNG.';box.append(p);return}
    for(const item of shelf.works){
      const card=doc.createElement('article');card.className='dh-card'
      const picture=doc.createElement('canvas');picture.width=WIDTH;picture.height=HEIGHT;picture.setAttribute('role','img');picture.setAttribute('aria-label','Bản in '+(item.print.name||item.id))
-     const c=picture.getContext('2d');if(c)renderPrint(c,item.print)
      const h=doc.createElement('h3');h.textContent=item.print.name||'Bản in '+item.id
      const label=doc.createElement('small');label.className='dh-motif-label';label.textContent='Mẫu: '+motifOf(item.print.motif).label
      const controls=doc.createElement('div');controls.className='dh-actions'
@@ -274,6 +276,7 @@ export function installDongHo(doc=document,win=window){
        hidePorchOffer();shelf=next;if(savedId===item.id){savedId=null;baseline='';update()}renderShelf();status('Đã xóa bản in khỏi giá tranh. Bản đang mở vẫn được giữ.')
      })
      controls.append(b,del);card.append(picture,h,label,controls);box.append(card)
+     shelfImages.add(picture,()=>{const c=picture.getContext('2d');if(c)renderPrint(c,item.print)})
    }
  }
  function save(asCopy=false){
