@@ -1,6 +1,7 @@
-import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,plateOf,hasCoverage,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
+import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,plateOf,hasCoverage,choosePigment,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
 import {renderPrint,renderBoard,renderMotifPreview} from './dong-ho-ve.js'
 import {MOTIF_IDS,motifOf} from './dong-ho-motifs.js'
+import {INK_IDS,inkFor} from './dong-ho-ink.js'
 import {bindWorkshopButtons} from './dong-ho-touch.js'
 const HELP={
  ink:'Miết ngang, dọc trên phần nổi của ván gỗ để chấm mực. Mực đậm dần theo lực và số lượt chấm.',
@@ -12,10 +13,11 @@ const copy=x=>JSON.parse(JSON.stringify(x)),stable=x=>JSON.stringify(x),clamp=(x
 export function installDongHo(doc=document,win=window){
  const $=id=>doc.getElementById(id),canvas=$('dh-canvas');if(!canvas)return
  const ctx=canvas.getContext('2d'),preview=$('dh-preview').getContext('2d')
+ const inkPreview=$('dh-ink-preview')?.getContext('2d')
  if(!ctx||!preview){$('dh-status').textContent='Trình duyệt chưa hỗ trợ mặt bàn in.';return}
  const bind=bindWorkshopButtons(canvas.closest('main.phuong-in-dong-ho'),win)
  let storage;try{storage=win.localStorage}catch{}
- let sheet=defaultSheet(),shelf=readShelf(storage),savedId=null,baseline=stable(sheet),stroke=null,cursor={x:WIDTH/2,y:HEIGHT/2},frame=0,shownLayers=null
+ let sheet=defaultSheet(),shelf=readShelf(storage),savedId=null,baseline=stable(sheet),stroke=null,cursor={x:WIDTH/2,y:HEIGHT/2},frame=0,shownLayers=null,shownPalette=null
  const status=msg=>$('dh-status').textContent=msg,pressure=()=>Number($('dh-pressure').value)/100,radius=()=>Number($('dh-radius').value)
  const dirty=()=>baseline!==stable(sheet)
  const safeLeave=()=>!dirty()||win.confirm('Tờ tranh đang in hoặc chưa lưu. Bạn có muốn bỏ bản đang làm không?')
@@ -36,14 +38,32 @@ export function installDongHo(doc=document,win=window){
    $('dh-motif-title').textContent=design.label
    $('dh-motif-description').textContent=design.blurb+' · Họa tiết minh họa, không phải bản sao tranh cổ.'
    for(const b of $('dh-motif-list').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.motif===sheet.motif))
+   // Display the exact inks fixed for completed layers, and the draft choice
+   // only for the current plate. Ideal preview is separate from transferred ink.
+   const pigments=Object.fromEntries(sheet.impressions.filter(layer=>layer.pigment).map(layer=>[layer.plate,layer.pigment]))
+   if(p&&sheet.pigment)pigments[p.id]=sheet.pigment
+   const signature=stable([sheet.motif,pigments])
+   if(inkPreview&&signature!==shownPalette){renderMotifPreview(inkPreview,sheet.motif,pigments);shownPalette=signature}
+   const locked=stage!=='ink'||hasCoverage(sheet.ink)
+   $('dh-ink-options').hidden=!p||p.id==='muc'
+   $('dh-ink-current').textContent=p?p.label+' · '+inkFor(sheet.motif,p.id,sheet.pigment).label:'Màu của bản in đã bóc'
+   $('dh-ink-status').textContent=!p?'Màu của bản in đã cố định. In tờ mới để chọn màu khác.':p.id==='muc'?'Bản nét đen được giữ nguyên, không đổi màu.':locked?'Mực đã chấm. Bấm Lau ván, làm lại nếu muốn chọn màu khác cho lượt này.':'Chọn màu trước khi chấm mực. Màu nguyên bản là màu của mẫu đã chọn.'
+   canvas.dataset.pigment=sheet.pigment??'default'
+   for(const b of $('dh-ink-options').querySelectorAll('button')){
+     const id=b.dataset.pigment==='default'?null:b.dataset.pigment
+     if(p){const ink=inkFor(sheet.motif,p.id,id);b.querySelector('i').style.setProperty('--dh-ink',ink.color);b.querySelector('span').textContent=id===null?'Nguyên bản':ink.label;b.setAttribute('aria-label',id===null?'Chọn màu nguyên bản':'Chọn mực '+ink.label)}
+     b.setAttribute('aria-pressed',String(id===sheet.pigment));b.disabled=!p||p.id==='muc'||locked
+   }
    $('dh-help').textContent=HELP[stage]
    $('dh-stage-caption').textContent=stage==='done'?'Tờ tranh đã hoàn tất':p.label+' · '+({ink:'chấm mực lên mặt ván đối xứng',align:'căn giấy vào dấu',rub:'chà mặt sau giấy'})[stage]
    $('dh-impressions').textContent=sheet.impressions.length===0?'Chưa bóc lượt in nào.':sheet.impressions.length===4?'Đã bóc cả bốn lượt in.':'Đã bóc '+sheet.impressions.length+' lượt in; các mảng màu đã hiện trên giấy.'
    for(const [i,li] of [...$('dh-plate-list').children].entries()){
      if(i===sheet.impressions.length)li.setAttribute('aria-current','step')
      else li.removeAttribute('aria-current')
-     li.querySelector('i').style.setProperty('--dh-pigment',design.colors[PLATES[i].id])
-     li.querySelector('small').textContent=i<sheet.impressions.length?'Đã bóc':i===sheet.impressions.length?'Đang in':'Chưa in'
+     const plateId=PLATES[i].id,ink=inkFor(sheet.motif,plateId,pigments[plateId])
+     li.querySelector('i').style.setProperty('--dh-pigment',ink.color)
+     li.querySelector('i').title=ink.label
+     li.querySelector('small').textContent=(i<sheet.impressions.length?'Đã bóc':i===sheet.impressions.length?'Đang in':'Chưa in')+(pigments[plateId]?' · '+ink.label:'')
    }
    $('dh-place').hidden=stage!=='ink';$('dh-place').disabled=!hasCoverage(sheet.ink)
    $('dh-rub').hidden=stage!=='align'
@@ -63,6 +83,13 @@ export function installDongHo(doc=document,win=window){
    if(!safeLeave())return
    sheet=copy(next);savedId=id;baseline=stable(sheet);cursor={x:WIDTH/2,y:HEIGHT/2};update()
    status(id===null?'Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.':'Đã mở bản in đã lưu trên thiết bị này.')
+ }
+ for(const id of [null,...INK_IDS]){
+   const button=doc.createElement('button');button.type='button';button.className='dh-ink-swatch';button.dataset.pigment=id??'default'
+   const swatch=doc.createElement('i');swatch.setAttribute('aria-hidden','true')
+   const label=doc.createElement('span');button.append(swatch,label)
+   bind(button,()=>change(choosePigment(sheet,id),id===null?'Đã chọn màu nguyên bản của mẫu.':'Đã chọn mực cho lượt in này.'))
+   $('dh-ink-options').append(button)
  }
  for(const id of MOTIF_IDS){
    const design=motifOf(id),button=doc.createElement('button');button.type='button';button.className='dh-motif-card';button.dataset.motif=id;button.setAttribute('aria-pressed',String(id===sheet.motif))

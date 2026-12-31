@@ -49,3 +49,16 @@
 @media(max-width:880px){.dh-motif-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.dh-motif-card strong{font-size:12px}.dh-motif-list{gap:5px}.dh-motif-card small{display:none}}
 @media(max-width:360px){.dh-motif-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Chọn mực trước khi chấm. Bảng màu và bản xem trước không che mặt ván. */
+.dh-ink-panel{padding:10px;border:1px solid var(--rim);background:var(--giay);display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,145px);gap:10px;align-items:start;margin:8px 0 12px}
+.dh-ink-choices{min-width:0}.dh-ink-choices h3{font:600 21px/1.25 var(--font-display);margin:0 0 4px}
+.dh-ink-current{margin:4px 0}.dh-ink-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.phuong-in-dong-ho .dh-ink-swatch{display:flex;gap:3px;align-items:center;flex-direction:column;justify-content:center;padding:4px;min-width:0;font-size:12px;line-height:1.2;text-align:center;border-color:var(--rim)}
+.dh-ink-swatch i{display:block;width:24px;height:16px;background:var(--dh-ink);border:1px solid #4a312c45;box-shadow:1px 1px 2px #392a2244;border-radius:1px}
+.phuong-in-dong-ho .dh-ink-swatch[aria-pressed=true]{outline:2px solid var(--go);outline-offset:-2px;background:color-mix(in srgb,var(--go) 11%,var(--giay))}
+.phuong-in-dong-ho .dh-ink-swatch[aria-pressed=true]:disabled{opacity:1}
+.dh-ink-preview{margin:0;min-width:0}.dh-ink-preview canvas{display:block;width:100%;aspect-ratio:4/3;height:auto;border:1px solid #a07f51}
+.dh-ink-preview figcaption{font-size:12px;line-height:1.4;text-align:center;color:var(--text-muted);margin:4px 0}
+@media(max-width:560px){.dh-ink-panel{grid-template-columns:minmax(0,1fr) 104px;gap:6px;padding:8px}.dh-ink-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.dh-ink-panel{grid-template-columns:minmax(0,1fr)}.dh-ink-options{grid-template-columns:repeat(3,minmax(0,1fr))}.dh-ink-preview{max-width:132px;justify-self:center}}

@@ -1,4 +1,5 @@
 import {DEFAULT_MOTIF,motifOf} from './dong-ho-motifs.js'
+import {validPigment} from './dong-ho-ink.js'
 // Mô phỏng định tính thao tác in mộc bản. Mỗi ô tích mực và lực chà độc lập.
 export const WIDTH=720,HEIGHT=540,COLS=24,ROWS=18,CELLS=COLS*ROWS,CELL=30,LIMIT=24,MAX_WORKS=8
 export const KEY='cb-dong-ho-v1',MOTIF=DEFAULT_MOTIF
@@ -13,10 +14,16 @@ const zero=()=>Array(CELLS).fill(0)
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
 const finite=Number.isFinite
 const validId=v=>Number.isInteger(v)&&v>=1&&v<=99999
-export function defaultSheet(motif=MOTIF){return {name:'',motif:motifOf(motif)?motif:MOTIF,impressions:[],ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}}
+export function defaultSheet(motif=MOTIF){return {name:'',motif:motifOf(motif)?motif:MOTIF,impressions:[],pigment:null,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}}
 export const plateOf=sheet=>PLATES[sheet.impressions.length]||null
 export function validCoverage(values){return Array.isArray(values)&&values.length===CELLS&&values.every(v=>Number.isInteger(v)&&v>=0&&v<=100)}
 export function hasCoverage(values){return values.some(v=>v>0)}
+export function choosePigment(sheet,pigment){
+ const plate=plateOf(sheet)
+ if(sheet.stage!=='ink'||!plate||plate.id==='muc'||hasCoverage(sheet.ink))return sheet
+ if(pigment!==null&&!validPigment(plate.id,pigment))return sheet
+ return sheet.pigment===pigment?sheet:{...sheet,pigment}
+}
 export function applyBrush(values,x,y,pressure=.6,radius=86){
  if(!validCoverage(values)||![x,y,pressure,radius].every(finite))return values
  if(x<0||x>WIDTH||y<0||y>HEIGHT)return values
@@ -70,8 +77,10 @@ export function peelPaper(sheet){
  if(sheet.stage!=='rub'||!plate||!hasCoverage(sheet.rub))return sheet
  const coverage=combineCoverage(sheet.ink,sheet.rub)
  if(!coverage)return sheet
- const impressions=[...sheet.impressions,{plate:plate.id,dx:sheet.dx,dy:sheet.dy,coverage}]
- return {...sheet,impressions,ink:zero(),rub:zero(),dx:0,dy:0,stage:impressions.length===PLATES.length?'done':'ink'}
+ const impression={plate:plate.id,dx:sheet.dx,dy:sheet.dy,coverage}
+ if(validPigment(plate.id,sheet.pigment))impression.pigment=sheet.pigment
+ const impressions=[...sheet.impressions,impression]
+ return {...sheet,impressions,pigment:null,ink:zero(),rub:zero(),dx:0,dy:0,stage:impressions.length===PLATES.length?'done':'ink'}
 }
 export function redoPlate(sheet){
  if(sheet.stage==='done'||!plateOf(sheet))return sheet
@@ -80,11 +89,16 @@ export function redoPlate(sheet){
 export function undoPeel(sheet){
  if(!sheet.impressions.length)return sheet
  const layers=sheet.impressions.slice(0,-1)
- return {...sheet,impressions:layers,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}
+ return {...sheet,impressions:layers,pigment:sheet.impressions.at(-1).pigment??null,ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}
 }
 function validImpression(item,index){
  if(!plain(item)||item.plate!==PLATES[index]?.id||![item.dx,item.dy].every(v=>Number.isInteger(v)&&Math.abs(v)<=LIMIT)||!validCoverage(item.coverage))return null
- return {plate:item.plate,dx:item.dx||0,dy:item.dy||0,coverage:[...item.coverage]}
+  const layer={plate:item.plate,dx:item.dx||0,dy:item.dy||0,coverage:[...item.coverage]}
+ if(Object.hasOwn(item,'pigment')){
+   if(!validPigment(item.plate,item.pigment))return null
+   layer.pigment=item.pigment
+ }
+ return layer
 }
 export function validatePrint(p){
  if(!plain(p)||typeof p.name!=='string'||p.name.length>40||!motifOf(p.motif)||!Array.isArray(p.impressions)||p.impressions.length!==PLATES.length)return null
@@ -92,6 +106,7 @@ export function validatePrint(p){
  for(let i=0;i<p.impressions.length;i++){const layer=validImpression(p.impressions[i],i);if(!layer)return null;impressions.push(layer)}
  return {name:p.name,motif:p.motif,impressions}
 }
+export function hasCustomPigments(print){return Array.isArray(print?.impressions)&&print.impressions.some(layer=>layer&&typeof layer==='object'&&Object.hasOwn(layer,'pigment'))}
 export function finishedPrint(sheet){return sheet.stage==='done'?validatePrint(sheet):null}
 export function readShelf(storage){
  if(!storage)return {status:'unavailable',raw:null,works:[]}
@@ -101,9 +116,9 @@ export function readShelf(storage){
    const invalid={status:'invalid',raw,works:[]}
    if(typeof raw!=='string'||raw.length>100000)return invalid
    let book;try{book=JSON.parse(raw)}catch{return invalid}
-   if(!plain(book)||book.v!==1||!Array.isArray(book.works)||book.works.length>MAX_WORKS)return invalid
+   if(!plain(book)||![1,2].includes(book.v)||!Array.isArray(book.works)||book.works.length>MAX_WORKS)return invalid
    const ids=new Set(),works=[]
-   for(const item of book.works){if(!plain(item)||!validId(item.id)||ids.has(item.id))return invalid;const print=validatePrint(item.print);if(!print)return invalid;ids.add(item.id);works.push({id:item.id,print})}
+   for(const item of book.works){if(!plain(item)||!validId(item.id)||ids.has(item.id))return invalid;const print=validatePrint(item.print);if(!print||(book.v===1&&hasCustomPigments(print)))return invalid;ids.add(item.id);works.push({id:item.id,print})}
    return {status:'ok',raw,works}
  }catch{return {status:'unavailable',raw:null,works:[]}}
 }
@@ -118,7 +133,9 @@ export function savePrint(shelf,print,id=null){
 export function writeShelf(storage,expected,works){
  if(!storage)return {status:'unavailable'}
  try{
-   if(storage.getItem(KEY)!==expected)return {status:'conflict'}
+   const current=readShelf(storage)
+   if(current.raw!==expected)return {status:'conflict'}
+   if(current.status!=='ok')return {status:current.status}
    if(!Array.isArray(works)||works.length>MAX_WORKS)return {status:'invalid'}
    const ids=new Set(),valid=[]
    for(const item of works){
@@ -126,7 +143,11 @@ export function writeShelf(storage,expected,works){
      const print=validatePrint(item.print);if(!print)return {status:'invalid'}
      ids.add(item.id);valid.push({id:item.id,print})
    }
-   const raw=JSON.stringify({v:1,works:valid})
+   // v2 is sticky once any custom pigment is saved. A cached older app rejects
+   // v2 rather than silently reading a v1 envelope and dropping pigment fields.
+   const version=(expected!==null&&JSON.parse(expected).v===2)||valid.some(item=>hasCustomPigments(item.print))?2:1
+   const raw=JSON.stringify({v:version,works:valid})
+   if(storage.getItem(KEY)!==expected)return {status:'conflict'}
    if(raw.length>100000)return {status:'invalid'}
    storage.setItem(KEY,raw);return storage.getItem(KEY)===raw?{status:'ok',raw,works:valid}:{status:'unavailable'}
  }catch{return {status:'unavailable'}}
