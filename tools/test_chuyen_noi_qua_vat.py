@@ -16,18 +16,18 @@ STYLE = 'assets/css/chuyen-noi-qua-vat.css'
 CONNECTIONS = {
     'xuong-dieu.html': (
         'ganh-to-he.html',
-        'https://www.vme.org.vn/vi/p/trung-thu-2022-suc-song-do-choi-dan-gian-89129.html',
+        'https://vme.vass.gov.vn/tin-tuc/trung-thu-2022-suc-song-do-choi-dan-gian-557349',
         ('2022', 'diều rô', 'tò he', 'không nhất thiết là diều rô'),
     ),
     'ganh-to-he.html': (
         'phuong-in-dong-ho.html',
-        'https://www.vme.org.vn/vi/p/khai-mac-chuong-trinh-vui-xuan-binh-ngo-2026-sac-mau-van-hoa-hung-yen-21805.html',
+        'https://vme.vass.gov.vn/tin-tuc/khai-mac-chuong-trinh-vui-xuan-binh-ngo-2026-sac-mau-van-hoa-hung-yen-559849',
         ('Bính Ngọ 2026', 'nặn tò he', 'in tranh Đông Hồ'),
     ),
     'phuong-in-dong-ho.html': (
         'xuong-dieu.html',
-        'https://vme.org.vn/content/uploads/bookstore/2023/12/21/tc-bt-nh-so-2-2020-1969972339.pdf#page=15',
-        ('2/2020', 'Chăn trâu thả diều', 'không có bản sao tranh này'),
+        'https://bvhttdl.gov.vn/Pages/chi-tiet.aspx?url=/con-trau-trong-doi-song-van-hoa-cua-nguoi-viet-2021021222520047.htm',
+        ('2021', 'Bộ Văn hóa, Thể thao và Du lịch', 'Em bé chăn trâu thả diều', 'không có bản sao tranh này'),
     ),
 }
 
@@ -86,6 +86,9 @@ class CraftConnections(unittest.TestCase):
                 self.assertIn('Chuyện nối qua vật', text)
                 for fact in facts:
                     self.assertIn(fact, text)
+                if page == 'phuong-in-dong-ho.html':
+                    self.assertNotIn('2/2020', text)
+                    self.assertNotIn('được in khi trải nghiệm tại Bảo tàng', text)
                 # Chỉ có chữ và liên kết; không điều khiển trò chơi hay buộc mở.
                 for tag, attrs in card['tags']:
                     self.assertIn(tag, ('summary', 'p', 'a', 'cite'))
