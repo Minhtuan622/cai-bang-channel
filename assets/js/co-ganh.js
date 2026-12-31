@@ -1,3 +1,4 @@
+import {save,restoreBoard} from './giu-van.js'
 // Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
 const directions=[-5,5,-1,1,-6,6,-4,4]
 const links=Array.from({length:25},(_,i)=>directions.slice(0,i%2?4:8).map(d=>i+d)
@@ -88,7 +89,7 @@ if(typeof document!=='undefined'){
     }
     log.scrollTop=log.scrollHeight
   }
-  function refresh(){
+  function refresh(restoring=false){
     clearTimeout(timer)
     timer=null
     selected=null
@@ -96,6 +97,8 @@ if(typeof document!=='undefined'){
     const repeat=history.filter(t=>t.side===s.side&&t.trap===s.trap&&t.b.join()===s.b.join()).length>=3
     end=!legal(s).length?color(-s.side)+' thắng!':repeat?'Hòa · Lặp thế ba lần':''
     if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s)),640)
+    if(!restoring)save('co-ganh',!end&&history.length>1?{history,duo}:null,
+      (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
   }
   function play(m){
@@ -120,5 +123,11 @@ if(typeof document!=='undefined'){
     refresh()
   }
   get('van-moi').onclick=mode.onchange=reset
-  reset()
+  const saved=restoreBoard('co-ganh',25)
+  if(saved){
+    history=saved.history
+    duo=saved.duo
+    mode.value=duo?'two':'cpu'
+    refresh(true)
+  }else reset()
 }

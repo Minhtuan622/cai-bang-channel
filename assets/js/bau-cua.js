@@ -1,3 +1,4 @@
+import {save,read} from './giu-van.js'
 const faces=['Bầu','Cua','Tôm','Cá','Gà','Nai']
 export function payout(bets,dice){
   return bets.reduce((total,face)=>{
@@ -20,12 +21,24 @@ if(typeof document!=='undefined'){
     get('mat').append(tile)
     return tile
   })
+  let previous=[]
   function clearDice(){
+    previous=[]
     for(const die of dice){die.className='';die.textContent='?'}
     for(const tile of tiles)tile.classList.remove('trung')
     result=''
   }
-  function draw(){
+  function show(roll){
+    previous=roll
+    roll.forEach((v,i)=>{
+      dice[i].textContent=''
+      dice[i].className='hinh h'+v
+      tiles[v].classList.add('trung')
+    })
+  }
+  function draw(restoring=false){
+    if(!busy&&!restoring)save('bau-cua',balance&&(balance!==30||bets.length||previous.length)?
+      {balance,bets,previous,result}:null,(balance-bets.length)+' điểm'+(bets.length?' · Đã đặt '+bets.length:''))
     get('vi').textContent='Còn '+(balance-bets.length)+' điểm'
     get('tin').textContent=result||(bets.length?'Đã đặt '+bets.length+' điểm':'Chọn một hình để đặt điểm.')
     tiles.forEach((tile,i)=>{
@@ -56,11 +69,7 @@ if(typeof document!=='undefined'){
       await new Promise(done=>setTimeout(done,640))
       get('dia').classList.remove('lac')
     }
-    roll.forEach((v,i)=>{
-      dice[i].textContent=''
-      dice[i].className='hinh h'+v
-      tiles[v].classList.add('trung')
-    })
+    show(roll)
     const net=payout(bets,roll)-bets.length
     balance+=net
     result=roll.map(v=>faces[v]).join(' · ')+' · '+(net>0?'Thêm '+net+' điểm':net<0?'Mất '+(-net)+' điểm':'Hòa điểm')+(balance?'':' · Hết điểm, chọn Chơi lại.')
@@ -68,5 +77,13 @@ if(typeof document!=='undefined'){
     busy=false
     draw()
   }
-  draw()
+  const saved=read('bau-cua',s=>Number.isInteger(s.balance)&&s.balance>0&&s.bets.length<=s.balance&&
+    [0,3].includes(s.previous.length)&&[...s.previous,...s.bets].every(v=>faces[v]))?.data
+  if(saved){
+    balance=saved.balance
+    bets=saved.bets
+    result=saved.result
+    show(saved.previous)
+  }
+  draw(true)
 }

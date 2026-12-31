@@ -1,3 +1,4 @@
+import {save,read} from './giu-van.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
 const row = player => player ? [1,2,3,4,5] : [11,10,9,8,7]
 const start = () => ({
@@ -130,6 +131,10 @@ if(typeof document!=='undefined') {
     state=result
     last=name(player)+' rải sang '+((step===1)===(player===1)?'phải':'trái')+' · '+(gain?'+'+gain+' điểm':'Không ăn quân')
     if(state.over)last='Đã cộng dân còn lại về mỗi bên.'
+    save('o-an-quan',state.over?null:{state,duo,last},(duo?'Hai người':'Đấu máy')+' · '+state.score.join(' – '))
+    turnReady(token)
+  }
+  async function turnReady(token){
     busy=!duo && state.turn===1 && !state.over
     render(state,-1,busy?'Đang chọn ô':'')
     if(busy){
@@ -150,6 +155,7 @@ if(typeof document!=='undefined') {
     }
     version++
     duo=mode.value==='two'
+    save('o-an-quan',null)
     state=start()
     selected=null
     last=''
@@ -158,5 +164,13 @@ if(typeof document!=='undefined') {
   }
   mode.onchange=reset
   get('van-moi').onclick=reset
-  reset()
+  const saved=read('o-an-quan',({state:s,duo})=>typeof duo==='boolean'&&[0,1].includes(s.turn)&&
+    s.pits.length===12&&s.pits.every(Number.isInteger)&&s.kings.length===2&&s.score.length===2)?.data
+  if(saved){
+    state=saved.state
+    duo=saved.duo
+    last=saved.last
+    mode.value=duo?'two':'cpu'
+    turnReady(version)
+  }else reset()
 }

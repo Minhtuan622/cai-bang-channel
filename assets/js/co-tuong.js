@@ -1,3 +1,4 @@
+import {save,restoreBoard} from './giu-van.js'
 export {start, legal, after, check, targets}
 // Quân đỏ dương, đen âm. Hàng đầu tiên ở phía đen.
 const [K,A,E,H,R,C,P]=[1,2,3,4,5,6,7]
@@ -156,13 +157,15 @@ if(typeof document!=='undefined'){
     busy=false
     version++
   }
-  function refresh(){
+  function refresh(restoring=false){
     selected=null
     const {b,side}=current()
     options=legal(b,side)
     const repeated=history.filter(h=>h.side===side && h.b.join()===b.join()).length>=3
     end=!options.length?color(-side)+' thắng · '+(check(b,side)?'Chiếu bí':'Hết nước đi'):repeated?'Hòa · Lặp thế ba lần':''
     busy=!end&&!duo&&side<0
+    if(!restoring)save('co-tuong',!end&&history.length>1?{history,duo}:null,
+      (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
     if(!busy)return
     const ticket=version
@@ -212,5 +215,11 @@ if(typeof document!=='undefined'){
   }
   labels.onchange=draw
   get('van-moi').onclick=mode.onchange=reset
-  reset()
+  const saved=restoreBoard('co-tuong',90)
+  if(saved){
+    history=saved.history
+    duo=saved.duo
+    mode.value=duo?'two':'cpu'
+    refresh(true)
+  }else reset()
 }

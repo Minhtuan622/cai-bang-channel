@@ -29,6 +29,7 @@
 <script src="assets/js/lu-khach.js" defer></script>
 <script src="assets/js/le-hoi.js" defer></script>
 <link rel="stylesheet" href="assets/css/hoi-lang.css">
+<script type="module" src="assets/js/hoi-lang.js"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -38,7 +39,12 @@
 <header class="wrap"></header>
 <main class="lang wrap">
 <div class="dau-hoi"><a href="goc-vui.html">← Góc vui</a><h1>Hội làng</h1></div>
-<p>Chọn một địa điểm trên tranh hoặc một trò bên dưới.</p>
+<p>Chọn một trò trên tranh hoặc thử vận may với một lá thăm.</p>
+<div class="the-hoi" hidden>
+<a id="choi-tiep" hidden></a>
+<button id="boc-tham" type="button">Bốc thăm</button>
+<span role="status"><a id="la-tham" hidden></a></span>
+</div>
 <div class="ban-hoi">
 <div class="tranh-hoi" role="img" aria-label="Cờ tướng ở sân đình, ném còn trước cổng làng và bầu cua dưới mái quán. Phía trước là ô ăn quan dưới gốc đa, đánh đáo trên sân đất và cờ gánh bên suối."></div>
 <a class="diem-hoi d1" href="co-tuong.html">

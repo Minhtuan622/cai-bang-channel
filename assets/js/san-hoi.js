@@ -1,3 +1,4 @@
+import {save,read} from './giu-van.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
 export function throwBall(x,y,wind,t){
   return [450+(x-450)*t+wind*t*t,490+(y-490)*t-360*t*(1-t)]
@@ -55,16 +56,24 @@ if(typeof document!=='undefined'){
     shift('vat',450,con?490:510)
     get('net').setAttribute('d',con?'M450 490 Q'+(450+x)/2+' '+((490+y)/2-180)+' '+x+' '+y:'M450 510 L'+x+' '+y)
   }
-  function begin(){
+  const id=con?'nem-con':'danh-dao'
+  function begin(saved){
+    if(!saved)save(id,null)
     score=round=wind=0
     over=false
     button.textContent=title
     aim.value=0
     power.value=50
+    if(saved){
+      round=saved.round
+      score=saved.score
+      aim.value=saved.aim
+      power.value=saved.power
+    }
     if(!con){
       get('tien').replaceChildren()
       const offset=Math.round(Math.random()*36)-18
-      coins=layout(offset).map(([x,y])=>{
+      coins=(saved?.coins??layout(offset)).map(([x,y])=>{
         const el=document.createElementNS('http://www.w3.org/2000/svg','image')
         el.setAttribute('href','assets/img/muc/coin.webp')
         for(const [key,v] of Object.entries({x:x-32,y:y-32,width:64,height:64}))el.setAttribute(key,v)
@@ -72,9 +81,10 @@ if(typeof document!=='undefined'){
         return {x,y,el}
       })
     }
+    if(saved)return next(saved.message,saved)
     next('Chạm vào '+(con?'vòng để ngắm, rồi bấm Ném.':'đồng xu để ngắm, rồi bấm Đánh.'))
   }
-  function next(message){
+  function next(message,saved){
     over=round===limit||(!con&&!coins.length)
     get('diem').textContent='Điểm '+score+'/'+(con?5:8)
     get('luot').textContent=over?'Hết ván':'Lượt '+(round+1)+'/'+limit
@@ -83,14 +93,17 @@ if(typeof document!=='undefined'){
     busy=false
     power.disabled=aim.disabled=over
     button.disabled=false
-    if(over){button.textContent='Chơi lại';get('phong').textContent='';return}
+    if(over){save(id,null);button.textContent='Chơi lại';get('phong').textContent='';return}
     if(con){
       tx=round?255+Math.random()*390:345
       ty=round?124+Math.random()*140:178
       wind=[0,34,68,102,136][round]*(Math.random()<.5?-1:1)
+      if(saved)({tx,ty,wind}=saved)
       get('phong').textContent=wind?'Gió '+(wind>0?'→ ':'← ')+['','¼','½','¾','1'][round]+' vòng':'Lặng gió'
       shift('cot',tx,ty)
     }else get('phong').textContent='Còn '+coins.length+' xu'
+    if(round&&!saved)save(id,{round,score,wind,tx,ty,message,aim:aim.value,power:power.value,
+      coins:coins?.map(c=>[c.x,c.y])},'Lượt '+(round+1)+'/'+limit+' · '+score+' điểm')
     guide()
   }
   function point(e){
@@ -152,5 +165,6 @@ if(typeof document!=='undefined'){
     }
     requestAnimationFrame(frame)
   }
-  begin()
+  begin(read(id,s=>Number.isInteger(s.round)&&s.round>0&&s.round<limit&&Number.isInteger(s.score)&&
+    (con?[s.tx,s.ty,s.wind].every(Number.isFinite):s.coins.every(c=>Array.isArray(c)&&c.every(Number.isFinite))))?.data)
 }
