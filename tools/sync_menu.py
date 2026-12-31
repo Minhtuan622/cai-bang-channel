@@ -56,6 +56,7 @@ def navigation(current, prefix):
 </div>""")
     return f"""<header class="wrap">
 <a href="{prefix}./" class="logo" aria-label="Cái Bang Channel"><img src="{prefix}assets/img/small/logo.webp" alt="" width="108" height="72"><span>Cái Bang <small>Channel</small></span></a>
+<span class="le-dau" aria-hidden="true"><i></i></span>
 <div class="portals" role="navigation" aria-label="Điều hướng chính">
 <button aria-haspopup="dialog" aria-controls="giang-ho"><img alt="" src="{prefix}assets/img/muc/compass.webp">Giang hồ</button>
 <button aria-haspopup="dialog" aria-controls="hanh-trang"><img alt="" src="{prefix}assets/img/muc/bundle.webp">Hành trang</button>
