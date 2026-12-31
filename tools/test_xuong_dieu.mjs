@@ -159,7 +159,7 @@ if(process.argv.includes('--built'))test('actual built route, nine map links, un
  assert.equal(new Set(places.map(m=>m[1])).size,9)
  assert.equal(places.filter(m=>m[2]).length,6)
  for(const entry of ['ganh-to-he','xuong-dieu','goc-hoi-rieng'])assert.ok(places.some(m=>m[1]===entry+'.html'&&!m[2]))
- assert.equal((map.match(/href="xuong-dieu.html"/g)||[]).length,1);assert.match(html,/href="hoi-lang.html"/)
+ assert.equal(places.filter(m=>m[1]==='xuong-dieu.html').length,1);assert.equal((map.match(/href="xuong-dieu.html"/g)||[]).length,2);assert.match(html,/href="hoi-lang.html"/)
  for(const id of ['flight-line','flight-steer'])assert.match(html,new RegExp(`id="${id}" type="range"`))
  assert.ok(!html.includes('assets/js/am-canh.js')&&!html.includes('assets/js/le-hoi.js')&&!html.includes('assets/js/lu-khach.js'))
  for(const id of ['flight-tether-state','flight-load','flight-load-value','kite-share-open','kite-receive-open','kite-share-panel','kite-share-code','kite-share-copy','kite-card-download','kite-card-svg','kite-card-status','kite-receive-panel','kite-import-code','kite-import-check','kite-import-result','kite-import-preview','kite-import-fly','kite-import-remix','kite-remix-back'])assert.equal((html.match(new RegExp('id=\"'+id+'\"','g'))||[]).length,1)

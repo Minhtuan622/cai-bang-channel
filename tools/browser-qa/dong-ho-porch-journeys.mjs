@@ -46,7 +46,7 @@ try{
   })
   try{
    await page.goto(url('hoi-lang.html'),{waitUntil:'domcontentloaded'})
-   await activate('main a[href="goc-hoi-rieng.html"]')
+   await activate('.diem-hoi[href="goc-hoi-rieng.html"]')
    await page.waitForURL(url('goc-hoi-rieng.html'))
    await page.locator('#corner-print option[value="saved-8"]').waitFor({state:'attached'})
    assert.equal(await page.locator('#corner-print-box').isVisible(),true)

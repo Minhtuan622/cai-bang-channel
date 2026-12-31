@@ -40,7 +40,7 @@ try{
   })
   try{
    await page.goto(url('hoi-lang.html'),{waitUntil:'domcontentloaded'})
-   await activate('main a[href="goc-hoi-rieng.html"]')
+   await activate('.diem-hoi[href="goc-hoi-rieng.html"]')
    await page.waitForURL(url('goc-hoi-rieng.html'))
    await page.locator('#corner-tohe option[value="saved-5"]').waitFor({state:'attached'})
    assert.equal(await page.locator('#corner-tohe-box').isVisible(),true)
