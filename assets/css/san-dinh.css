@@ -310,3 +310,8 @@ main[data-san] #bai #net{stroke-width:7}
  main[data-san] :is(.nen-san,#bai){width:min(100%,var(--pov-max));margin:0 auto}
  main[data-san] .dieu-khien{position:relative;width:min(100%,var(--pov-max));justify-self:center;margin:0;z-index:1}
 }
+
+/* Ưu tiên thấy đủ hai hàng quân và tay người chơi ngay trên màn hình máy tính. */
+@media(min-width:981px){
+ main[data-san="co-tuong"]{--pov-max:min(660px,max(360px,calc(80dvh - 202px)))}
+}

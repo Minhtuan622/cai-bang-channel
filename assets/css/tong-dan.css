@@ -14,3 +14,9 @@
 
 #chuyen-moi.home-only-recent{grid-template-columns:minmax(0,1fr)}
 #chuyen-moi.home-only-recent .home-doc-recent{border:0;margin:0;padding:0}
+
+/* Nút xem toàn chiều rộng không để nét mực trang trí vượt ra ngoài khối. */
+@media(max-width:540px){
+ #chuyen-moi .row .watch::before{inset-inline:0}
+ #chuyen-moi>div,#chuyen-moi .row{min-width:0}
+}

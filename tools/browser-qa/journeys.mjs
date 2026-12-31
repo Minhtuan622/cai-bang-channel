@@ -70,9 +70,8 @@ try{
    await stage.waitFor()
    await page.locator('.khong-khi-lang').waitFor()
    assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('night')),night)
-   const readout=await page.locator('.khong-khi-lang').textContent()
-   assert.match(readout,/Giờ làng 15:05 \(Việt Nam\)/)
-   assert.match(readout,night?/cảnh đêm.*Trăng sao.*Cảnh bạn chọn/:/cảnh chiều.*Mưa nhẹ.*Cảnh bạn chọn/)
+   assert.equal(await page.locator('.khong-khi-lang .gio-lang').textContent(),`Giờ làng 15:05 (Việt Nam) · Cảnh ${night?'đêm':'chiều'}`)
+   assert.equal(await page.locator('.khong-khi-lang .troi-lang').textContent(),`${night?'Trăng sao':'Mưa nhẹ'} · Cảnh bạn chọn`)
    assert.equal(await game.locator('.khong-khi-canh').evaluate(e=>getComputedStyle(e).pointerEvents),'none')
    assert.equal(await game.locator('.khong-khi-canh').evaluate(e=>getComputedStyle(e,'::before').pointerEvents),'none')
    const picture=await stage.evaluate(e=>getComputedStyle(e,'::before').backgroundImage)
@@ -195,6 +194,10 @@ try{
    await game.waitFor()
    assert.equal(await resultsState(page,id),null)
    row.day=await checkScene(false)
+   if(id==='co-tuong'&&width>=981&&height>=900){
+    const bounds=await stage.boundingBox()
+    assert.ok(bounds&&bounds.y+bounds.height<=height+2,'Desktop chess should show the whole stage without scrolling: '+JSON.stringify(bounds))
+   }
    row.geometry=await geometry()
    await stage.screenshot({path:resolve(resultDir,key+'-day.png'),animations:'disabled'})
    if(width!==320)await game.screenshot({path:resolve(resultDir,key+'-day-layout.png'),animations:'disabled'})
