@@ -49,7 +49,15 @@ try{
    assert.equal(await page.locator('#corner-kite').inputValue(),SAMPLE_KITE)
    assert.equal(await page.locator('#corner-kite-mount').isVisible(),true)
    assert.equal(await page.locator('#corner-kite-art path').count()>0,true)
+   const decodedArtwork=await page.locator('#corner-scene image').evaluateAll(async nodes=>{
+    const list=await Promise.all(nodes.map(async n=>{const image=new Image();image.src=n.getAttribute('href');await image.decode();return [image.naturalWidth,image.naturalHeight,n.getAttribute('href')]}))
+    return list
+   })
+   assert.ok(decodedArtwork.length>=12&&decodedArtwork.every(([w,h])=>w>0&&h>0),'Every painted furnishing must decode')
+   const oldThread=await page.locator('#corner-kite-thread').getAttribute('d')
    await page.locator('#corner-kite').selectOption(kiteCode)
+   assert.ok((await page.locator('#corner-kite-thread').getAttribute('d')).startsWith('M118 10Q'))
+   assert.notEqual(await page.locator('#corner-kite-thread').getAttribute('d'),oldThread)
    await page.locator('#corner-lamp').selectOption('paper')
    await page.locator('#corner-mat').selectOption('indigo')
    await page.locator('#corner-furniture').selectOption('flowers')

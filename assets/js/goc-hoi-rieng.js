@@ -49,6 +49,38 @@ export function cornerKites(storage,current){
  if(current&&decodeKiteDesign(current)&&!seen.has(current))options.push({code:current,label:'Mẫu đang treo · không còn trong giỏ'})
  return {options,status:shelf.status,count:shelf.book.kites.length}
 }
+// Móc treo luôn chạm đúng đỉnh của từng hình diều được dựng bằng renderKite.
+export function cornerKiteThread(shape){
+ const top={diamond:-72,swallow:-48,delta:-73}[shape]
+ if(!Number.isFinite(top))return ''
+ const angle=-7*Math.PI/180,scale=.80
+ const x=118-top*Math.sin(angle)*scale,y=105+top*Math.cos(angle)*scale
+ return 'M118 10Q116 '+(y-10).toFixed(1)+' '+x.toFixed(1)+' '+y.toFixed(1)
+}
+const CORNER_KITE_PAPER=Object.freeze({
+ diamond:{file:'dieu-thoi.webp',x:-69,y:-74,width:138,height:148},
+ swallow:{file:'dieu-en.webp',x:-88,y:-67,width:176,height:101},
+ delta:{file:'dieu-tam-giac.webp',x:-87,y:-75,width:174,height:123}
+})
+export function inkKite(target,design,doc){
+ renderKite(target,design)
+ const clip='url(#kite-clip-'+target.id+')'
+ // Các nét khung số nhường chỗ cho lớp giấy/nan tre vẽ tay, không đổi hình hay mẫu màu.
+ const clipped=Array.from(target.children).filter(n=>n.getAttribute('clip-path')===clip)
+ if(clipped[1])clipped[1].setAttribute('opacity','.18')
+ const outline=target.lastElementChild
+ outline.setAttribute('stroke-width','1.2')
+ outline.setAttribute('stroke-opacity','.45')
+ const layer=(file,attrs,opacity)=>{
+  const image=doc.createElementNS('http://www.w3.org/2000/svg','image')
+  const all={href:'assets/img/san/goc-hoi/v2/'+file,...attrs,'clip-path':clip,opacity,preserveAspectRatio:'none',style:'mix-blend-mode:multiply'}
+  for(const [key,value] of Object.entries(all))image.setAttribute(key,String(value))
+  target.append(image)
+ }
+ layer('giay-dieu.webp',{x:-93,y:-80,width:186,height:160},.55)
+ const {file,...size}=CORNER_KITE_PAPER[design.shape]
+ layer(file,size,.76)
+}
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 export function installCorner(doc=document,win=window){
  const root=doc.querySelector('.corner');if(!root)return
@@ -74,12 +106,12 @@ export function installCorner(doc=document,win=window){
   for(const key of Object.keys(controls))controls[key].value=draft[key]
   const kite=get('corner-kite-mount'),design=decodeKiteDesign(draft.kite)
   kite.toggleAttribute('hidden',!design)
-  if(design)renderKite(get('corner-kite-art'),design)
+  if(design){inkKite(get('corner-kite-art'),design,doc);get('corner-kite-thread').setAttribute('d',cornerKiteThread(design.shape))}
   else get('corner-kite-art').replaceChildren()
   for(const key of ['lamp','mat','furniture'])for(const el of root.querySelectorAll('[data-corner-'+key+']'))el.toggleAttribute('hidden',el.getAttribute('data-corner-'+key)!==draft[key])
   const glow=root.querySelector('.corner-lamp-glow')
   glow.toggleAttribute('hidden',draft.lamp==='none')
-  glow.setAttribute('transform',draft.lamp==='oil'?'translate(48 240) scale(.92)':'')
+  glow.setAttribute('transform',draft.lamp==='oil'?'translate(285 334) scale(.5)':'')
   const optic=[CORNER_OPTIONS.lamp[draft.lamp],CORNER_OPTIONS.mat[draft.mat],CORNER_OPTIONS.furniture[draft.furniture],design?'Có diều treo hiên':'Không treo diều'].join(' · ')
   get('corner-scene-desc').textContent='Hiên nhà gỗ nhìn ra đường làng. '+optic
   get('corner-caption').textContent=optic

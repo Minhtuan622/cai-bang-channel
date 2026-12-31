@@ -13,7 +13,9 @@
 #corner-scene{display:block;width:100%;height:auto;aspect-ratio:720/480;overflow:hidden;background:#cba16d}
 .corner-night-view,.corner-lamp-glow{display:none}
 .night .corner-night-view,.night .corner-lamp-glow{display:block}
-.night #corner-scene .corner-unlit:not(#corner-kite-mount){filter:brightness(.69) saturate(.72)}
+.night #corner-scene .corner-unlit:not(#corner-kite-mount){filter:brightness(.60) saturate(.66)}
+#corner-scene [data-corner-lamp]{filter:saturate(.76) brightness(.92)}
+.night #corner-scene [data-corner-lamp]{filter:saturate(.80) brightness(.94)}
 .night #corner-kite-mount{opacity:.78}
 .night .corner-day-view,.night .corner-lamp-glow[hidden]{display:none}
 .corner-figure figcaption{margin-top:10px;font:600 14px/1.55 var(--font-body);color:var(--text-muted);text-align:center;overflow-wrap:anywhere}
