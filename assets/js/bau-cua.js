@@ -1,6 +1,6 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import './ban-hoi.js'
-import {save,read} from './giu-van.js'
+import {save,read,installInvalidSaveNotice} from './giu-van.js'
 const faces=['Bầu','Cua','Tôm','Cá','Gà','Nai']
 export function payout(bets,dice){
   return bets.reduce((total,face)=>{
@@ -84,8 +84,7 @@ if(typeof document!=='undefined'){
     busy=false
     draw()
   }
-  const saved=read('bau-cua',s=>Number.isInteger(s.balance)&&s.balance>0&&s.bets.length<=s.balance&&
-    [0,3].includes(s.previous.length)&&[...s.previous,...s.bets].every(v=>faces[v]))?.data
+  const saved=read('bau-cua')?.data
   if(saved){
     balance=saved.balance
     bets=saved.bets
@@ -93,4 +92,5 @@ if(typeof document!=='undefined'){
     show(saved.previous)
   }
   draw(true)
+  installInvalidSaveNotice('bau-cua')
 }

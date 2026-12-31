@@ -13,7 +13,7 @@ function update(){
   for(const {link,id,name} of games){
     const saved=read(id)
     link.classList.toggle('van-do',!!saved)
-    link.setAttribute('aria-label',saved?name+' · Chơi tiếp · '+saved.detail:name)
+    link.setAttribute('aria-label',saved?name+' · Chơi tiếp'+(saved.detail?' · '+saved.detail:''):name)
     if(!saved)continue
     if(saved.time>latest){
       latest=saved.time
@@ -22,6 +22,7 @@ function update(){
     }
   }
   resume.hidden=!latest
+  if(!latest){resume.removeAttribute('href');resume.textContent=''}
 }
 let bag=[]
 draw.onclick=()=>{

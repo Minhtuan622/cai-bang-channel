@@ -1,6 +1,6 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import {level,replay,coach,rival,movesCode,sharedState} from './ban-hoi.js'
-import {save,restoreBoard} from './giu-van.js'
+import {save,restoreBoard,installInvalidSaveNotice} from './giu-van.js'
 import {handoff,sameMove,repeated} from './ban-bang-huu.js'
 import {momentPanel,boardMoment} from './khoanh-khac.js'
 // Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
@@ -200,6 +200,7 @@ if(typeof document!=='undefined'){
     refresh(true)
   }else reset()
   if(!special){
+    installInvalidSaveNotice('co-ganh')
     handoff('cg','Cờ gánh',handoffRules,{
       current:()=>({ready:duo&&!timer&&!end&&!board.inert&&selected===null,turns:history.slice(1).map(s=>s.last)}),
       isolated:()=>!!guest,

@@ -1,6 +1,6 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import './ban-hoi.js'
-import {save,read} from './giu-van.js'
+import {save,read,installInvalidSaveNotice} from './giu-van.js'
 import {momentPanel,shotMoment,chooseMoment} from './khoanh-khac.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
 const handX=740,handY=340
@@ -288,6 +288,6 @@ if(typeof document!=='undefined'){
     }
     requestAnimationFrame(frame)
   })
-  begin(read(id,s=>Number.isInteger(s.round)&&s.round>0&&s.round<limit&&Number.isInteger(s.score)&&
-    (con?[s.tx,s.ty,s.wind].every(Number.isFinite):s.coins.every(c=>Array.isArray(c)&&c.every(Number.isFinite))))?.data)
+  begin(read(id)?.data)
+  installInvalidSaveNotice(id)
 }
