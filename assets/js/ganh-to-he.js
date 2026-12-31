@@ -1,3 +1,4 @@
+import {shelfThumbnails} from './anh-gio.js'
 import {WIDTH,HEIGHT,MAX_PIECES,MAX_WORKS,PALETTE,KEY,defaultWork,addPiece,hit,transformPiece,editPiece,removePiece,raisePiece,colorPiece,readShelf,writeShelf,saveWork,pointIn,radiusAt} from './to-he-core.js'
 import {renderWork} from './to-he-ve.js'
 const TOOL_HELP={
@@ -56,7 +57,9 @@ export function installToHe(doc=document,win=window){
    work=copy(next);savedId=id;baseline=stable(work);undo=[];redo=[];setSelection(work.pieces.at(-1)?.id??null);update()
    status(id===null?'Mặt bàn đã sẵn sàng. Lấy bột mới để bắt đầu.':'Đã mở tác phẩm trong giỏ. Thay đổi chỉ lưu khi bạn bấm Lưu tò he.')
  }
+ const shelfImages=shelfThumbnails(win)
  function renderShelf(){
+   shelfImages.reset()
    const box=$('tohe-gallery');box.replaceChildren()
    $('tohe-shelf-count').textContent=shelf.status==='ok'?shelf.works.length+' / '+MAX_WORKS+' tác phẩm':'Chưa đọc được giỏ'
    if(shelf.status!=='ok'||!shelf.works.length){
@@ -64,7 +67,7 @@ export function installToHe(doc=document,win=window){
    }
    for(const item of shelf.works){
      const card=doc.createElement('article');card.className='tohe-card'
-     const thumb=doc.createElement('canvas');thumb.width=WIDTH;thumb.height=HEIGHT;thumb.setAttribute('role','img');thumb.setAttribute('aria-label','Tò he '+(item.work.name||item.id));const context=thumb.getContext('2d');if(context)renderWork(context,item.work)
+     const thumb=doc.createElement('canvas');thumb.width=WIDTH;thumb.height=HEIGHT;thumb.setAttribute('role','img');thumb.setAttribute('aria-label','Tò he '+(item.work.name||item.id));
      const title=doc.createElement('h3');title.textContent=item.work.name||'Tò he '+item.id
      const controls=doc.createElement('div');controls.className='tohe-actions'
      const b=doc.createElement('button');b.type='button';b.textContent='Mở';b.setAttribute('aria-label','Mở '+title.textContent);b.onclick=()=>openWork(item.work,item.id)
@@ -77,6 +80,7 @@ export function installToHe(doc=document,win=window){
        renderShelf();status('Đã bỏ tác phẩm khỏi giỏ. Bản đang nặn vẫn được giữ nếu bạn đang mở tác phẩm này.')
      }
      controls.append(b,del);card.append(thumb,title,controls);box.append(card)
+     shelfImages.add(thumb,()=>{const context=thumb.getContext('2d');if(context)renderWork(context,item.work)})
    }
  }
  function save(asCopy=false){
