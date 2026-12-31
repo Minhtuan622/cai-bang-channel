@@ -27,44 +27,44 @@ function storageFixture(){
 }
 test('only explicit save writes, isolated by game and unrelated storage untouched',()=>{
  const {records,store}=storageFixture()
- for(const id of ids)assert.deepEqual(store.read(id),{ok:true,text:''})
- for(const id of ids)assert.equal(store.save(id,' '+fixture+' '+id+' '),true)
- for(const id of ids)assert.deepEqual(store.read(id),{ok:true,text:fixture+' '+id})
- assert.equal(store.remove('o-an-quan'),true)
- assert.deepEqual(store.read('o-an-quan'),{ok:true,text:''})
- assert.equal(store.read('co-ganh').text,fixture+' co-ganh')
+ for(const id of ids)assert.deepEqual(store.snapshot(id),{ok:true,text:'',raw:null})
+ for(const id of ids)assert.equal(store.commit(id,null,' '+fixture+' '+id+' '),'ok')
+ for(const id of ids)assert.deepEqual(store.snapshot(id),{ok:true,text:fixture+' '+id,raw:fixture+' '+id})
+ assert.equal(store.commit('o-an-quan',fixture+' o-an-quan',null),'ok')
+ assert.deepEqual(store.snapshot('o-an-quan'),{ok:true,text:'',raw:null})
+ assert.equal(store.snapshot('co-ganh').text,fixture+' co-ganh')
  assert.equal(records.get('cb-hoi-v1-o-an-quan'),'unrelated fixture')
  assert.equal(records.size,6)
 })
 test('rejects invalid games, blank, overlong, non-string; never removes unrelated data',()=>{
  const {records,store}=storageFixture()
  for(const id of ['__proto__','constructor','cb-hoi-v1-o-an-quan',undefined]){
-  assert.equal(store.save(id,fixture),false)
-  assert.equal(store.remove(id),false)
-  assert.deepEqual(store.read(id),{ok:false,text:''})
+  assert.equal(store.commit(id,null,fixture),'invalid')
+  assert.equal(store.commit(id,null,null),'invalid')
+  assert.deepEqual(store.snapshot(id),{ok:false,text:'',raw:undefined})
  }
- for(const text of ['', '  \n','x'.repeat(noteLimit+1),null,3,{text:fixture}]){
-  assert.equal(store.save('co-tuong',text),false)
+ for(const text of ['', '  \n','x'.repeat(noteLimit+1),3,{text:fixture}]){
+  assert.equal(store.commit('co-tuong',null,text),'invalid')
  }
  assert.equal(records.size,1)
- assert.equal(store.save('co-tuong','x'.repeat(noteLimit)),true)
- assert.equal(store.read('co-tuong').text.length,noteLimit)
+ assert.equal(store.commit('co-tuong',null,'x'.repeat(noteLimit)),'ok')
+ assert.equal(store.snapshot('co-tuong').text.length,noteLimit)
 })
 test('blocked storage and corrupted values do not eventually appear saved or deleted',()=>{
  const blocked=memoryStore(()=>{throw new Error('denied')})
- assert.deepEqual(blocked.read('co-tuong'),{ok:false,text:''})
- assert.equal(blocked.save('co-tuong',fixture),false)
- assert.equal(blocked.remove('co-tuong'),false)
+ assert.deepEqual(blocked.snapshot('co-tuong'),{ok:false,text:'',raw:undefined})
+ assert.equal(blocked.commit('co-tuong',undefined,fixture),'unavailable')
+ assert.equal(blocked.commit('co-tuong',undefined,null),'unavailable')
  const {records,store}=storageFixture()
  records.set('cb-ky-uc-v1:co-tuong','x'.repeat(noteLimit+1))
- assert.deepEqual(store.read('co-tuong'),{ok:false,text:''})
+ assert.deepEqual(store.snapshot('co-tuong'),{ok:false,text:'',raw:'x'.repeat(noteLimit+1)})
  assert.equal(records.get('cb-ky-uc-v1:co-tuong').length,noteLimit+1)
  const partial=memoryStore(()=>({
   getItem:()=>fixture,setItem:()=>{throw new Error('Quota')},removeItem:()=>{throw new Error('denied')}
  }))
- assert.equal(partial.read('co-ganh').text,fixture)
- assert.equal(partial.save('co-ganh','draft'),false)
- assert.equal(partial.remove('co-ganh'),false)
+ assert.equal(partial.snapshot('co-ganh').text,fixture)
+ assert.equal(partial.commit('co-ganh',fixture,'draft'),'unavailable')
+ assert.equal(partial.commit('co-ganh',fixture,null),'unavailable')
 })
 
 class Element{
@@ -148,4 +148,26 @@ test('reopening a saved note reads only that game; failed clipboard selects text
  assert.deepEqual(copied,[])
  assert.ok(field.focused&&field.selected)
  assert.equal(dialog.querySelector('.ky-uc-status').textContent,'Đã chọn nội dung. Dùng lệnh Sao chép trên thiết bị của bạn.')
+})
+test('stale open note cannot overwrite or delete a newer note, and keeps its typed text',async()=>{
+ const {dialog,root,records}=harness('o-an-quan'),key='cb-ky-uc-v1:o-an-quan'
+ records.set(key,fixture)
+ mountHeritage(root)
+ const field=dialog.querySelector('textarea'),[save,,erase]=dialog.querySelectorAll('button')
+ records.set(key,'Bản mới từ tab khác')
+ field.value='Bản đang viết';await field.trigger('input')
+ await save.trigger('click')
+ assert.equal(records.get(key),'Bản mới từ tab khác')
+ assert.equal(field.value,'Bản đang viết')
+ assert.match(dialog.querySelector('.ky-uc-status').textContent,/tab khác/)
+ await erase.trigger('click');await erase.trigger('click')
+ assert.equal(records.get(key),'Bản mới từ tab khác')
+ assert.equal(field.value,'Bản đang viết')
+ assert.match(dialog.querySelector('.ky-uc-status').textContent,/tab khác/)
+})
+test('storage with silently ignored set or remove cannot report success',()=>{
+ const saveStore=memoryStore(()=>({getItem:()=>null,setItem:()=>{},removeItem:()=>{}}))
+ assert.equal(saveStore.commit('co-tuong',null,fixture),'unavailable')
+ const eraseStore=memoryStore(()=>({getItem:()=>fixture,setItem:()=>{},removeItem:()=>{}}))
+ assert.equal(eraseStore.commit('co-tuong',fixture,null),'unavailable')
 })

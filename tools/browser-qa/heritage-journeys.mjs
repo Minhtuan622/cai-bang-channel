@@ -71,6 +71,7 @@ try{
    await modal.waitFor({state:'visible'})
    await card.waitFor({state:'visible'})
   }
+  let expectedAfterReload=fixture
   try{
    await page.goto(new URL(id+'.html',base).href,{waitUntil:'domcontentloaded'})
    await openHost()
@@ -108,14 +109,48 @@ try{
    if(id==='o-an-quan')await modal.screenshot({path:resolve(out,'heritage-note-'+width+'.png'),animations:'disabled'})
    assert.deepEqual(await gameRecords(page),baseline)
    assert.ok(sourceLinks.every(link=>!outside.includes(link.href)),'Never contact source during automated preview')
+   // Two actual tabs share this game's note but not their working inputs.
+   // A stale tab must not overwrite or erase a newer saved note.
+   if(id==='o-an-quan'&&width===390&&!blocked){
+    const otherTab=await context.newPage()
+    try{
+     await otherTab.goto(new URL(id+'.html',base).href,{waitUntil:'domcontentloaded'})
+     await otherTab.locator('.tien-ich-hoi button[aria-haspopup="dialog"]').filter({hasText:/^Gặp /}).click()
+     const second=otherTab.locator('dialog.chuyen-hoi .ky-uc')
+     await second.locator('summary').click()
+     const otherField=second.locator('#ky-uc-note')
+     assert.equal(await otherField.inputValue(),fixture)
+     const newNote='Ký ức mới hơn ở thẻ thứ hai · QA'
+     await otherField.fill(newNote)
+     await second.getByRole('button',{name:'Lưu trên máy'}).click()
+     assert.equal(await memory(),newNote)
+     assert.match(await second.locator('.ky-uc-status').textContent(),/Đã lưu riêng/)
+     await page.bringToFront()
+     const working='Bản đang viết của thẻ đầu · QA'
+     await note.fill(working)
+     await activate(save)
+     assert.equal(await memory(),newNote)
+     assert.equal(await note.inputValue(),working)
+     assert.match(await status.textContent(),/tab khác/)
+     await activate(card.getByRole('button',{name:'Xóa ghi chú'}))
+     await activate(card.getByRole('button',{name:'Xác nhận xóa'}))
+     assert.equal(await memory(),newNote)
+     assert.equal(await note.inputValue(),working)
+     assert.match(await status.textContent(),/tab khác/)
+     await activate(card.getByRole('button',{name:'Chép nội dung'}))
+     await page.waitForFunction(expected=>window.__heritageClipboard.at(-1)===expected,working)
+     expectedAfterReload=newNote
+     row.staleSaveDeleteProtected=true
+    }finally{await otherTab.close()}
+   }
    // Read back after reload; deleting one note must leave the other game intact.
    if(!blocked){
     await page.reload({waitUntil:'domcontentloaded'})
     await openHost()
     await activate(card.locator('summary'))
-    assert.equal(await note.inputValue(),fixture)
+    assert.equal(await note.inputValue(),expectedAfterReload)
     await activate(card.getByRole('button',{name:'Xóa ghi chú'}))
-    assert.equal(await memory(),fixture)
+    assert.equal(await memory(),expectedAfterReload)
     await activate(card.getByRole('button',{name:'Xác nhận xóa'}))
     assert.equal(await note.inputValue(),'')
     assert.equal(await memory(),null)
