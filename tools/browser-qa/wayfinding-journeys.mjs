@@ -63,6 +63,53 @@ try{
    if(i<9)await page.keyboard.press('Tab')
   }
   await guide.screenshot({path:resolve(out,'wayfinding-'+width+'-'+(javaScriptEnabled?'js':'nojs')+'.png')})
+  // Independent optional exhibit, tested with native controls in both JS modes.
+  const exhibit=page.locator('#sac-do')
+  const summary=exhibit.locator('summary')
+  const surface=exhibit.getByRole('radio',{name:'Xem bề mặt'})
+  const section=exhibit.getByRole('radio',{name:'Soi mặt cắt'})
+  assert.equal(await exhibit.evaluate(d=>d.open),false)
+  assert.equal(await surface.isVisible(),false)
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await exhibit.evaluate(d=>d.open),true)
+  assert.equal(await surface.isChecked(),true)
+  const mats=exhibit.locator('.vat-lieu-mat'), cuts=exhibit.locator('.vat-lieu-cat')
+  assert.equal(await mats.count(),2)
+  assert.equal(await cuts.count(),2)
+  for(let i=0;i<2;i++){
+   assert.equal(await mats.nth(i).isVisible(),true)
+   assert.equal(await cuts.nth(i).isVisible(),false)
+  }
+  await surface.focus()
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await section.isChecked(),true)
+  assert.equal(await section.evaluate(a=>a===document.activeElement),true)
+  assert.ok(await section.evaluate(a=>{
+   const s=getComputedStyle(a)
+   return a.matches(':focus-visible')&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2
+  }))
+  for(let i=0;i<2;i++){
+   assert.equal(await mats.nth(i).isVisible(),false)
+   assert.equal(await cuts.nth(i).isVisible(),true)
+  }
+  assert.match(await cuts.nth(0).innerText(),/màu in, lớp điệp, nền giấy dó/)
+  assert.match(await cuts.nth(1).innerText(),/từng vắt bột/)
+  for(const loc of [summary,...await exhibit.locator('label,figure').all()]){
+   const box=await loc.boundingBox()
+   assert.ok(box&&box.x>=-1&&box.x+box.width<=width+1&&box.height>=44,JSON.stringify({width,box}))
+   assert.ok(await loc.evaluate(a=>a.scrollWidth<=a.clientWidth+1))
+  }
+  assert.deepEqual(await exhibit.locator('.vat-lieu-links a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['phuong-in-dong-ho.html','ganh-to-he.html'])
+  assert.equal(await exhibit.locator('.vat-lieu-nguon a').count(),3)
+  await exhibit.screenshot({path:resolve(out,'vat-lieu-'+width+'-'+(javaScriptEnabled?'js':'nojs')+'.png')})
+  const surfaceLabel=exhibit.locator('label[for="sac-do-mat"]')
+  if(width<500)await surfaceLabel.tap();else await surfaceLabel.click()
+  assert.equal(await surface.isChecked(),true)
+  await summary.focus();await page.keyboard.press('Enter')
+  assert.equal(await exhibit.evaluate(d=>d.open),false)
+  assert.equal(await surface.isVisible(),false)
+  assert.equal(await links.count(),10)
   for(const id of destinations){
    const target=guide.locator('a[href="'+id+'.html"]')
    const href=new URL(id+'.html',base).href
@@ -81,4 +128,4 @@ try{
  await browser.close()
  writeFileSync(resolve(out,'wayfinding-results.json'),JSON.stringify(rows,null,2))
 }
-console.log('Wayfinding: '+rows.length+' viewport/script scenarios, '+(rows.length*destinations.length)+' navigations')
+console.log('Wayfinding + material exhibit: '+rows.length+' viewport/script scenarios, '+(rows.length*destinations.length)+' navigations')
