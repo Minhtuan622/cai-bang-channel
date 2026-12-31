@@ -44,6 +44,20 @@ try{
      await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hit.x,y:hit.y,id:1,radiusX:2,radiusY:2,force:.5}]})
      await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
    }
+   const rejectedTouch=async(loc,cancel=false)=>{
+     await loc.scrollIntoViewIfNeeded()
+     const box=await loc.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2
+     assert.ok(await loc.evaluate((e,p)=>e.contains(document.elementFromPoint(p.x,p.y)),{x,y}),'rejected touch still starts on the button')
+     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1,radiusX:2,radiusY:2,force:.5}]})
+     if(cancel)await input.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
+     else{
+       await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+28,y,id:1,radiusX:2,radiusY:2,force:.5}]})
+       await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y,id:1,radiusX:2,radiusY:2,force:.5}]})
+       await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+     }
+     await loc.evaluate(e=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+     assert.equal(await canvas.getAttribute('data-stage'),'ink','canceled/swiping touch must not advance the stage')
+   }
    const stage=async expected=>{
      await page.waitForFunction(value=>document.getElementById('dh-canvas')?.dataset.stage===value,expected)
      assert.equal(await canvas.getAttribute('data-stage'),expected)
@@ -88,6 +102,7 @@ try{
          for(const y of [140,240,340,430])await drag(85,y,635,y)
        }
        assert.equal(await page.locator('#dh-place').isDisabled(),false)
+       if(touch&&i===0){await rejectedTouch(page.locator('#dh-place'));await rejectedTouch(page.locator('#dh-place'),true)}
        await activate(page.locator('#dh-place'))
        await stage('align')
        if(i===1){
@@ -99,6 +114,12 @@ try{
          await page.waitForFunction(()=>document.getElementById('dh-offset')?.textContent.includes('ngang +8 · dọc +4'))
          assert.match(await page.locator('#dh-offset').textContent(),/ngang \+8 · dọc \+4/)
          await page.locator('.dh-board').screenshot({path:resolve(out,'dong-ho-align-'+width+'.png')})
+       }else if(i===0){
+         await activate(page.locator('[data-align="right"]'))
+         await page.waitForFunction(()=>document.getElementById('dh-offset')?.textContent.includes('ngang +4 · dọc 0'))
+         // Even after a handled touch pointerup, native keyboard activation must remain intact.
+         await page.locator('#dh-center').focus();await page.locator('#dh-center').press('Enter')
+         await page.waitForFunction(()=>document.getElementById('dh-offset')?.textContent.includes('ngang 0 · dọc 0'))
        }else await activate(page.locator('#dh-center'))
        await activate(page.locator('#dh-rub'))
        await stage('rub')

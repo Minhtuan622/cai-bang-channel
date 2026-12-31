@@ -1,5 +1,6 @@
 import {WIDTH,HEIGHT,PLATES,MAX_WORKS,KEY,defaultSheet,plateOf,hasCoverage,brushSheet,brushLine,placePaper,setRegistration,startRub,peelPaper,redoPlate,undoPeel,finishedPrint,readShelf,savePrint,writeShelf} from './dong-ho-core.js'
 import {renderPrint,renderBoard} from './dong-ho-ve.js'
+import {bindWorkshopButtons} from './dong-ho-touch.js'
 const HELP={
  ink:'Miết ngang, dọc trên phần nổi của ván gỗ để chấm mực. Mực đậm dần theo lực và số lượt chấm.',
  align:'Kéo tờ giấy trên ván hoặc dùng các nút mũi tên để căn dấu. Mép xanh trùng dấu cố định là vị trí giữa.',
@@ -11,6 +12,7 @@ export function installDongHo(doc=document,win=window){
  const $=id=>doc.getElementById(id),canvas=$('dh-canvas');if(!canvas)return
  const ctx=canvas.getContext('2d'),preview=$('dh-preview').getContext('2d')
  if(!ctx||!preview){$('dh-status').textContent='Trình duyệt chưa hỗ trợ mặt bàn in.';return}
+ const bind=bindWorkshopButtons(canvas.closest('main.phuong-in-dong-ho'),win)
  let storage;try{storage=win.localStorage}catch{}
  let sheet=defaultSheet(),shelf=readShelf(storage),savedId=null,baseline=stable(sheet),stroke=null,cursor={x:WIDTH/2,y:HEIGHT/2},frame=0,shownLayers=null
  const status=msg=>$('dh-status').textContent=msg,pressure=()=>Number($('dh-pressure').value)/100,radius=()=>Number($('dh-radius').value)
@@ -60,21 +62,21 @@ export function installDongHo(doc=document,win=window){
  }
  $('dh-pressure').oninput=()=>{$('dh-pressure-label').textContent=pressure()<=.4?'Nhẹ':pressure()>=.8?'Mạnh':'Vừa';requestDraw()}
  $('dh-radius').oninput=()=>{$('dh-radius-label').textContent=radius()<=54?'Hẹp':radius()>=102?'Rộng':'Vừa';requestDraw()}
- $('dh-place').onclick=()=>change(placePaper(sheet),'Đã đặt giấy. Căn dấu trước khi chà.')
- $('dh-rub').onclick=()=>change(startRub(sheet),'Chà mặt sau của tờ giấy rồi bóc để xem mảng màu.')
- $('dh-peel').onclick=()=>{
+ bind($('dh-place'),()=>change(placePaper(sheet),'Đã đặt giấy. Căn dấu trước khi chà.'))
+ bind($('dh-rub'),()=>change(startRub(sheet),'Chà mặt sau của tờ giấy rồi bóc để xem mảng màu.'))
+ bind($('dh-peel'),()=>{
    const p=plateOf(sheet),next=peelPaper(sheet)
    if(next===sheet)return
    change(next,next.stage==='done'?'Đã bóc bản nét cuối cùng. Tờ tranh của bạn đã hoàn thành.':'Đã bóc '+p.label.toLowerCase()+'. Xem mảng màu vừa in trên tờ tranh bên cạnh, rồi chuẩn bị ván tiếp theo.')
- }
+ })
  function align(dir,amount=4){
    const delta={left:[-amount,0],right:[amount,0],up:[0,amount],down:[0,-amount]}[dir]
    if(delta)change(setRegistration(sheet,sheet.dx+delta[0],sheet.dy+delta[1]))
  }
- for(const b of doc.querySelectorAll('[data-align]'))b.onclick=()=>align(b.dataset.align)
- $('dh-center').onclick=()=>change(setRegistration(sheet,0,0),'Đã căn giấy vào dấu giữa.')
- $('dh-reset-plate').onclick=()=>{if((hasCoverage(sheet.ink)||sheet.stage!=='ink')&&!win.confirm('Lau mực và đặt lại giấy ở lượt in đang làm? Những mảng đã bóc vẫn còn.'))return;change(redoPlate(sheet),'Đã làm lại ván hiện tại.')}
- $('dh-undo-peel').onclick=()=>{if(!win.confirm('Bỏ lượt in đã bóc cuối cùng và in lại ván đó?'))return;savedId=null;change(undoPeel(sheet),'Đã trở lại ván trước. Bản lưu cũ (nếu có) vẫn ở giá tranh.')}
+ for(const b of doc.querySelectorAll('[data-align]'))bind(b,()=>align(b.dataset.align))
+ bind($('dh-center'),()=>change(setRegistration(sheet,0,0),'Đã căn giấy vào dấu giữa.'))
+ bind($('dh-reset-plate'),()=>{if((hasCoverage(sheet.ink)||sheet.stage!=='ink')&&!win.confirm('Lau mực và đặt lại giấy ở lượt in đang làm? Những mảng đã bóc vẫn còn.'))return;change(redoPlate(sheet),'Đã làm lại ván hiện tại.')})
+ bind($('dh-undo-peel'),()=>{if(!win.confirm('Bỏ lượt in đã bóc cuối cùng và in lại ván đó?'))return;savedId=null;change(undoPeel(sheet),'Đã trở lại ván trước. Bản lưu cũ (nếu có) vẫn ở giá tranh.')})
  $('dh-name').oninput=e=>{sheet={...sheet,name:e.target.value.slice(0,40)}}
  function position(e){
    const r=canvas.getBoundingClientRect()
@@ -130,13 +132,13 @@ export function installDongHo(doc=document,win=window){
      const c=picture.getContext('2d');if(c)renderPrint(c,item.print)
      const h=doc.createElement('h3');h.textContent=item.print.name||'Bản in '+item.id
      const controls=doc.createElement('div');controls.className='dh-actions'
-     const b=doc.createElement('button');b.type='button';b.textContent='Mở';b.setAttribute('aria-label','Mở '+h.textContent);b.onclick=()=>openSheet({...defaultSheet(),...item.print,stage:'done'},item.id)
-     const del=doc.createElement('button');del.type='button';del.textContent='Xóa';del.setAttribute('aria-label','Xóa '+h.textContent);del.onclick=()=>{
+     const b=doc.createElement('button');b.type='button';b.textContent='Mở';b.setAttribute('aria-label','Mở '+h.textContent);bind(b,()=>openSheet({...defaultSheet(),...item.print,stage:'done'},item.id))
+     const del=doc.createElement('button');del.type='button';del.textContent='Xóa';del.setAttribute('aria-label','Xóa '+h.textContent);bind(del,()=>{
        if(!win.confirm('Xóa bản in này khỏi giá tranh?'))return
        const next=writeShelf(storage,shelf.raw,shelf.works.filter(x=>x.id!==item.id))
        if(next.status!=='ok'){status('Không xóa được. Đọc lại giá tranh rồi thử lại.');return}
        shelf=next;if(savedId===item.id){savedId=null;baseline='';update()}renderShelf();status('Đã xóa bản in khỏi giá tranh. Bản đang mở vẫn được giữ.')
-     }
+     })
      controls.append(b,del);card.append(picture,h,controls);box.append(card)
    }
  }
@@ -150,16 +152,16 @@ export function installDongHo(doc=document,win=window){
    if(next.status!=='ok'){status(next.status==='conflict'?'Giá tranh vừa thay đổi ở tab khác. Đọc lại giá trước khi lưu; bản hiện tại được giữ nguyên.':'Không lưu được trên trình duyệt. Bạn vẫn có thể tải PNG.');return}
    shelf=next;savedId=saved.id;baseline=stable(sheet);renderShelf();update();status('Đã lưu bản in trên thiết bị này.')
  }
- $('dh-save').onclick=()=>save(false);$('dh-copy').onclick=()=>save(true)
- $('dh-new').onclick=()=>openSheet(defaultSheet(),null)
- $('dh-refresh').onclick=()=>{
+ bind($('dh-save'),()=>save(false));bind($('dh-copy'),()=>save(true))
+ bind($('dh-new'),()=>openSheet(defaultSheet(),null))
+ bind($('dh-refresh'),()=>{
    shelf=readShelf(storage)
    if(savedId!==null&&!shelf.works.some(w=>w.id===savedId)){savedId=null;baseline=''}
    else if(savedId!==null)baseline=stable({...defaultSheet(),...shelf.works.find(x=>x.id===savedId).print,stage:'done'})
    renderShelf();update();status(shelf.status==='ok'?'Đã đọc lại giá tranh, giữ nguyên bản đang mở.':'Vẫn chưa đọc được giá tranh. Bản đang mở được giữ nguyên.')
- }
+ })
  win.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)status('Giá tranh có thể đã đổi ở tab khác. Đọc lại giá trước khi lưu.')})
- $('dh-download').onclick=()=>{
+ bind($('dh-download'),()=>{
    const print=finishedPrint(sheet);if(!print)return
    try{
      const c=doc.createElement('canvas');c.width=WIDTH;c.height=HEIGHT;const g=c.getContext('2d')
@@ -171,7 +173,7 @@ export function installDongHo(doc=document,win=window){
        a.href=url;a.download='tranh-dong-ho-cai-bang.png';doc.body.append(a);a.click();a.remove();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);status('Đã yêu cầu tải hình PNG.')
      },'image/png')
    }catch{status('Không tạo được hình PNG trên trình duyệt này.')}
- }
+ })
  update();renderShelf();status('Đã đặt ván vàng. Chấm mực lên ván để bắt đầu.')
 }
 if(typeof document!=='undefined')installDongHo()

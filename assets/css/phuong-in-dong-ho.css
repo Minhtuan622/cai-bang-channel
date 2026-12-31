@@ -1,5 +1,5 @@
 .phuong-in-dong-ho{max-width:1180px;margin-bottom:58px}.phuong-in-dong-ho [hidden]{display:none!important}
-.phuong-in-dong-ho button{font:650 14px/1.35 var(--font-body);min-height:44px;max-width:100%;padding:8px 13px;border:1px solid var(--go);background:var(--bg);color:var(--text);cursor:pointer;overflow-wrap:anywhere}
+.phuong-in-dong-ho button{font:650 14px/1.35 var(--font-body);min-height:44px;max-width:100%;padding:8px 13px;border:1px solid var(--go);background:var(--bg);color:var(--text);cursor:pointer;overflow-wrap:anywhere;touch-action:manipulation}
 .phuong-in-dong-ho button:disabled{opacity:.5;cursor:default}.phuong-in-dong-ho :is(button,input,canvas,a,summary):focus-visible{outline:2px solid var(--go);outline-offset:3px}
 .dh-heading{position:relative;text-align:center;margin:26px 0 30px}.dh-heading>a{position:absolute;left:0;top:0;min-height:44px;display:flex;align-items:center;color:var(--go)}
 .dh-heading h1{font:600 clamp(39px,5.5vw,68px)/1.1 var(--font-display);margin:6px 0 12px}.dh-heading>p{max-width:60ch;margin:10px auto;line-height:1.6}

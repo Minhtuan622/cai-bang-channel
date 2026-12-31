@@ -42,7 +42,7 @@ def version_assets():
         for path, ref in consumers:
             path.write_text(path.read_text().replace(ref, f'{ref}?v={digest}'))
     for module in ('khong-khi-lang.js', 'canh-hoi.js', 'ban-hoi.js', 'so-hoi.js',
-                   'ban-bang-huu.js', 'khoanh-khac.js', 'ky-uc-tuoi-tho.js', 'xuong-dieu.js', 'goc-hoi-thiep.js', 'to-he-core.js', 'to-he-ve.js', 'goc-hoi-to-he.js', 'dong-ho-core.js', 'dong-ho-ve.js', 'goc-hoi-dong-ho.js'):
+                   'ban-bang-huu.js', 'khoanh-khac.js', 'ky-uc-tuoi-tho.js', 'xuong-dieu.js', 'goc-hoi-thiep.js', 'to-he-core.js', 'to-he-ve.js', 'goc-hoi-to-he.js', 'dong-ho-core.js', 'dong-ho-ve.js', 'dong-ho-touch.js', 'goc-hoi-dong-ho.js'):
         digest = hashlib.sha256((js / module).read_bytes()).hexdigest()[:12]
         for path in js.glob('*.js'):
             src = path.read_text()
