@@ -1,0 +1,26 @@
+/* Một góc trưng bày tĩnh, không động tới bản đồ hay xưởng nghề. */
+.trung-bay-vat-lieu{margin:18px auto 0;padding:0 clamp(14px,2.4vw,28px) 6px;border-block:1px solid var(--go);background:var(--giay);text-align:left;color:var(--text);overflow-wrap:anywhere}
+.trung-bay-vat-lieu>summary{display:list-item;box-sizing:border-box;min-height:56px;padding:12px 0;cursor:pointer;font:600 clamp(23px,2.5vw,31px)/1.25 var(--font-display)}
+.trung-bay-vat-lieu>summary::before{transition:none}
+.trung-bay-vat-lieu>summary small{display:block;margin:5px 0 0 1.4em;font:400 14px/1.5 var(--font-body);color:var(--text)}
+.trung-bay-vat-lieu>p{font:400 15px/1.6 var(--font-body);margin:8px 0 12px}
+.trung-bay-vat-lieu .vat-lieu-goc-nhin{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-width:0;margin:14px 0 10px;padding:12px;gap:4px 8px;border:1px solid var(--go);box-sizing:border-box}
+.vat-lieu-goc-nhin legend{font:600 15px/1.4 var(--font-body);padding:0 7px}
+.vat-lieu-goc-nhin input[type=radio]{width:20px;height:20px;margin:0;accent-color:var(--sunset-amber);cursor:pointer}
+.vat-lieu-goc-nhin>label{display:flex;align-items:center;min-height:44px;min-width:44px;padding:5px 4px;cursor:pointer;font:600 15px/1.4 var(--font-body)}
+.trung-bay-vat-lieu :is(summary,input,a):focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.vat-lieu-cap{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(12px,2vw,22px);margin-top:6px}
+.vat-lieu-cap figure{min-width:0;margin:0;padding:12px;border:1px solid var(--rim)}
+.vat-lieu-cap h3{font:600 22px/1.2 var(--font-display);margin:0 0 8px}
+.vat-lieu-cap svg{display:block;width:100%;max-width:240px;height:auto;margin:4px auto 8px;fill:none}
+.vat-lieu-cap p,.vat-lieu-cap figcaption{font:400 14px/1.55 var(--font-body);margin:0}
+.vat-lieu-cap figcaption{border-top:1px solid var(--rim);margin-top:10px;padding-top:9px}
+.vat-lieu-cap .vat-lieu-cat{display:none}
+#sac-do-cat:checked~.vat-lieu-cap .vat-lieu-mat{display:none}
+#sac-do-cat:checked~.vat-lieu-cap .vat-lieu-cat{display:block}
+.trung-bay-vat-lieu .vat-lieu-luu-y,.trung-bay-vat-lieu .vat-lieu-nguon{font-size:14px;line-height:1.6}
+.trung-bay-vat-lieu .vat-lieu-links{display:flex;gap:4px 20px;flex-wrap:wrap;justify-content:flex-start;margin:8px 0}
+.trung-bay-vat-lieu .vat-lieu-links a{display:flex;align-items:center;min-height:44px;padding:6px 0;font-weight:600}
+.trung-bay-vat-lieu a{text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+.trung-bay-vat-lieu a:hover{text-decoration-thickness:2px}
+@media(max-width:550px){.trung-bay-vat-lieu .vat-lieu-goc-nhin{grid-template-columns:auto minmax(0,1fr);padding:9px}.vat-lieu-cap{grid-template-columns:minmax(0,1fr)}.trung-bay-vat-lieu .vat-lieu-links{display:grid;gap:0}}
