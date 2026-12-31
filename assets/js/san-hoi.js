@@ -61,6 +61,46 @@ export function bindAimPointer(field,ready,point){
   field.onlostpointercapture=e=>{if(drag===e.pointerId)drag=null}
 }
 
+// Một chạm hợp lệ cũng kích hoạt nút khi trình duyệt không phát click sau khi kéo.
+// Giữ click chuột/bàn phím và chặn click tương thích trùng với lần chạm vừa xử lý.
+export function bindShotButton(button,fire,now=()=>performance.now()){
+  let touch=null,lastTouch=null
+  const moved=e=>Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>12
+  const remember=e=>{lastTouch={id:e.pointerId,x:e.clientX,y:e.clientY,at:now()}}
+  button.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    if(e.pointerType!=='touch'){if(e.pointerType==='mouse')lastTouch=null;return}
+    if(button.disabled||touch)return
+    lastTouch=null
+    touch={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+  }
+  button.onpointermove=e=>{if(touch?.id===e.pointerId&&moved(e))touch.moved=true}
+  button.onpointercancel=e=>{if(touch?.id===e.pointerId){remember(e);touch=null}}
+  button.onlostpointercapture=e=>{if(touch?.id===e.pointerId){remember(e);touch=null}}
+  button.onpointerup=e=>{
+    if(touch?.id!==e.pointerId)return
+    const r=button.getBoundingClientRect()
+    const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+    const valid=!touch.moved&&!moved(e)&&inside&&!button.disabled
+    remember(e)
+    touch=null
+    if(valid)fire()
+  }
+  button.onclick=e=>{
+    if(e.pointerType==='touch'&&e.isPrimary===false)return
+    if(lastTouch){
+      const recent=now()-lastTouch.at<1200
+      const compatible=e.detail>0&&Math.hypot(e.clientX-lastTouch.x,e.clientY-lastTouch.y)<=16&&
+        (!e.pointerType||e.sourceCapabilities?.firesTouchEvents)
+      if(recent&&((e.pointerType==='touch'&&e.pointerId===lastTouch.id)||compatible)){
+        lastTouch=null
+        return
+      }
+    }
+    if(!button.disabled)fire()
+  }
+}
+
 if(typeof document!=='undefined'){
   const get=id=>document.getElementById(id)
   const con=!!get('cot'),field=get('bai'),button=get('choi'),power=get('luc'),aim=get('huong')
@@ -144,7 +184,7 @@ if(typeof document!=='undefined'){
   }
   bindAimPointer(field,()=>!busy&&!over,point)
   power.oninput=aim.oninput=guide
-  button.onclick=()=>{
+  bindShotButton(button,()=>{
     if(busy)return
     if(over){begin();return}
     busy=true
@@ -187,7 +227,7 @@ if(typeof document!=='undefined'){
       setTimeout(()=>next(message),instant?0:480)
     }
     requestAnimationFrame(frame)
-  }
+  })
   begin(read(id,s=>Number.isInteger(s.round)&&s.round>0&&s.round<limit&&Number.isInteger(s.score)&&
     (con?[s.tx,s.ty,s.wind].every(Number.isFinite):s.coins.every(c=>Array.isArray(c)&&c.every(Number.isFinite))))?.data)
 }
