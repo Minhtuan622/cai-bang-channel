@@ -21,7 +21,8 @@ function unlock(){
 }
 // Va chạm ngắn, tắt dần như mõ tre, sỏi, đồng xu và trống da.
 const sounds={
-  wood:[620,.09,1],stones:[1350,.065,4],coins:[2100,.23,2],
+  wood:[620,.09,1],lift:[580,.048,1],stone:[1380,.048,1],stones:[1350,.065,4],
+  coin:[2100,.14,1],coins:[2100,.23,2],cloth:[240,.12,1],
   dice:[900,.085,6],drum:[116,.34,1],cheer:[153,.36,3],soft:[88,.44,1]
 }
 export function sound(kind){
@@ -37,7 +38,7 @@ export function sound(kind){
       osc.frequency.setValueAtTime(base*ratio,t)
       osc.frequency.exponentialRampToValueAtTime(base*ratio*(hz<200?.58:.92),t+duration*.35)
       amp.gain.setValueAtTime(.00001,t)
-      amp.gain.linearRampToValueAtTime(volume*.42/(ratio*ratio),t+.003)
+      amp.gain.linearRampToValueAtTime(volume*(kind==='stone'||kind==='lift'?.15:kind==='coin'?.24:.42)/(ratio*ratio),t+.003)
       amp.gain.exponentialRampToValueAtTime(.00001,t+duration)
       osc.connect(amp).connect(audio.destination)
       osc.start(t)

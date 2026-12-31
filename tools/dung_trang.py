@@ -35,7 +35,14 @@ def version_assets():
         bundles['\n'.join(links)] = f'<link rel="stylesheet" href="assets/css/{name}.css">'
     # Phiên bản của mô-đun phụ phải đi theo cả đường mở ván và chơi tiếp.
     js = SITE / 'assets/js'
-    for module in ('khong-khi-lang.js', 'canh-hoi.js', 'ban-hoi.js'):
+    # Bản CSS phụ được tải qua @import và JS cũng phải đổi phiên bản.
+    for dependency, consumers in [('ky-uc-tuoi-tho.css', [(css/'chuyen-lang.css', './ky-uc-tuoi-tho.css')]),
+                                  ('ban-bang-huu.css', [(js/'ban-bang-huu.js', '../css/ban-bang-huu.css')])]:
+        digest = hashlib.sha256((css/dependency).read_bytes()).hexdigest()[:12]
+        for path, ref in consumers:
+            path.write_text(path.read_text().replace(ref, f'{ref}?v={digest}'))
+    for module in ('khong-khi-lang.js', 'canh-hoi.js', 'ban-hoi.js', 'so-hoi.js',
+                   'ban-bang-huu.js', 'khoanh-khac.js', 'ky-uc-tuoi-tho.js', 'xuong-dieu.js'):
         digest = hashlib.sha256((js / module).read_bytes()).hexdigest()[:12]
         for path in js.glob('*.js'):
             src = path.read_text()

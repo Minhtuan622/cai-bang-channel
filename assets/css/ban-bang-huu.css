@@ -1,0 +1,30 @@
+.ban-bang-huu{
+  margin:10px auto 14px;width:94%;padding:10px 12px;border:1px solid var(--rim);
+  background:var(--giay);color:var(--text);text-align:center
+}
+.ban-bang-huu>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 14px}
+.ban-bang-huu button{min-height:42px;font:700 14px var(--font-body);color:var(--go)}
+.ban-bang-huu p{font-size:12px;line-height:1.5;margin:0}
+:root .ban-bang-huu-dialog{width:min(92vw,580px);max-height:86dvh;overflow:auto;
+  color:var(--text);background:var(--giay);border:4px double var(--go);padding:clamp(14px,4vw,28px);text-align:left}
+.bbh-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bbh-head h2{font:600 clamp(28px,5vw,40px)/1.2 var(--font-display);color:var(--go)}
+.bbh-head button{font-size:24px;min-width:44px;min-height:44px}
+.ban-bang-huu-dialog p{font-size:14px;line-height:1.65;margin:6px 0}
+.bbh-section{margin:12px 0;padding:12px;border:1px solid var(--rim)}
+.bbh-section h3{font:600 24px/1.2 var(--font-display);color:var(--go)}
+.bbh-section label{display:block;font:600 14px/1.6 var(--font-body);margin-top:10px}
+:root .bbh-section textarea{display:block;width:100%;max-width:100%;resize:vertical;box-sizing:border-box;min-height:58px;font:14px/1.5 monospace;background:var(--giay);color:var(--text);border:1px solid var(--rim);padding:8px}
+.bbh-actions{display:flex;flex-wrap:wrap;gap:8px}
+.bbh-section button{border:1px solid var(--go);padding:8px 12px;color:var(--go);font:600 14px var(--font-body);min-height:44px;margin-top:8px}
+.bbh-section button:disabled{opacity:.5;cursor:not-allowed}
+.bbh-foot{opacity:.85}
+
+/* Để tên chế độ hai người đọc trọn ngay cả trên điện thoại nhỏ. */
+:root .san .dieu-khien .chon:has(#trinh[hidden]){
+  grid-template-columns:minmax(0,1fr) auto
+}
+:root .san .dieu-khien .chon:has(#kieu[hidden]){
+  display:flex;justify-content:flex-end
+}
+#bbh-result:not(:empty){padding:8px;border-inline-start:3px solid var(--go);background:color-mix(in srgb,var(--go) 9%,transparent)}

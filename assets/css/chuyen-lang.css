@@ -1,3 +1,4 @@
+@import url('./ky-uc-tuoi-tho.css');
 /* Chỉ thay nội dung hộp chuyện đang có, không phủ lên mặt chơi lúc chưa mở. */
 .chuyen-hoi.co-chu-hoi{padding-block:clamp(20px,4vw,36px)}
 .chuyen-hoi.co-chu-hoi .chu-hoi-noi{color:var(--text-muted);font-size:13px;margin:4px 0 8px}

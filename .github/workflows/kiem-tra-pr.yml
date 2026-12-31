@@ -66,6 +66,48 @@ jobs:
           path: _qa-browser-results/
           if-no-files-found: warn
           retention-days: 3
+  experience-journeys:
+    name: Hội làng mới (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [feedback, friends, corner, heritage, moments]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - run: python3 -B tools/dung_trang.py
+      - name: Cài trình duyệt kiểm thử chính thức
+        run: |
+          npm install --prefix "$RUNNER_TEMP/caibang-browser-qa" --save-exact --ignore-scripts --no-audit --no-fund playwright@1.66.0
+          "$RUNNER_TEMP/caibang-browser-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Kiểm thử Hội làng trên trình duyệt
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          python3 -B -m http.server 8787 --bind 127.0.0.1 -d _site > "$RUNNER_TEMP/caibang-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/hoi-lang.html > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:8787/hoi-lang.html > /dev/null
+          export BASE_URL=http://127.0.0.1:8787
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/caibang-browser-qa/node_modules/playwright"
+          node "tools/browser-qa/$SUITE-journeys.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hoi-lang-${{ matrix.suite }}-qa
+          path: _qa-browser-results/
+          if-no-files-found: warn
+          retention-days: 3
   art-assets:
     name: Điều kiện ảnh POV (không phải duyệt mỹ thuật)
     runs-on: ubuntu-latest

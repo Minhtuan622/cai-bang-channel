@@ -1,14 +1,16 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import {level,coach,rival} from './ban-hoi.js'
 import {save,read} from './giu-van.js'
+import {handoff,readTurnCode,turnCode} from './ban-bang-huu.js'
+import {momentPanel,quanMoment} from './khoanh-khac.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
 const row = player => player ? [1,2,3,4,5] : [11,10,9,8,7]
-const start = () => ({
+export const start = () => ({
   pits: Array.from({length:12},(_,i)=>i%6 ? 5 : 0),
   kings:[true,true], score:[0,0], turn:0, over:false
 })
 
-function move(state, from, step, frame=()=>{}) {
+export function move(state, from, step, frame=()=>{}) {
   const {turn} = state
   if(state.over || !row(turn).includes(from) || !state.pits[from] || Math.abs(step)!==1)
     throw Error('Nước đi không hợp lệ')
@@ -20,11 +22,11 @@ function move(state, from, step, frame=()=>{}) {
   do {
     let hand=pits[i]
     pits[i]=0
-    frame(next,i,'Nhấc '+hand+' dân')
+    frame(next,i,'Nhấc '+hand+' dân','lift')
     while(hand--){
       i=advance(i)
       pits[i]++
-      frame(next,i,'Đang rải quân')
+      frame(next,i,'Đang rải quân','land')
     }
     i=advance(i)
   } while(i%6 && pits[i])
@@ -36,7 +38,7 @@ function move(state, from, step, frame=()=>{}) {
     if(i%6===0) kings[i/6]=false
     pits[i]=0
     score[turn]+=points
-    frame(next,i,'Ăn '+points+' điểm')
+    frame(next,i,'Ăn '+points+' điểm','capture',points)
     i=advance(i)
   }
   next.turn=1-turn
@@ -49,9 +51,19 @@ function move(state, from, step, frame=()=>{}) {
   } else if(row(next.turn).every(k=>!pits[k])){
     score[next.turn]-=5
     for(const k of row(next.turn)) pits[k]=1
-    frame(next,-1,'Rải lại 5 dân')
+    frame(next,-1,'Rải lại 5 dân','refill')
   }
   return next
+}
+
+export const pitName=i=>i%6 ? (i<6?'hàng trên, ô '+i:'hàng dưới, ô '+(12-i)) : (i?'quan phải':'quan trái')
+export function moveFeedback(frames){
+  const landed=frames.findLast(f=>f[3]==='land')?.[1]
+  const captures=frames.filter(f=>f[3]==='capture')
+  const points=captures.reduce((n,f)=>n+f[4],0)
+  return {landed,captures:captures.map(f=>f[1]),points,
+    text:(landed===undefined?'':'Viên cuối: '+pitName(landed)+' · ')+
+      (points?'Ăn '+points+' điểm tại '+captures.map(f=>pitName(f[1])).join(' và '):'Không ăn quân') }
 }
 
 function scoreAhead(state,depth){
@@ -73,11 +85,20 @@ function choose(state,depth,style){
   return choices.sort((a,b)=>b.value-a.value)[0]
 }
 
+export const handoffRules={
+  start,
+  legal:(s,[i,dir])=>!s.over&&row(s.turn).includes(i)&&s.pits[i]>0&&(dir===0||dir===1),
+  advance:(s,[i,dir])=>move(s,i,dir===0?-1:1),
+  ended:h=>h.at(-1).over,
+  describe:s=>'Lượt Người '+(s.turn+1)+' · '+s.score.join(' – ')+' điểm'
+}
+
 if(typeof document!=='undefined') {
   const get=id=>document.getElementById(id)
   const board=get('ban-co'), status=get('luot'), mode=get('kieu')
   const cells=[]
-  let state=start(), selected=null, busy=false, duo=false, version=0, last=''
+  const recap=momentPanel('o-an-quan')
+  let state=start(), selected=null, busy=false, duo=false, version=0, last='', lastLanding=-1, turns=[], guest=null
   const name=p=>duo ? (p?'Người 2':'Người 1') : (p?'Máy':'Bạn')
   const wait=ms=>new Promise(done=>setTimeout(done,ms))
   for(const i of [0,...row(1),6,...row(0)]){
@@ -105,7 +126,7 @@ if(typeof document!=='undefined') {
     }
     return pick
   })
-  function render(s,active=-1,action=''){
+  function render(s,active=-1,action='',kind=''){
     level(duo)
     const {turn,score,over}=s
     for(const p of [0,1]){
@@ -118,8 +139,11 @@ if(typeof document!=='undefined') {
       const count=s.pits[i], king=s.kings[i/6]
       cell.disabled=busy || over || !count || !row(turn).includes(i)
       cell.classList.toggle('hot',active===i)
+      cell.classList.toggle('landed',active===i&&kind==='land')
+      cell.classList.toggle('captured',active===i&&kind==='capture')
+      cell.classList.toggle('last-landing',active<0&&lastLanding===i)
       cell.setAttribute('aria-pressed',String(i===selected))
-      const pos=i%6 ? (i<6?'Hàng trên, ô '+i:'Hàng dưới, ô '+(12-i)) : (i?'Quan phải':'Quan trái')
+      const pos=pitName(i)
       cell.setAttribute('aria-label',pos+', '+(king?'1 quan, ':'')+count+' dân')
       const key=count+'-'+king
       if(cell.dataset.key===key)return
@@ -136,35 +160,47 @@ if(typeof document!=='undefined') {
     get('huong').hidden=selected===null
     get('ket-qua').textContent=last
     if(over) status.textContent=score[0]===score[1]?'Hòa rồi!':name(Number(score[1]>score[0]))+' thắng!'
-    else if(action) status.textContent=name(turn)+' · '+action
+    else if(action) status.textContent=name(turn)+' · '+action+(active>=0?' · '+pitName(active):'')
     else status.textContent=selected!==null?'Rải quân về bên nào?':name(turn)+' chọn một ô ở hàng '+(turn?'trên':'dưới')+'.'
   }
 
   async function play(i,step){
     helper.clear()
     const token=version, frames=[]
-    sound('stones')
-    const player=state.turn
+    const player=state.turn,initial=state
     selected=null
     busy=true
-    const result=move(state,i,step,(s,k,label)=>frames.push([structuredClone(s),k,label]))
-    const gain=frames.at(-1)[0].score[player]-state.score[player]
-    if(!document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    lastLanding=-1
+    const result=move(state,i,step,(s,k,label,kind,points)=>frames.push([structuredClone(s),k,label,kind,points]))
+    const feedback=moveFeedback(frames)
+    const instant=document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches
+    if(!instant){
       for(const frame of frames){
         render(...frame)
-        await wait(frame[2].startsWith('Ăn')?420:Math.min(145,2400/frames.length))
+        // Phản hồi đúng ô đang thay đổi, không đánh tiếng khi mới bấm cả lượt.
+        if(frame[3]==='land'){
+          sound('stone')
+          cells[frame[1]].querySelector('i:last-child')?.animate([
+            {transform:'translateY(-18%) scale(.93)'},{transform:'translateY(2%) scale(1.04)',offset:.65},{transform:'none'}
+          ],{duration:Math.min(140,2400/frames.length),easing:'ease-out'})
+        }else if(frame[3]==='capture')sound('stones')
+        else if(frame[3]==='lift')sound('lift')
+        await wait(frame[3]==='capture'?420:Math.min(145,2400/frames.length))
         if(token!==version)return
       }
-    }
+    }else sound(feedback.points?'stones':'stone')
     state=result
-    last=name(player)+' rải sang '+((step===1)===(player===1)?'phải':'trái')+' · '+(gain?'+'+gain+' điểm':'Không ăn quân')
+    lastLanding=feedback.landed??-1
+    if(turns!==null)turns=turns.length<500?[...turns,[i,step===1?1:0]]:null
+    last=name(player)+' rải sang '+((step===1)===(player===1)?'phải':'trái')+' · '+feedback.text
     if(state.over){
-      last='Đã cộng dân còn lại về mỗi bên.'
+      last+=' · Đã cộng dân còn lại về mỗi bên.'
       const [a,b]=state.score
-      finish('o-an-quan',a===b?'tie':a>b?'win':'loss',
+      if(!guest)finish('o-an-quan',a===b?'tie':a>b?'win':'loss',
         (a===b?'Hòa':name(a>b?0:1)+' thắng')+' · '+a+' – '+b,0,duo)
+      recap.show(quanMoment(initial,frames,state,player,i,step,duo))
     }
-    save('o-an-quan',state.over?null:{state,duo,last},(duo?'Hai người':'Đấu máy')+' · '+state.score.join(' – '))
+    if(!guest)save('o-an-quan',state.over?null:{state,duo,last,turns},(duo?'Hai người':'Đấu máy')+' · '+state.score.join(' – '))
     turnReady(token)
   }
   async function turnReady(token){
@@ -189,11 +225,14 @@ if(typeof document!=='undefined') {
     version++
     duo=mode.value==='two'
     clearResult()
-    save('o-an-quan',null)
+    recap.clear()
+    if(!guest)save('o-an-quan',null)
     helper.clear()
     state=start()
+    turns=[]
     selected=null
     last=''
+    lastLanding=-1
     busy=false
     render(state)
   }
@@ -205,7 +244,48 @@ if(typeof document!=='undefined') {
     state=saved.state
     duo=saved.duo
     last=saved.last
+    const code=turnCode('oaq',saved.turns)
+    const reconstructed=code&&readTurnCode(code,'oaq',handoffRules)
+    const reconstructedState=reconstructed?.history.at(-1)
+    turns=reconstructedState&&['pits','kings','score','turn','over'].every(k=>JSON.stringify(reconstructedState[k])===JSON.stringify(state[k]))?reconstructed.turns:null
     mode.value=duo?'two':'cpu'
     turnReady(version)
   }else reset()
+  handoff('oaq','Ô ăn quan',handoffRules,{
+    current:()=>({ready:duo&&!busy&&!state.over&&selected===null,turns,
+      reason:turns===null?'Ván cũ thiếu biên bản đầy đủ. Hãy bắt đầu ván hai người mới để chuyển lượt.':undefined}),
+    isolated:()=>!!guest,
+    enter:({history,turns:imported})=>{
+      if(busy)return false
+      if(!guest)guest={state,duo,last,turns,lastLanding}
+      version++
+      state=history.at(-1)
+      turns=imported
+      selected=null
+      last='Ván nhận từ bằng hữu.'
+      lastLanding=-1
+      recap.clear()
+      duo=true
+      mode.value='two'
+      mode.hidden=true
+      helper.clear()
+      clearResult()
+      turnReady(version)
+      return true
+    },
+    leave:()=>{
+      if(!guest||busy)return false
+      version++
+      ;({state,duo,last,turns,lastLanding}=guest)
+      recap.clear()
+      guest=null
+      selected=null
+      mode.value=duo?'two':'cpu'
+      mode.hidden=false
+      helper.clear()
+      clearResult()
+      turnReady(version)
+      return true
+    }
+  })
 }
