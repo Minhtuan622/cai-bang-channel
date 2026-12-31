@@ -1,3 +1,4 @@
+import {buildCornerCard,cornerCardPng,downloadCornerCard} from './goc-hoi-thiep.js'
 import {defaultKite,readShelf,renderKite,encodeKiteDesign,decodeKiteDesign,STORAGE_KEY as KITE_KEY} from './xuong-dieu.js'
 export const CORNER_KEY='cb-goc-hoi-rieng-v1'
 export const SAMPLE_KITE=encodeKiteDesign(defaultKite())
@@ -12,6 +13,26 @@ export function validateCorner(value){
   typeof value.kite!=='string'||(value.kite!==''&&encodeKiteDesign(decodeKiteDesign(value.kite))!==value.kite)||
   !Object.keys(CORNER_OPTIONS).every(k=>typeof value[k]==='string'&&Object.hasOwn(CORNER_OPTIONS[k],value[k])))return null
  return {v:1,kite:value.kite,lamp:value.lamp,mat:value.mat,furniture:value.furniture}
+}
+const shareChoices=[['bamboo','paper','oil','none'],['natural','indigo','brick'],['tea','chess','flowers','none']]
+const shareKeys=['lamp','mat','furniture']
+const checkShare=body=>String([...body].reduce((n,c)=>(n*17+c.charCodeAt(0))%97,13)).padStart(2,'0')
+export function encodeCornerShare(layout,night=false){
+ const value=validateCorner(layout)
+ if(!value||typeof night!=='boolean')return null
+ const digits=shareKeys.map((key,i)=>shareChoices[i].indexOf(value[key])).join('')+(night?'1':'0')
+ const body='GH1-'+digits+'-'+(value.kite||'NONE')
+ return body+'-'+checkShare(body)
+}
+export function decodeCornerShare(raw){
+ if(typeof raw!=='string'||raw.length>400)return null
+ let code=raw.trim()
+ const link=code.match(/^https?:\/\/[^#?\s]+\/goc-hoi-rieng\.html(?:\?[^#\s]*)?#goc=(GH1-[A-Z0-9-]+)$/)
+ if(link)code=link[1]
+ const m=code.match(/^GH1-([0-3])([0-2])([0-3])([01])-(NONE|CD1-[0-9]{5}-[0-9]{2})-([0-9]{2})$/)
+ if(!m||checkShare(code.slice(0,-3))!==m[6])return null
+ const layout=validateCorner({v:1,lamp:shareChoices[0][Number(m[1])],mat:shareChoices[1][Number(m[2])],furniture:shareChoices[2][Number(m[3])],kite:m[5]==='NONE'?'':m[5]})
+ return layout&&encodeCornerShare(layout,m[4]==='1')===code?{layout,night:m[4]==='1'}:null
 }
 export function readCorner(storage){
  try{
@@ -88,7 +109,7 @@ export function installCorner(doc=document,win=window){
  const controls=Object.fromEntries(['kite','lamp','mat','furniture'].map(k=>[k,get('corner-'+k)]))
  const save=get('corner-save'),undo=get('corner-undo'),reset=get('corner-default'),status=get('corner-status')
  let storage;try{storage=win.localStorage}catch{}
- let saved=readCorner(storage),draft={...saved.layout},conflict=false,replaceInvalid=false
+ let saved=readCorner(storage),draft={...saved.layout},conflict=false,replaceInvalid=false,visitor=null
  const initialNote={invalid:'Bố cục cũ không đọc được. Chọn Mẫu ban đầu rồi Lưu nếu muốn thay thế dữ liệu đó.',unavailable:'Trình duyệt chưa cho phép lưu. Bạn vẫn có thể sắp xếp góc hiên trong phiên này.'}
  const refreshKites=()=>{
   const shelf=cornerKites(storage,draft.kite)
@@ -99,22 +120,27 @@ export function installCorner(doc=document,win=window){
  }
  const dirty=()=>!equal(draft,saved.layout)||replaceInvalid
  const buttons=()=>{
-  save.disabled=saved.status==='unavailable'||conflict||(saved.status==='invalid'&&!replaceInvalid)||(!dirty()&&saved.raw!==null)
-  undo.disabled=!dirty()&&!conflict
+  for(const el of Object.values(controls))el.disabled=!!visitor
+  reset.disabled=!!visitor
+  save.disabled=!!visitor||saved.status==='unavailable'||conflict||(saved.status==='invalid'&&!replaceInvalid)||(!dirty()&&saved.raw!==null)
+  undo.disabled=!!visitor||(!dirty()&&!conflict)
  }
  function render(){
   for(const key of Object.keys(controls))controls[key].value=draft[key]
-  const kite=get('corner-kite-mount'),design=decodeKiteDesign(draft.kite)
+  const shown=visitor?.layout??draft,scene=get('corner-scene')
+  if(visitor)scene.dataset.visitTheme=visitor.night?'night':'day';else delete scene.dataset.visitTheme
+  get('corner-visit-banner').hidden=!visitor
+  const kite=get('corner-kite-mount'),design=decodeKiteDesign(shown.kite)
   kite.toggleAttribute('hidden',!design)
   if(design){inkKite(get('corner-kite-art'),design,doc);get('corner-kite-thread').setAttribute('d',cornerKiteThread(design.shape))}
   else get('corner-kite-art').replaceChildren()
-  for(const key of ['lamp','mat','furniture'])for(const el of root.querySelectorAll('[data-corner-'+key+']'))el.toggleAttribute('hidden',el.getAttribute('data-corner-'+key)!==draft[key])
+  for(const key of ['lamp','mat','furniture'])for(const el of root.querySelectorAll('[data-corner-'+key+']'))el.toggleAttribute('hidden',el.getAttribute('data-corner-'+key)!==shown[key])
   const glow=root.querySelector('.corner-lamp-glow')
-  glow.toggleAttribute('hidden',draft.lamp==='none')
-  glow.setAttribute('transform',draft.lamp==='oil'?'translate(285 334) scale(.5)':'')
-  const optic=[CORNER_OPTIONS.lamp[draft.lamp],CORNER_OPTIONS.mat[draft.mat],CORNER_OPTIONS.furniture[draft.furniture],design?'Có diều treo hiên':'Không treo diều'].join(' · ')
+  glow.toggleAttribute('hidden',shown.lamp==='none')
+  glow.setAttribute('transform',shown.lamp==='oil'?'translate(285 334) scale(.5)':'')
+  const optic=[CORNER_OPTIONS.lamp[shown.lamp],CORNER_OPTIONS.mat[shown.mat],CORNER_OPTIONS.furniture[shown.furniture],design?'Có diều treo hiên':'Không treo diều'].join(' · ')
   get('corner-scene-desc').textContent='Hiên nhà gỗ nhìn ra đường làng. '+optic
-  get('corner-caption').textContent=optic
+  get('corner-caption').textContent=(visitor?'Góc bằng hữu · ':'')+optic
   buttons()
  }
  const notify=text=>{status.textContent=text}
@@ -124,12 +150,14 @@ export function installCorner(doc=document,win=window){
   notify(initialNote[saved.status]|| (saved.raw===null?'Đây là góc mặc định. Hãy sắp xếp theo ý bạn.':'Đã mở bố cục đã lưu trên thiết bị này.'))
  }
  for(const [key,el] of Object.entries(controls))el.addEventListener('change',()=>{
+  if(visitor)return
   const next=validateCorner({...draft,[key]:el.value})
   if(!next){render();return}
   draft=next;render()
   notify(conflict?'Một tab khác vừa đổi bố cục. Chọn Về bản đã lưu trước khi lưu tiếp.':dirty()?'Đang xem thử · chưa lưu.':initialNote[saved.status]||'Giống bố cục đang lưu.')
  })
  reset.addEventListener('click',()=>{
+  if(visitor)return
   draft=defaultCorner();replaceInvalid=saved.status==='invalid';refreshKites();render()
   notify(conflict?'Một tab khác vừa đổi bố cục. Chọn Về bản đã lưu trước khi lưu tiếp.':'Đang xem mẫu ban đầu. Bấm Lưu bố cục để dùng mẫu này.')
  })
@@ -151,6 +179,60 @@ export function installCorner(doc=document,win=window){
   }
   if(event.key===KITE_KEY||event.key===null){refreshKites();render()}
  })
- load()
+ const nightView=()=>visitor?.night??doc.documentElement.classList.contains('night')
+ const currentCode=()=>encodeCornerShare(visitor?.layout??draft,nightView())
+ const shareDialog=get('corner-share-dialog'),visitDialog=get('corner-visit-dialog'),cardDialog=get('corner-card-dialog')
+ const clearHash=()=>{if(win.location.hash.startsWith('#goc=')){const url=new win.URL(win.location.href);url.hash='';win.history.replaceState(null,'',url.href)}}
+ const enterVisit=value=>{visitor=value;render();notify('Đang ghé hiên bằng hữu. Chưa thay đổi bố cục của bạn.')}
+ const leaveVisit=()=>{visitor=null;clearHash();render();notify('Đã về góc của bạn. Bản nháp vẫn được giữ nguyên.')}
+ get('corner-share-open').addEventListener('click',()=>{
+  const url=new win.URL(win.location.href);url.search='';url.hash='goc='+currentCode()
+  get('corner-share-link').value=url.href;get('corner-share-status').textContent=''
+  shareDialog.showModal()
+ })
+ get('corner-copy-link').addEventListener('click',async()=>{
+  const input=get('corner-share-link')
+  try{await win.navigator.clipboard.writeText(input.value);get('corner-share-status').textContent='Đã chép. Bạn tự gửi cho bằng hữu.'}
+  catch{input.focus();input.select();get('corner-share-status').textContent='Đường dẫn đã được chọn; bạn có thể sao chép.'}
+ })
+ get('corner-visit-open').addEventListener('click',()=>{get('corner-receive').value='';get('corner-visit-status').textContent='';visitDialog.showModal()})
+ get('corner-visit-check').addEventListener('click',()=>{
+  const value=decodeCornerShare(get('corner-receive').value)
+  if(!value){get('corner-visit-status').textContent='Mã không hợp lệ. Góc của bạn vẫn nguyên vẹn.';return}
+  clearHash();enterVisit(value);visitDialog.close();get('corner-return').focus()
+ })
+ get('corner-return').addEventListener('click',()=>{leaveVisit();get('corner-visit-open').focus()})
+ get('corner-remix').addEventListener('click',()=>{
+  if(!visitor)return
+  if(dirty()&&!equal(draft,visitor.layout)&&!win.confirm('Dùng mẫu bằng hữu thay bản nháp chưa lưu? Bố cục đã lưu vẫn giữ nguyên.'))return
+  draft={...visitor.layout};visitor=null;clearHash();refreshKites();render()
+  notify('Đã lấy bản sao vào bản nháp. Bạn có thể chỉnh sửa hoặc bấm Lưu khi muốn.');get('corner-kite').focus()
+ })
+ get('corner-card-open').addEventListener('click',()=>{get('corner-card-status').textContent='';cardDialog.showModal()})
+ let exporting=false
+ async function exportCard(format){
+  if(exporting)return
+  exporting=true
+  const png=get('corner-card-png'),svg=get('corner-card-svg'),note=get('corner-card-status')
+  png.disabled=svg.disabled=true;note.textContent='Đang kết tranh từ bố cục hiện tại…'
+  try{
+   const code=currentCode(),night=nightView()
+   const content=await buildCornerCard(get('corner-scene'),code,night,{doc,win})
+   const blob=format==='png'?await cornerCardPng(content,{doc,win}):new win.Blob([content],{type:'image/svg+xml;charset=utf-8'})
+   if(!blob){note.textContent='Không tạo được PNG. Bạn có thể chọn tải SVG.';return}
+   // Không tự động chia sẻ; chỉ tải sau thao tác đã chọn.
+   downloadCornerCard(blob,'buu-thiep-goc-hien.'+format,{doc,win})
+   note.textContent='Đã chuẩn bị bưu thiếp để bạn gửi khi muốn.'
+  }catch{note.textContent='Chưa tải được tranh. Kiểm tra kết nối rồi thử lại.'}
+  finally{exporting=false;png.disabled=svg.disabled=false}
+ }
+ get('corner-card-png').addEventListener('click',()=>exportCard('png'))
+ get('corner-card-svg').addEventListener('click',()=>exportCard('svg'))
+ const visitHash=()=>{const hash=win.location.hash;if(!hash.startsWith('#goc=')){if(visitor)leaveVisit();return}
+  const entry=decodeCornerShare(hash.slice(5))
+  if(entry)enterVisit(entry);else notify('Đường dẫn góc hiên không hợp lệ; bố cục của bạn vẫn nguyên vẹn.')
+ }
+ win.addEventListener('hashchange',visitHash)
+ load();visitHash()
 }
 if(typeof document!=='undefined')installCorner()

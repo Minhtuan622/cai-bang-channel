@@ -84,6 +84,37 @@
 </svg>
 </div>
 <figcaption id="corner-caption">Bản xem trước · Chưa thay đổi bố cục</figcaption>
+<div class="corner-visit-banner" id="corner-visit-banner" hidden>
+ <p><strong>Đang ghé hiên bằng hữu</strong><br>Bố cục của bạn vẫn được giữ nguyên.</p>
+ <button type="button" id="corner-return">Về góc của tôi</button>
+ <button type="button" id="corner-remix">Dùng làm bản nháp</button>
+</div>
+<div class="corner-share-actions">
+ <button type="button" id="corner-share-open">Mời bằng hữu ghé hiên</button>
+ <button type="button" id="corner-visit-open">Ghé góc bằng hữu</button>
+ <button type="button" id="corner-card-open">Bưu thiếp góc hiên</button>
+</div>
+<dialog id="corner-share-dialog" class="corner-dialog" aria-labelledby="corner-share-title">
+ <form method="dialog" class="corner-dialog-head"><h2 id="corner-share-title">Mời bằng hữu ghé hiên</h2><button aria-label="Đóng" autofocus>×</button></form>
+ <p>Gửi đường dẫn để bạn bè xem đúng bố cục và cảnh ngày hoặc đêm. Không có tên, hồ sơ hay dữ liệu giỏ diều trong mã.</p>
+ <label for="corner-share-link">Đường dẫn góc hiên</label><input id="corner-share-link" readonly spellcheck="false">
+ <button type="button" id="corner-copy-link">Chép đường dẫn</button><p id="corner-share-status" role="status"></p>
+</dialog>
+<dialog id="corner-visit-dialog" class="corner-dialog" aria-labelledby="corner-visit-title">
+ <form method="dialog" class="corner-dialog-head"><h2 id="corner-visit-title">Ghé góc bằng hữu</h2><button aria-label="Đóng" autofocus>×</button></form>
+ <p>Dán mã hoặc đường dẫn bạn nhận được. Chỉ mở bản xem, không ghi đè góc của bạn.</p>
+ <label for="corner-receive">Mã hoặc đường dẫn</label><textarea id="corner-receive" rows="3" maxlength="400" spellcheck="false" autocomplete="off"></textarea>
+ <button type="button" id="corner-visit-check">Kiểm tra và xem góc hiên</button>
+ <p id="corner-visit-status" role="status"></p>
+</dialog>
+<dialog id="corner-card-dialog" class="corner-dialog" aria-labelledby="corner-card-title">
+ <form method="dialog" class="corner-dialog-head"><h2 id="corner-card-title">Bưu thiếp góc hiên</h2><button aria-label="Đóng" autofocus>×</button></form>
+ <p>Tải tranh đúng bố cục đang xem cùng mã để bằng hữu có thể ghé hiên. Chỉ tải về khi bạn chọn.</p>
+ <button type="button" id="corner-card-png">Tải ảnh PNG</button>
+ <button type="button" id="corner-card-svg">Tải tranh SVG</button>
+ <p id="corner-card-status" role="status"></p>
+</dialog>
+
 </figure>
 <div class="corner-controls">
 <h2 id="corner-customize">Sắp xếp hiên nhà</h2>

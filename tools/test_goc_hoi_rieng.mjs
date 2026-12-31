@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {CORNER_KEY,SAMPLE_KITE,CORNER_OPTIONS,defaultCorner,validateCorner,readCorner,writeCorner,cornerKites,cornerKiteThread} from '../assets/js/goc-hoi-rieng.js'
+import {CORNER_KEY,SAMPLE_KITE,CORNER_OPTIONS,defaultCorner,validateCorner,readCorner,writeCorner,cornerKites,cornerKiteThread,encodeCornerShare,decodeCornerShare} from '../assets/js/goc-hoi-rieng.js'
+import {cornerAssetPath} from '../assets/js/goc-hoi-thiep.js'
 import {STORAGE_KEY,defaultKite,encodeKiteDesign} from '../assets/js/xuong-dieu.js'
 function memory(entries={}){
  const data=new Map(Object.entries(entries)),writes=[]
@@ -104,4 +105,24 @@ test('The hanging thread reaches the exact upper anchor for every kite shape',()
   assert.ok(Math.abs(actual[1]-(105+top*Math.cos(radians)*.80))<.1)
  }
  assert.equal(cornerKiteThread('invalid'),'')
+})
+
+test('Shared porch snapshots preserve all furnishing choices, scene and exact kite design',()=>{
+ const codes=new Set()
+ for(const lamp of Object.keys(CORNER_OPTIONS.lamp))for(const mat of Object.keys(CORNER_OPTIONS.mat))for(const furniture of Object.keys(CORNER_OPTIONS.furniture))for(const night of [false,true])for(const kite of ['',SAMPLE_KITE,encodeKiteDesign({...defaultKite(),shape:'swallow',primary:'jade'})]){
+  const layout={v:1,lamp,mat,furniture,kite},code=encodeCornerShare({...layout,name:'not shared',id:'do-not-share'},night)
+  assert.deepEqual(decodeCornerShare(code),{layout,night})
+  assert.deepEqual(decodeCornerShare('https://minhtuan622.github.io/cai-bang-channel/goc-hoi-rieng.html#goc='+code),{layout,night})
+  assert.ok(!code.includes('not shared')&&!code.includes('do-not-share'))
+  codes.add(code)
+ }
+ assert.equal(codes.size,288)
+})
+test('Corrupt or arbitrary input cannot become a share or a postcard image',()=>{
+ const code=encodeCornerShare(defaultCorner(),false)
+ assert.equal(decodeCornerShare(code.slice(0,-1)+(code.endsWith('0')?'1':'0')),null)
+ for(const raw of ['GH1-9999-NONE-10','<script>alert(1)</script>','x'.repeat(401),{},'https://example.com/other.html#goc='+code,'https://example.com/goc-hoi-rieng.html#goc='+code+'#extra',code+'--'])assert.equal(decodeCornerShare(raw),null)
+ assert.equal(encodeCornerShare({...defaultCorner(),lamp:'unknown'}),null)
+ assert.equal(cornerAssetPath('assets/img/san/goc-hoi/v2/am-tra.webp'),'assets/img/san/goc-hoi/v2/am-tra.webp')
+ for(const path of ['https://example.org/image.webp','assets/img/san/goc-hoi/v2/../private.webp','assets/img/san/goc-hoi/v2/am-tra.webp?x=1','data:image/webp;base64,abc','assets/img/san/goc-hoi/v2/not-real.webp'])assert.equal(cornerAssetPath(path),null)
 })
