@@ -8,6 +8,8 @@ from urllib.parse import quote
 TYPES = ('video', 'post', 'photo')
 PHOTO_LABELS = {'day': 'Đời thường', 'sky': 'Bầu trời', 'nature': 'Cây cỏ & nước'}
 ID = re.compile(r'[\w-]{1,100}')
+EDITOR_PHOTO_ID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}')
+UPLOAD_PHOTO = re.compile(r'tai-len/[0-9a-f]{16}\.jpg')
 VIDEO_ID = re.compile(r'(?:[?&]v=|youtu\.be/|/shorts/|/live/|/embed/)([\w-]{11})')
 YT = re.compile(r'^https://(www\.)?(youtube\.com|youtu\.be)/')
 
@@ -44,15 +46,34 @@ def build_index(root, items, photos, metrics, today=None):
         record = dict(id=ident, type=kind, title=title, date=when, category=text(item.get('category')),
                       series=text(item.get('series')), text=text(item.get('text')))
         if kind == 'photo':
-            if not re.fullmatch('[a-z]+', ident):
-                continue
-            record['alt'] = text(item.get('alt'))
-            record['href'] = 'nhat-ky-anh.html?anh=' + quote(ident, safe='')
-            thumbnail = f'assets/img/small/thumb/{ident}.webp'
-            original = f'assets/img/photos/{ident}.jpg'
-            if not (root / original).is_file():
-                continue
-            record['thumb'] = thumbnail if (root / thumbnail).is_file() else original
+            if EDITOR_PHOTO_ID.fullmatch(ident):
+                # Published editor uploads have a UUID and a separate local JPEG;
+                # do not index draft data URLs or non-editorial records.
+                photo = item.get('photo')
+                category = PHOTO_LABELS.get(text(item.get('category')))
+                if (not isinstance(photo, str) or not UPLOAD_PHOTO.fullmatch(photo)
+                        or not category or item.get('draft') or item.get('private')
+                        or item.get('published') is False
+                        or item.get('status') not in (None, '', 'published')):
+                    continue
+                source = f'assets/img/{photo}'
+                path = root / source
+                if not path.is_file() or path.resolve() != root.resolve() / source:
+                    continue
+                record['category'] = category
+                record['alt'] = title  # Same alternative text used by the gallery.
+                record['href'] = 'nhat-ky-anh.html?anh=' + quote(ident, safe='')
+                record['thumb'] = source
+            else:
+                if not re.fullmatch('[a-z]+', ident) or item.get('photo'):
+                    continue
+                record['alt'] = text(item.get('alt'))
+                record['href'] = 'nhat-ky-anh.html?anh=' + quote(ident, safe='')
+                thumbnail = f'assets/img/small/thumb/{ident}.webp'
+                original = f'assets/img/photos/{ident}.jpg'
+                if not (root / original).is_file():
+                    continue
+                record['thumb'] = thumbnail if (root / thumbnail).is_file() else original
         else:
             record['href'] = 'chuyen/' + quote(ident, safe='') + '.html'
             if kind == 'video':

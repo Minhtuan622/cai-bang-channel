@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [feedback, friends, corner, heritage, moments, to-he, tohe-porch, dong-ho, dong-ho-porch, wayfinding, save-validation]
+        suite: [feedback, friends, corner, heritage, moments, to-he, tohe-porch, dong-ho, dong-ho-porch, wayfinding, save-validation, photo-search]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,6 +83,9 @@ jobs:
         with:
           node-version: '24.24.0'
       - run: python3 -B tools/dung_trang.py
+      - name: Dựng bản kiểm thử ảnh tải lên riêng
+        if: matrix.suite == 'photo-search'
+        run: python3 -B tools/photo_search_fixture.py "$RUNNER_TEMP/caibang-photo-search-fixture"
       - name: Cài trình duyệt kiểm thử chính thức
         run: |
           npm install --prefix "$RUNNER_TEMP/caibang-browser-qa" --save-exact --ignore-scripts --no-audit --no-fund playwright@1.66.0
@@ -91,7 +94,9 @@ jobs:
         env:
           SUITE: ${{ matrix.suite }}
         run: |
-          python3 -B -m http.server 8787 --bind 127.0.0.1 -d _site > "$RUNNER_TEMP/caibang-http.log" 2>&1 &
+          site=_site
+          if [ "$SUITE" = photo-search ]; then site="$RUNNER_TEMP/caibang-photo-search-fixture/_site"; fi
+          python3 -B -m http.server 8787 --bind 127.0.0.1 -d "$site" > "$RUNNER_TEMP/caibang-http.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
