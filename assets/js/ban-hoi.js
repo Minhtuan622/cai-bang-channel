@@ -163,3 +163,34 @@ export function sharedState(first,legal,advance){
  }
  return state
 }
+
+// Đầu ngón tay là gốc chuyển động, cổ tay xoay theo hướng với tới ô.
+const scene=root&&root.querySelector('.nen-san')
+if(scene){
+  const arm=document.createElement('span')
+  arm.className='tay-choi'
+  arm.setAttribute('aria-hidden','true')
+  scene.append(arm)
+  let reach
+  scene.addEventListener('click',event=>{
+    const cell=event.target.closest('button:enabled')
+    if(!cell||document.documentElement.classList.contains('still')||
+       matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const box=scene.getBoundingClientRect(),rect=cell.getBoundingClientRect()
+    const x=rect.left+rect.width/2-box.left,y=rect.top+rect.height/2-box.top
+    const left=x<box.width/2
+    const edge=box.width*(left ? .16 : .84)
+    const start=box.height*(id==='o-an-quan' ? .87 : .91)
+    const angle=-Math.atan2(edge-x,box.height-y)
+    const pose=(px,py,r,opacity)=>({
+      transform:`translate(${px}px,${py}px) rotate(${r}rad) scaleX(${left?-1:1})`,opacity
+    })
+    reach?.cancel()
+    scene.classList.toggle('tay-trai',left)
+    scene.classList.add('voi-tay')
+    const rest=pose(edge,start,0,0),touch=pose(x,y,angle,1)
+    reach=arm.animate([rest,{...touch,offset:.44},{...touch,offset:.55},rest],
+      {duration:435,easing:'ease-in-out'})
+    reach.onfinish=()=>scene.classList.remove('voi-tay')
+  },true)
+}

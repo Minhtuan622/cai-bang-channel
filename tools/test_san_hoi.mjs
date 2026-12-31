@@ -3,7 +3,7 @@ import {layout,throwBall,strike,bindAimPointer,bindShotButton} from '../assets/j
 import test from 'node:test'
 
 for(const wind of [-136,-102,-68,-34,0,34,68,102,136]){
-  assert.deepEqual(throwBall(400-wind,200,wind,0),[450,490])
+  assert.deepEqual(throwBall(400-wind,200,wind,0),[740,340])
   assert.deepEqual(throwBall(400-wind,200,wind,1),[400,200])
 }
 for(let offset=-18;offset<=18;offset++){

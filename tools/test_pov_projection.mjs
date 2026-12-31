@@ -2,12 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {games,artPath,artReadiness} from './browser-qa/art-assets.mjs'
+import {games,artPath,artReadiness,webpDimensions} from './browser-qa/art-assets.mjs'
 
 const css=readFileSync('assets/css/san-dinh.css','utf8')
 const boards={
  'co-tuong':[1.25,.13,.87,.30,.03,.97,.90,9,10],
- 'co-ganh':[7/9,.18,.82,.39,.06,.94,.89,5,5],
+ 'co-ganh':[1,.18,.82,.39,.06,.94,.89,5,5],
  'o-an-quan':[7/9,.16,.84,.50,.06,.94,.82,7,2],
  'bau-cua':[7/9,.20,.80,.44,.06,.94,.83,3,2]
 }
@@ -55,4 +55,17 @@ test('standing game SVG remains first child and exact frame, no pointer-overlay 
  assert.match(css,/main\[data-san\] :is\(\.nen-san,#bai\)::before\{[^}]*pointer-events:none/)
  assert.match(css,/main\[data-san\]\.san :is\(#ky-ban,#ban-co,#mat\)/)
  assert.match(css,/@media\(max-width:980px\)\{[^}]*\}[^}]*grid-template-columns:minmax\(0,1fr\)/)
+})
+
+test('release frames match the aiming canvas in both light modes',()=>{
+ for(const id of ['nem-con','danh-dao']){
+  for(const night of [false,true]){
+   const pose=artPath(id,night)
+   const release=pose.replace(id,id+'-tha')
+   const a=readFileSync(pose),b=readFileSync(release)
+   assert.ok(css.includes(release.replace('assets/','../')))
+   assert.deepEqual(webpDimensions(a),webpDimensions(b))
+   assert.ok(!a.equals(b))
+  }
+ }
 })

@@ -41,7 +41,7 @@ export function artReadiness(site=resolve('_site')){
   if(!record){missing.push(path+' (no manifest record)');continue}
   if(!existsSync(resolve(site,path))){missing.push(path);continue}
   const bytes=readFileSync(resolve(site,path)),dimensions=webpDimensions(bytes)
-  const ratio=game==='co-tuong'?4/5:game==='nem-con'||game==='danh-dao'?900/580:9/7
+  const ratio=game==='co-ganh'?1:game==='co-tuong'?4/5:game==='nem-con'||game==='danh-dao'?900/580:9/7
   if(!dimensions||dimensions.some(n=>n<=0)||Math.abs(dimensions[0]/dimensions[1]-ratio)>.005){
    missing.push(path+' (invalid WebP dimensions or frame ratio)');continue
   }

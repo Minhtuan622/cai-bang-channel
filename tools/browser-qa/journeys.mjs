@@ -173,7 +173,7 @@ try{
    })
    assert.ok(item.disjoint,'The control panel intersects the playable scene')
    assert.equal(item.overflow,0,'Horizontal overflow')
-   const ratio=id==='co-tuong'?4/5:id==='nem-con'||id==='danh-dao'?900/580:9/7
+   const ratio=id==='co-ganh'?1:id==='co-tuong'?4/5:id==='nem-con'||id==='danh-dao'?900/580:9/7
    assert.ok(Math.abs(item.stage[0]/item.stage[1]-ratio)<.015,'Stage must preserve whole image frame')
    const expectedBounds={
     'co-tuong':[.03,.30,.97,.90],

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="1250" viewBox="-130 0 260 1250">
+<defs>
+ <linearGradient id="skin" x2=".9" y2=".2"><stop stop-color="#aa5229"/><stop offset=".3" stop-color="#ffd49a"/><stop offset=".66" stop-color="#e3965b"/><stop offset="1" stop-color="#974322"/></linearGradient>
+ <linearGradient id="silk"><stop stop-color="#161526"/><stop offset=".33" stop-color="#4c5263"/><stop offset=".55" stop-color="#303550"/><stop offset="1" stop-color="#11162e"/></linearGradient>
+ <pattern id="border" width="24" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 12 1 24 10 12 19Z M9 10l3-3 3 3-3 3Z" stroke="#e6b166" stroke-width="1.7" fill="none"/></pattern>
+ <filter id="paper" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3" stitchTiles="stitch"/>
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+  <feComposite in2="SourceGraphic" operator="in"/>
+  <feBlend in2="SourceGraphic" mode="overlay"/>
+ </filter>
+</defs>
+<g filter="url(#paper)" stroke="#552619" stroke-width="2.2" stroke-linejoin="round" fill="url(#skin)">
+ <path d="M12 180Q11 155-10 144C-24 135-37 126-41 119L-55 107Q-64 100-57 94Q-51 87-39 95L-20 106Q-9 108-6 91Q-3 74-6 53L-10 19Q-12 1-2 1Q8 0 11 13L22 58Q25 49 33 50Q41 50 45 60Q61 53 68 75Q81 71 86 88L92 121L92 158L105 204L16 224Z"/>
+ <path d="M-6 20Q-8 6-2 6Q6 5 7 19Q2 24-6 20M-55 97Q-52 92-42 98L-48 104Z" fill="#ffdfb6" stroke-width="1"/>
+ <path d="M22 58L30 86M45 60L54 89M68 75L74 99M-6 91Q-1 83 6 84M-22 106L-14 112M-6 35L11 32M-3 39L6 37M-2 62L8 60M28 65L37 62M51 73L60 69M75 86L80 84M18 151Q46 144 66 149" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+ <path d="M-38 113Q-8 139 6 132L33 115 18 135 49 127 18 143 31 160 13 168ZM82 97L92 121 92 157 70 150Z" fill="#963c1f" stroke="none" opacity=".4"/>
+ <g transform="translate(48 164) rotate(-6)">
+ <path d="M-61 0Q0-15 60 1L70 52L59 63 72 83 73 125 90 170 119 1140H-132L-89 175-73 93-80 71-65 60Z" fill="url(#silk)" stroke="#261a19" stroke-width="4"/>
+ <path d="M-61 7Q0-9 60 7M-65 49Q-8 36 68 49" fill="none" stroke="#d8a763" stroke-width="5"/>
+ <path d="M-61 11H60L65 40H-62Z" fill="url(#border)" stroke="none"/>
+ <path d="M-65 61L31 47-48 70-20 135-70 79M60 62L5 132 60 95 36 179 70 121M-84 188L-51 134-64 240" fill="#171424" stroke="none"/>
+ </g></g></svg>

@@ -265,7 +265,7 @@ main[data-san]::before{background:var(--pov-ambient) center/cover no-repeat,radi
 .night main[data-san]::before{background:var(--pov-ambient) center/cover no-repeat,radial-gradient(ellipse at 34% 46%,#202a34,#0c111e 72%)}
 main[data-san]::after{background:linear-gradient(to bottom,#160d0acc,transparent 165px)}
 main[data-san="co-tuong"]{--pov-aspect:4/5;--pov-max:660px;--board-top:30%;--board-width:74%;--board-height:83.49878cqw;--board-depth:277.5cqw}
-main[data-san="co-ganh"]{--board-top:39%;--board-width:64%;--board-height:39.99796cqw;--board-depth:103.70370cqw}
+main[data-san="co-ganh"]{--pov-aspect:1;--pov-max:min(740px,max(410px,calc(100dvh - 252px)));--board-top:39%;--board-width:64%;--board-height:51.42595cqw;--board-depth:133.33333cqw}
 main[data-san="o-an-quan"]{--board-top:50%;--board-width:68%;--board-height:27.199cqw;--board-depth:84.622cqw}
 main[data-san="bau-cua"]{--board-top:44%;--board-width:60%;--board-height:29.24851cqw;--board-depth:65cqw}
 main:is([data-san="nem-con"],[data-san="danh-dao"]){--pov-aspect:900/580;--pov-max:1040px}
@@ -278,7 +278,6 @@ main[data-san] :is(.nen-san,#bai){
 main[data-san] :is(.nen-san,#bai)::before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
  background:var(--pov-scene) center/var(--pov-fit) no-repeat;filter:var(--scene-light);
- mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(to bottom,transparent,#000 1.5%,#000 98.5%,transparent);mask-composite:intersect
 }
 main[data-san] .nen-san::after{display:none}
 main[data-san].san :is(#ky-ban,#ban-co,#mat){
@@ -301,8 +300,6 @@ main[data-san] #ban-co button:is(:enabled:hover,[aria-pressed=true],.hot){backgr
 main[data-san] #mat button{background-color:#fff0ce36;border-color:#6b321bd9}
 main[data-san] #mat button.trung{background:radial-gradient(#ffdc8ce0,#f9ead033);box-shadow:inset 0 0 0 3px #a12d19}
 main[data-san] :is(#ky-ban,#ban-co,#mat) button:focus-visible{outline:2px solid #fff4d0;outline-offset:-3px;box-shadow:inset 0 0 0 4px #315549;z-index:3}
-main[data-san] #bai #tam{stroke-width:5}
-main[data-san] #bai #net{stroke-width:7}
 /* Trên tablet dọc không chia một bàn nhỏ cạnh cột điều khiển cố định. */
 @media(max-width:980px){
  main[data-san]::before{height:100%;background-position:center}
@@ -315,3 +312,48 @@ main[data-san] #bai #net{stroke-width:7}
 @media(min-width:981px){
  main[data-san="co-tuong"]{--pov-max:min(660px,max(360px,calc(80dvh - 202px)))}
 }
+
+/* Hai tư thế ở cùng điểm nhìn. Chỉ thay phần tay phải khi vật rời tay. */
+main[data-san="nem-con"]{--tha:url(../img/san/pov/nem-con-tha-ngay.webp)}
+.night main[data-san="nem-con"]{--tha:url(../img/san/pov/nem-con-tha-dem.webp)}
+main[data-san="danh-dao"]{--tha:url(../img/san/pov/danh-dao-tha-ngay.webp)}
+.night main[data-san="danh-dao"]{--tha:url(../img/san/pov/danh-dao-tha-dem.webp)}
+main[data-san] #bai{border:none;position:relative}
+main[data-san] #bai::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--tha) center/100% 100%;filter:var(--scene-light);opacity:0;
+ mask-image:linear-gradient(115deg,transparent 49%,black 61%)
+}
+main[data-san] #bai.tha::after{opacity:1}
+main[data-san] #bai:not(.tha) #vat{visibility:hidden}
+main[data-san] #bai #tam{stroke-width:4}
+main[data-san] #bai #cot{filter:drop-shadow(1px 1px 1px #562b1666)}
+main[data-san] :is(.nen-san,#bai){box-shadow:0 0 0 1px #d8af6e70,0 12px 36px #11080059}
+main[data-san] :is(.the-co,.chieu,.van,.san-hoi){
+ grid-template-columns:minmax(0,var(--pov-max)) clamp(315px,28vw,398px);
+ justify-content:center;gap:clamp(24px,3vw,54px)
+}
+@media(max-width:980px){
+ main[data-san] :is(.the-co,.chieu,.van,.san-hoi){grid-template-columns:minmax(0,1fr);gap:0}
+}
+main[data-san] .tay-choi{
+ position:absolute;top:0;left:-15%;width:30%;aspect-ratio:260/1250;pointer-events:none;
+ background:url(../img/san/tay-choi.svg) center/contain no-repeat;
+ transform-origin:50% 0;opacity:0;z-index:5;filter:drop-shadow(2px 5px 4px #32160580)
+}
+main[data-san] .nen-san.voi-tay::after{
+ display:block;inset:78% 0 0;border:none;clip-path:none;
+ background:var(--pov-scene) center 77%/100% 455% no-repeat;
+ filter:var(--scene-light);mask-image:linear-gradient(to right,transparent 50%,black 65%),linear-gradient(transparent,black 25%);mask-composite:intersect;
+}
+main[data-san] .nen-san.voi-tay.tay-trai::after{mask-image:linear-gradient(to left,transparent 50%,black 65%),linear-gradient(transparent,black 25%)}
+main[data-san] #bai :is(#tien image,#dat #vat){filter:contrast(1.35) saturate(1.4) drop-shadow(0 3px 1px #351701) drop-shadow(0 0 1px #ffda8a)}
+main[data-san] #bai #net{stroke-width:6;opacity:.95;stroke-dasharray:1 14}
+main[data-san="co-ganh"] #ky-ban{--muc:#391e10}
+main[data-san="co-ganh"] #ky-ban svg{filter:drop-shadow(0 1px 0 #fdd28c)}
+main[data-san="co-ganh"] #ky-ban .piece::before{
+ background:linear-gradient(130deg,#354e61c4,#132536f0 65%),var(--tho);
+ border-radius:49% 53% 48% 52%;box-shadow:0 3px 0 #24170d,1px 6px 5px #35190596,inset 0 1px 2px #ffc78a
+}
+main[data-san="co-ganh"] #ky-ban .piece.red::before{background:linear-gradient(130deg,#c2542dbf,#8b220df7 67%),var(--tho)}
+main[data-san="co-ganh"] #ky-ban .piece::after{opacity:.75}

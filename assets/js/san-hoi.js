@@ -2,8 +2,9 @@ import {finish,sound,clearResult} from './so-hoi.js'
 import './ban-hoi.js'
 import {save,read} from './giu-van.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
+const handX=740,handY=340
 export function throwBall(x,y,wind,t){
-  return [450+(x-450)*t+wind*t*t,490+(y-490)*t-360*t*(1-t)]
+  return [handX+(x-handX)*t+wind*t*t,handY+(y-handY)*t-310*t*(1-t)]
 }
 export function strike(x,y,coins){
   let px=450,py=510,dx=x-px,dy=y-py
@@ -116,8 +117,8 @@ if(typeof document!=='undefined'){
     get('huong-so').textContent=aim.value==0?'Giữa':(aim.value<0?'← ':'→ ')+Math.abs(aim.value)
     get('luc-so').textContent=power.value+'%'
     shift('tam',x,y)
-    shift('vat',450,con?490:510)
-    get('net').setAttribute('d',con?'M450 490 Q'+(450+x)/2+' '+((490+y)/2-180)+' '+x+' '+y:'M450 510 L'+x+' '+y)
+    field.classList.remove('tha')
+    get('net').setAttribute('d',con?'M'+handX+' '+handY+' Q'+(handX+x)/2+' '+((handY+y)/2-155)+' '+x+' '+y:'M450 510 L'+x+' '+y)
   }
   const id=con?'nem-con':'danh-dao'
   function begin(saved){
@@ -140,6 +141,7 @@ if(typeof document!=='undefined'){
       coins=(saved?.coins??layout(offset)).map(([x,y])=>{
         const el=document.createElementNS('http://www.w3.org/2000/svg','image')
         el.setAttribute('href','assets/img/muc/coin.webp')
+        el.setAttribute("transform",`translate(${x} ${y}) skewX(-20) translate(${-x} ${-y})`)
         for(const [key,v] of Object.entries({x:x-32,y:y-32,width:64,height:64}))el.setAttribute(key,v)
         get('tien').append(el)
         return {x,y,el}
@@ -158,6 +160,7 @@ if(typeof document!=='undefined'){
     power.disabled=aim.disabled=over
     button.disabled=false
     if(over){
+      field.classList.remove('tha')
       save(id,null)
       button.textContent='Chơi lại'
       get('phong').textContent=''
@@ -165,21 +168,27 @@ if(typeof document!=='undefined'){
       return
     }
     if(con){
-      tx=round?255+Math.random()*390:345
+      // Giữ chân cột trong khoảng sân trống giữa hai tay.
+      tx=round?290+Math.random()*265:345
       ty=round?124+Math.random()*140:178
       wind=[0,34,68,102,136][round]*(Math.random()<.5?-1:1)
       if(saved)({tx,ty,wind}=saved)
       get('phong').textContent=wind?'Gió '+(wind>0?'→ ':'← ')+['','¼','½','¾','1'][round]+' vòng':'Lặng gió'
       shift('cot',tx,ty)
+      for(const pole of get('cot').querySelectorAll('path[data-start]')){
+        pole.setAttribute('d',pole.dataset.start+'V'+(568-ty))
+      }
     }else get('phong').textContent='Còn '+coins.length+' xu'
     if(round&&!saved)save(id,{round,score,wind,tx,ty,message,aim:aim.value,power:power.value,
       coins:coins?.map(c=>[c.x,c.y])},'Lượt '+(round+1)+'/'+limit+' · '+score+' điểm')
     guide()
   }
   function point(e){
-    const r=field.firstElementChild.getBoundingClientRect()
-    aim.value=Math.round(((e.clientX-r.left)*900/r.width-450)/4)
-    power.value=Math.round((420-(e.clientY-r.top)*580/r.height)/3.8)
+    // Cùng ma trận với lớp vẽ, kể cả khi đổi khổ hoặc toàn màn hình.
+    const plane=con?field.firstElementChild:get('dat')
+    const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(plane.getScreenCTM().inverse())
+    aim.value=Math.round((pos.x-450)/4)
+    power.value=Math.round((420-pos.y)/3.8)
     guide()
   }
   bindAimPointer(field,()=>!busy&&!over,point)
@@ -193,6 +202,7 @@ if(typeof document!=='undefined'){
     get('net').style.display=get('tam').style.display='none'
     const instant=reduced.matches||document.documentElement.classList.contains('still')
     const start=performance.now(),duration=con?920:700
+    field.classList.add('tha')
     const shot=con?null:strike(x,y,coins)
     const dx=x+wind-tx,dy=y-ty
     let shown=0
@@ -200,15 +210,15 @@ if(typeof document!=='undefined'){
       const t=instant?1:clamp((now-start)/duration,0,1)
       if(con){
         const [a,b]=throwBall(x,y,wind,t)
-        shift('vat',a,b,'scale('+(1-.55*t)+') rotate('+(-25*Math.sin(t*6))+')')
+        shift('vat',a,b,'scale('+(1.46-1.02*t)+') rotate('+(-25*Math.sin(t*6))+')')
       }else{
         const index=Math.round((shot.frames.length-1)*(2*t-t*t))
         const [a,b,n]=shot.frames[index]
-        shift('vat',a,b,'rotate('+Math.round(t*360)+')')
+        shift('vat',a,b,'skewX(-20) rotate('+Math.round(t*360)+')')
         while(shown<n){
           const el=shot.hits[shown++].el
           if(instant)el.remove()
-          else el.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-46px)',opacity:0}],{duration:280}).onfinish=()=>el.remove()
+          else el.animate([{translate:'0 0',opacity:1},{translate:'0 -46px',opacity:0}],{duration:280}).onfinish=()=>el.remove()
         }
       }
       if(t<1){requestAnimationFrame(frame);return}
