@@ -1,0 +1,50 @@
+/* Chỉ dùng kiểu chữ, màu giấy và nét phân cách của bộ nhận diện Cái Bang. */
+.discover{max-width:1160px}
+.discover [hidden]{display:none!important}
+.discover-eyebrow{font-size:.78rem;letter-spacing:.15em;font-weight:700;color:var(--text-muted);margin:0}
+.discover>p:not(#found){max-width:66ch;line-height:1.7}
+.discover-form{display:grid;gap:15px;max-width:none;margin-block:24px 18px}
+.discover-query label,.discover-filters label{display:block;font-weight:600;font-size:.91rem}
+.discover-input{display:flex;gap:8px;margin-top:5px}
+.discover-input input{min-height:46px;flex:1}
+.discover-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:12px;align-items:end}
+.discover-filters select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;margin-top:5px;padding:8px;font:inherit;border:1px solid var(--go);background:var(--giay);color:var(--text)}
+.discover-filters button{min-height:44px;white-space:nowrap}
+.discover-filters button:disabled{opacity:.55}
+.discover-topics{padding:15px 0 20px;border-bottom:1px solid var(--line)}
+.discover-topics h2{font-size:1.1rem;margin:0 0 12px}
+#search-topics{display:flex;flex-wrap:wrap;gap:8px}
+.search-chip{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;font:600 .9rem/1.3 var(--font-body);background:var(--giay);color:var(--text);border:1px solid var(--line);border-radius:3px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.search-chip[aria-pressed=true]{border-color:var(--go);background:color-mix(in srgb,var(--go) 14%,var(--giay));box-shadow:inset 0 -2px var(--go)}
+.discover :is(button,select,input,a):focus-visible{outline:2px solid var(--go);outline-offset:3px}
+#found{margin-top:16px;line-height:1.55}
+.discover-result-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:20px 0 12px}
+.discover-result-head h2{margin:0}
+#search-visible{font-size:.88rem;color:var(--text-muted)}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;min-height:0}
+.discover-card{min-width:0;overflow:hidden;background:var(--giay);border:1px solid var(--line);box-shadow:0 2px 5px #473a2410;display:flex;flex-direction:column}
+.discover-cover{display:block;background:var(--bg);width:100%;aspect-ratio:16/10;overflow:hidden}
+.discover-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.discover-copy{padding:14px;display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}
+.discover-copy h3{font-size:1.22rem;line-height:1.35;margin:4px 0 7px}
+.discover-copy h3 a{color:var(--text);text-decoration:none}
+.discover-copy h3 a:hover{text-decoration:underline}
+.discover-facts,.discover-meta{font-size:.83rem;line-height:1.4;margin:0;color:var(--text-muted)}
+.discover-excerpt{font-size:.94rem;line-height:1.55;margin:0 0 9px}
+.discover-meta{display:block;padding-bottom:12px}
+.discover-links{display:flex;flex-wrap:wrap;gap:6px 13px;align-items:flex-end;margin-top:auto}
+.discover-links a{padding:10px 0;min-height:44px;display:inline-flex;align-items:center;font-size:.9rem;font-weight:700;color:var(--go);text-decoration:underline;text-underline-offset:3px}
+#search-more{display:block;margin:20px auto;min-height:44px}
+#search-more[hidden]{display:none}
+.discover-other{display:flex;flex-wrap:wrap;gap:10px 20px;padding:18px 0;margin-top:22px;border-top:1px solid var(--line)}
+.discover-other a{padding:7px 0;min-height:44px;display:flex;align-items:center}
+@media(max-width:900px){#results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#results{grid-template-columns:1fr;gap:14px}.discover-filters{grid-template-columns:1fr 1fr;gap:8px}.discover-filters button{grid-column:1/-1;justify-self:start}.discover-copy{padding:12px}.discover-result-head{gap:3px}.discover-cover{aspect-ratio:16/9}.discover-input{gap:6px}}
+/* Nét viền nút không lấn ra ngoài form; cột nhỏ không bị kéo rộng theo tên chủ đề. */
+form.discover-form{grid-template-columns:minmax(0,1fr);min-width:0}
+.discover-query,.discover-input,.discover-filters,.discover-filters label{min-width:0}
+.discover-input input{flex:1 1 0%;width:0}
+.discover-input .watch{flex:0 0 auto}
+#search .watch::before{inset:0}
+@media(max-width:560px){.discover-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.discover-filters{grid-template-columns:minmax(0,1fr)}}

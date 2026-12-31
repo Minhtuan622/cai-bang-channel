@@ -10,13 +10,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tìm chuyện · Cái Bang Channel</title>
 <link rel="canonical" href="https://minhtuan622.github.io/cai-bang-channel/tim-kiem.html">
-<meta name="description" content="Tìm video và ký sự của Cái Bang Channel, gõ không dấu cũng ra.">
+<meta name="description" content="Khám phá video, ký sự và nhật ký ảnh của Cái Bang Channel theo chủ đề hoặc từ khóa.">
 <meta property="og:url" content="https://minhtuan622.github.io/cai-bang-channel/tim-kiem.html">
 <meta property="og:site_name" content="Cái Bang Channel">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tìm kiếm · Cái Bang Channel">
-<meta property="og:description" content="Tìm video và ký sự của Cái Bang Channel, gõ không dấu cũng ra.">
+<meta property="og:description" content="Khám phá video, ký sự và nhật ký ảnh của Cái Bang Channel theo chủ đề hoặc từ khóa.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="icon" href="assets/img/small/icon.png">
@@ -26,11 +26,12 @@
 <link rel="stylesheet" href="assets/css/site.css">
 
 <link rel="stylesheet" href="assets/css/channel.css">
+<link rel="stylesheet" href="assets/css/kham-pha.css">
 <script src="assets/js/menu.js" defer></script>
 <script src="assets/js/lu-khach.js" defer></script>
 <script src="assets/js/le-hoi.js" defer></script>
 <script src="assets/js/phong-chieu.js" defer></script>
-<script src="assets/js/channel.js" defer></script>
+
 <script src="assets/js/tim-kiem.js" defer></script>
 </head>
 <body id="top">
@@ -41,11 +42,29 @@
 <header class="wrap"></header>
 <main>
 <div class="wrap crumbs"><a class="quiet" href="chuyen-giang-ho.html">← Chuyện giang hồ</a></div>
-<section class="wrap solo-block"><h1 class="page-title">Tìm chuyện</h1>
-<form class="search-form" id="search" role="search" action="tim-kiem.html">
-<input type="search" name="q" aria-label="Tìm video và ký sự" placeholder="Ví dụ: binh long, rubik, can phong" autocomplete="off">
-<button class="watch">Tìm</button></form>
-<p role="status" id="found"></p><div id="results"></div></section>
+<section class="wrap solo-block discover" aria-labelledby="discover-title">
+<p class="discover-eyebrow">THƯ MỤC CHUYỆN GIANG HỒ</p>
+<h1 class="page-title" id="discover-title">Tìm chuyện</h1>
+<p>Đi tìm chiều nhiều sương, chuyện đi thi Rubik, hay một góc nhỏ bình yên. Chọn lối đọc theo điều bạn đang quan tâm.</p>
+<form class="search-form discover-form" id="search" role="search" action="tim-kiem.html">
+<div class="discover-query">
+<label for="discover-q">Từ khóa</label>
+<div class="discover-input"><input id="discover-q" type="search" name="q" placeholder="Ví dụ: bình long, rubik, cửa sổ" autocomplete="off" maxlength="120"><button class="watch" type="submit">Tìm</button></div>
+</div>
+<div class="discover-filters">
+<label for="search-format">Định dạng<select id="search-format"><option value="all">Tất cả</option><option value="video">Video</option><option value="post">Ký sự</option><option value="photo">Ảnh</option></select></label>
+<label for="search-topic">Chủ đề<select id="search-topic"><option value="">Mọi chủ đề</option></select></label>
+<button id="search-reset" class="quiet" type="button">Xóa bộ lọc</button>
+</div></form>
+<section class="discover-topics" aria-labelledby="discover-topics-title"><h2 id="discover-topics-title">Những lối đọc</h2><div id="search-topics"></div></section>
+<p role="status" id="found">Đang mở thư mục…</p>
+<section class="discover-results" aria-labelledby="search-heading">
+ <div class="discover-result-head"><h2 id="search-heading">Một vài lối đọc để bắt đầu</h2><span id="search-visible"></span></div>
+ <div id="results"></div><button id="search-more" class="watch" type="button" hidden>Xem thêm</button>
+</section>
+<nav class="discover-other" aria-label="Các lối đọc khác"><a href="thoai-ban.html">Toàn bộ video →</a><a href="ky-su.html">Toàn bộ ký sự →</a><a href="nhat-ky-anh.html">Nhật ký ảnh →</a><a href="chuyen/du-ky.html">Tủ du ký →</a></nav>
+<noscript><p>Không cần dùng tìm kiếm để đọc nội dung; các lối đọc bên trên luôn mở.</p></noscript>
+</section>
 </main>
 <footer class="wrap">
 <div class="wrap farewell">

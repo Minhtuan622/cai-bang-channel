@@ -275,6 +275,10 @@ for item in items:
     (out / (item['id'] + '.html')).write_text(page(item))
 (out / 'index.json').write_text(json.dumps(sorted(x['id'] for x in items)) + '\n')
 
+# Chỉ mục khám phá công khai riêng, không chứa hồ sơ thành viên hoặc dữ liệu góp chuyện.
+import kham_pha
+kham_pha.write_index(root, items, metrics)
+
 sitemap = root / 'sitemap.xml'
 text = re.sub(r'<url><loc>[^<]*/chuyen/[^<]*</loc></url>\n', '', sitemap.read_text())
 entries = ''.join(f'<url><loc>{SITE}chuyen/{i}.html</loc></url>\n' for i in sorted(editions|{x['id'] for x in items}))
