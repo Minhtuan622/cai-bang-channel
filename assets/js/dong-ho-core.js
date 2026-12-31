@@ -1,6 +1,7 @@
+import {DEFAULT_MOTIF,motifOf} from './dong-ho-motifs.js'
 // Mô phỏng định tính thao tác in mộc bản. Mỗi ô tích mực và lực chà độc lập.
 export const WIDTH=720,HEIGHT=540,COLS=24,ROWS=18,CELLS=COLS*ROWS,CELL=30,LIMIT=24,MAX_WORKS=8
-export const KEY='cb-dong-ho-v1',MOTIF='chim-sen'
+export const KEY='cb-dong-ho-v1',MOTIF=DEFAULT_MOTIF
 export const PLATES=Object.freeze([
  Object.freeze({id:'vang',label:'Ván vàng',color:'#c9a34f'}),
  Object.freeze({id:'do',label:'Ván đỏ',color:'#ae4c38'}),
@@ -12,7 +13,7 @@ const zero=()=>Array(CELLS).fill(0)
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
 const finite=Number.isFinite
 const validId=v=>Number.isInteger(v)&&v>=1&&v<=99999
-export function defaultSheet(){return {name:'',motif:MOTIF,impressions:[],ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}}
+export function defaultSheet(motif=MOTIF){return {name:'',motif:motifOf(motif)?motif:MOTIF,impressions:[],ink:zero(),rub:zero(),dx:0,dy:0,stage:'ink'}}
 export const plateOf=sheet=>PLATES[sheet.impressions.length]||null
 export function validCoverage(values){return Array.isArray(values)&&values.length===CELLS&&values.every(v=>Number.isInteger(v)&&v>=0&&v<=100)}
 export function hasCoverage(values){return values.some(v=>v>0)}
@@ -86,10 +87,10 @@ function validImpression(item,index){
  return {plate:item.plate,dx:item.dx||0,dy:item.dy||0,coverage:[...item.coverage]}
 }
 export function validatePrint(p){
- if(!plain(p)||typeof p.name!=='string'||p.name.length>40||p.motif!==MOTIF||!Array.isArray(p.impressions)||p.impressions.length!==PLATES.length)return null
+ if(!plain(p)||typeof p.name!=='string'||p.name.length>40||!motifOf(p.motif)||!Array.isArray(p.impressions)||p.impressions.length!==PLATES.length)return null
  const impressions=[]
  for(let i=0;i<p.impressions.length;i++){const layer=validImpression(p.impressions[i],i);if(!layer)return null;impressions.push(layer)}
- return {name:p.name,motif:MOTIF,impressions}
+ return {name:p.name,motif:p.motif,impressions}
 }
 export function finishedPrint(sheet){return sheet.stage==='done'?validatePrint(sheet):null}
 export function readShelf(storage){

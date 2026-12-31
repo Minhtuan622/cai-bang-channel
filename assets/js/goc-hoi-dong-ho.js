@@ -2,6 +2,7 @@
 // SVG bưu thiếp, lựa chọn bố cục hiên hay sổ bản in ở phường in.
 import {readShelf,validatePrint,WIDTH,HEIGHT,KEY as PRINT_KEY} from './dong-ho-core.js'
 import {renderPrint} from './dong-ho-ve.js'
+import {motifOf} from './dong-ho-motifs.js'
 export const PORCH_PRINT_KEY='cb-goc-hoi-dong-ho-v1'
 const MAX_RAW=64000
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
@@ -43,7 +44,7 @@ export function porchPrintOptions(storage,current){
  for(const [index,item] of shelf.works.entries()){
   const print=porchPrintSnapshot(item.print);if(!print)continue
   const key='saved-'+item.id
-  choices.push({key,label:(index+1)+'. '+(item.print.name.trim()||'Bản in không tên'),print})
+  choices.push({key,label:(index+1)+'. '+(item.print.name.trim()||'Bản in không tên')+' · '+motifOf(print.motif).label,print})
   if(current&&selected==='none'&&same(print,current))selected=key
  }
  if(current&&selected==='none'){
