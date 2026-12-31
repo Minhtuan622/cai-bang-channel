@@ -101,3 +101,12 @@
  .van-do{max-width:95%;text-wrap:balance}
  .van-do::before{content:"";display:block;width:36px;height:1px;margin:1px auto 5px;background:currentColor}
 }
+#so-hoi{margin:clamp(36px,6vw,76px) auto 0;max-width:1060px;padding-top:32px;position:relative}
+#so-hoi::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--go);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
+#so-hoi h2{font:600 clamp(36px,4vw,56px)/1.2 var(--font-display)}
+#so-hoi p{font-size:14px;margin:6px 0 24px}
+#so-hoi dl{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;text-align:left}
+#so-hoi dl div{padding:14px 4px;border-top:1px solid var(--rim)}
+#so-hoi dt{font:600 27px/1.3 var(--font-display);color:var(--go)}
+#so-hoi dd{font:400 15px/1.6 var(--font-body);margin:3px 0 0}
+@media(max-width:680px){#so-hoi dl{grid-template-columns:1fr}}

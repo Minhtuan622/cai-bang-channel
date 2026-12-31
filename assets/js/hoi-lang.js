@@ -1,3 +1,4 @@
+import {stats} from "./so-hoi.js"
 import {read} from './giu-van.js'
 const games=[...document.querySelectorAll('.diem-hoi')].map(link=>({
   link,id:link.getAttribute('href').split('.')[0],name:link.querySelector('.co-hoi b').textContent
@@ -6,6 +7,7 @@ const resume=document.querySelector('#choi-tiep')
 const draw=document.querySelector('#boc-tham')
 const ticket=document.querySelector('#la-tham')
 function update(){
+  showBook()
   let latest=0
   for(const {link,id,name} of games){
     const saved=read(id)
@@ -38,3 +40,28 @@ update()
 window.addEventListener('pageshow',update)
 window.addEventListener('storage',update)
 draw.parentElement.hidden=false
+
+function showBook(){
+  const list=document.querySelector('#so-hoi dl')
+  list.replaceChildren()
+  for(const {id,name} of games){
+    const {count,win,loss,tie,best,duo}=stats(id)
+    const row=document.createElement('div')
+    const title=document.createElement('dt'),detail=document.createElement('dd')
+    title.textContent=name
+    if(!count)detail.textContent='Chưa ghi kết quả'
+    else if(id==='nem-con'||id==='danh-dao'){
+      detail.textContent=count+' ván · Kỷ lục '+best+(id==='nem-con'?'/5 lần lọt vòng':'/8 xu')
+    }else if(id==='bau-cua'){
+      detail.textContent=count+' lần lắc · '+win+' lời, '+tie+' hòa, '+loss+' lỗ · Cao nhất '+best+' điểm'
+    }else{
+      const lines=[]
+      if(count>duo)lines.push('Đấu máy · '+win+' thắng, '+tie+' hòa, '+loss+' thua')
+      if(duo)lines.push('Hai người · '+duo+' ván')
+      detail.textContent=lines.join(' · ')
+    }
+    row.append(title,detail)
+    list.append(row)
+  }
+  list.parentElement.hidden=false
+}

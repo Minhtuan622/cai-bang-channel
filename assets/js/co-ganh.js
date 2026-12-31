@@ -1,3 +1,4 @@
+import {finish,sound,clearResult} from './so-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
 // Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
 const directions=[-5,5,-1,1,-6,6,-4,4]
@@ -97,12 +98,18 @@ if(typeof document!=='undefined'){
     const repeat=history.filter(t=>t.side===s.side&&t.trap===s.trap&&t.b.join()===s.b.join()).length>=3
     end=!legal(s).length?color(-s.side)+' thắng!':repeat?'Hòa · Lặp thế ba lần':''
     if(!duo&&s.side<0&&!end)timer=setTimeout(()=>play(choose(s)),640)
+    clearResult()
+    if(end&&!restoring&&!history[0].counted){
+      history[0].counted=true
+      finish('co-ganh',end.startsWith('Hòa')?'tie':s.side<0?'win':'loss',end,0,duo)
+    }
     if(!restoring)save('co-ganh',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
   }
   function play(m){
     const s=move(current(),m)
+    sound('wood')
     history.push(s)
     refresh()
     if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)

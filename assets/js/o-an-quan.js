@@ -1,3 +1,4 @@
+import {finish,sound,clearResult} from './so-hoi.js'
 import {save,read} from './giu-van.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
 const row = player => player ? [1,2,3,4,5] : [11,10,9,8,7]
@@ -116,6 +117,7 @@ if(typeof document!=='undefined') {
 
   async function play(i,step){
     const token=version, frames=[]
+    sound('stones')
     const player=state.turn
     selected=null
     busy=true
@@ -130,7 +132,12 @@ if(typeof document!=='undefined') {
     }
     state=result
     last=name(player)+' rải sang '+((step===1)===(player===1)?'phải':'trái')+' · '+(gain?'+'+gain+' điểm':'Không ăn quân')
-    if(state.over)last='Đã cộng dân còn lại về mỗi bên.'
+    if(state.over){
+      last='Đã cộng dân còn lại về mỗi bên.'
+      const [a,b]=state.score
+      finish('o-an-quan',a===b?'tie':a>b?'win':'loss',
+        (a===b?'Hòa':name(a>b?0:1)+' thắng')+' · '+a+' – '+b,0,duo)
+    }
     save('o-an-quan',state.over?null:{state,duo,last},(duo?'Hai người':'Đấu máy')+' · '+state.score.join(' – '))
     turnReady(token)
   }
@@ -155,6 +162,7 @@ if(typeof document!=='undefined') {
     }
     version++
     duo=mode.value==='two'
+    clearResult()
     save('o-an-quan',null)
     state=start()
     selected=null

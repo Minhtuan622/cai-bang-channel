@@ -1,3 +1,4 @@
+import {finish,sound,clearResult} from './so-hoi.js'
 import {save,restoreBoard} from './giu-van.js'
 export {start, legal, after, check, targets}
 // Quân đỏ dương, đen âm. Hàng đầu tiên ở phía đen.
@@ -164,6 +165,11 @@ if(typeof document!=='undefined'){
     const repeated=history.filter(h=>h.side===side && h.b.join()===b.join()).length>=3
     end=!options.length?color(-side)+' thắng · '+(check(b,side)?'Chiếu bí':'Hết nước đi'):repeated?'Hòa · Lặp thế ba lần':''
     busy=!end&&!duo&&side<0
+    clearResult()
+    if(end&&!restoring&&!history[0].counted){
+      history[0].counted=true
+      finish('co-tuong',end.startsWith('Hòa')?'tie':side<0?'win':'loss',end,0,duo)
+    }
     if(!restoring)save('co-tuong',!end&&history.length>1?{history,duo}:null,
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw()
@@ -185,6 +191,7 @@ if(typeof document!=='undefined'){
   function play(move){
     const {b,side}=current(),[i,j]=move
     const note=color(side)+' · '+names[Math.abs(b[i])]+' '+square(i)+(b[j]?' × '+names[Math.abs(b[j])]+' ':' → ')+square(j)
+    sound('wood')
     history.push({b:after(b,move),side:-side,move,note})
     refresh()
     if(!document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches){

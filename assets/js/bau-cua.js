@@ -1,3 +1,4 @@
+import {finish,sound,clearResult} from './so-hoi.js'
 import {save,read} from './giu-van.js'
 const faces=['Bầu','Cua','Tôm','Cá','Gà','Nai']
 export function payout(bets,dice){
@@ -54,12 +55,15 @@ if(typeof document!=='undefined'){
   get('xoa').onclick=()=>{bets=[];draw()}
   get('moi').onclick=async()=>{
     if((balance!==30||bets.length)&&!await window.hoiBang('Chơi lại với 30 điểm?','Chơi lại'))return
+    clearResult()
     balance=30
     bets=[]
     clearDice()
     draw()
   }
   get('lac').onclick=async()=>{
+    clearResult()
+    sound('dice')
     busy=true
     result='Đang lắc…'
     draw()
@@ -72,6 +76,8 @@ if(typeof document!=='undefined'){
     show(roll)
     const net=payout(bets,roll)-bets.length
     balance+=net
+    finish('bau-cua',net>0?'win':net<0?'loss':'tie',
+      (net>0?'Thêm '+net:net<0?'Mất '+(-net):'Hòa')+' điểm · Còn '+balance,balance)
     result=roll.map(v=>faces[v]).join(' · ')+' · '+(net>0?'Thêm '+net+' điểm':net<0?'Mất '+(-net)+' điểm':'Hòa điểm')+(balance?'':' · Hết điểm, chọn Chơi lại.')
     bets=[]
     busy=false

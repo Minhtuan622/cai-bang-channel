@@ -25,3 +25,17 @@
 }
 @keyframes canh-chieu{50%{box-shadow:0 0 0 6px #dc481957;scale:1.08}}
 @keyframes diem-den{from{scale:.5;opacity:.1}}
+.nut-hoi{display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
+.dinh .tieng-hoi{font-size:13px;text-decoration:none;color:var(--go)}
+#an-hoi:not(:empty){
+ position:fixed;z-index:90;bottom:max(6vh,env(safe-area-inset-bottom));left:50%;translate:-50%;
+ display:flex;align-items:center;gap:14px;pointer-events:none;width:max-content;max-width:92vw;
+ background:var(--giay);color:var(--text);padding:13px 22px;border:3px double var(--go);
+ box-shadow:0 9px 26px #160d0840;font:600 clamp(21px,4vw,30px)/1.2 var(--font-display)
+}
+#an-hoi b{color:#fff2d6;background:#414844;border:3px double #ffe5af;padding:9px;rotate:-6deg;white-space:nowrap;font:600 16px var(--font-display)}
+#an-hoi[data-tone=red] b{background:#952e18}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) #an-hoi b{animation:dong-an .32s ease-out}
+}
+@keyframes dong-an{from{opacity:0;scale:2;rotate:-17deg}70%{scale:.92}to{opacity:1;scale:1}}

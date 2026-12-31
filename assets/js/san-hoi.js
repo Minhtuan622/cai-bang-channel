@@ -1,3 +1,4 @@
+import {finish,sound,clearResult} from './so-hoi.js'
 import {save,read} from './giu-van.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
 export function throwBall(x,y,wind,t){
@@ -58,6 +59,7 @@ if(typeof document!=='undefined'){
   }
   const id=con?'nem-con':'danh-dao'
   function begin(saved){
+    clearResult()
     if(!saved)save(id,null)
     score=round=wind=0
     over=false
@@ -93,7 +95,13 @@ if(typeof document!=='undefined'){
     busy=false
     power.disabled=aim.disabled=over
     button.disabled=false
-    if(over){save(id,null);button.textContent='Chơi lại';get('phong').textContent='';return}
+    if(over){
+      save(id,null)
+      button.textContent='Chơi lại'
+      get('phong').textContent=''
+      finish(id,'score',con?'Lọt vòng '+score+'/5 lần':'Thu được '+score+'/8 xu',score)
+      return
+    }
     if(con){
       tx=round?255+Math.random()*390:345
       ty=round?124+Math.random()*140:178
@@ -153,9 +161,10 @@ if(typeof document!=='undefined'){
       let message
       if(con){
         const hit=Math.hypot(dx,dy)<=40
-        if(hit)score++
+        if(hit){score++;sound('drum')}else sound('wood')
         message=hit?'Lọt vòng! +1 điểm.':Math.abs(dx)>Math.abs(dy)?(dx>0?'Lệch phải.':'Lệch trái.'):(dy>0?'Ném hơi thấp.':'Ném hơi cao.')
       }else{
+        sound(shown?'coins':'wood')
         score+=shown
         coins=coins.filter(c=>!shot.hits.includes(c))
         message=shown?'Thu được '+shown+' xu.':'Trượt rồi!'
