@@ -1,0 +1,22 @@
+/* Một trang dấu triện trong chính cuốn Sổ thành tích. */
+#dau-trien{margin:24px auto;text-align:left;scroll-margin-top:5rem;color:var(--text)}
+#dau-trien h3,#dau-trien h4{font:600 clamp(25px,3vw,34px)/1.2 var(--font-display);margin:0 0 8px}
+#dau-trien h4{font-size:24px;margin-top:24px}
+#dau-trien p{margin:8px 0;text-wrap:pretty}
+.trien-tien-do{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:15px}
+.trien-tien-do progress{flex:1 1 120px;width:100%;height:14px;accent-color:#a33825}
+#dau-trien-list,#dau-trien-moc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));list-style:none;gap:10px;margin:16px 0 0;padding:0}
+#dau-trien-list li,#dau-trien-moc li{border:1px solid var(--rim);min-width:0}
+#dau-trien-list a,#dau-trien-moc li{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;color:var(--text);min-height:44px}
+#dau-trien-list a:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+#dau-trien-list a:hover strong{text-decoration:underline}
+.hinh-trien{display:grid;place-items:center;align-self:center;width:72px;aspect-ratio:1;border:4px double currentColor;border-radius:7px;color:#785f4e;font:700 27px/1 var(--font-display)}
+.da-dong .hinh-trien{color:#a33825;rotate:-5deg}
+.night .hinh-trien{color:#bda58d}
+.night .da-dong .hinh-trien{color:#ffa487}
+#dau-trien-list strong,#dau-trien-moc strong{font:600 22px/1.2 var(--font-display)}
+.noi-dong,.trang-thai-trien,#dau-trien-moc span{font-size:13px;line-height:1.5}
+.trang-thai-trien{font-weight:700}
+#dau-trien-list small,#dau-trien-moc small{font-size:13px;line-height:1.55}
+#dau-trien-moc{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+@media(max-width:360px){#dau-trien-list{grid-template-columns:1fr}}

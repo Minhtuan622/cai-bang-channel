@@ -36,6 +36,7 @@
 <script src="assets/js/weather.js" defer></script>
 <script src="assets/js/le-hoi.js" defer></script>
 <script src="assets/js/phong-chieu.js" defer></script>
+<script src="assets/js/tong-dan.js" defer></script>
 <script src="assets/js/channel.js" defer></script>
 <script src="assets/js/journal.js" defer></script>
 <script src="assets/js/bi-canh.js" defer></script>
@@ -43,6 +44,7 @@
 {"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://minhtuan622.github.io/cai-bang-channel/#kenh", "name": "Cái Bang Channel", "url": "https://minhtuan622.github.io/cai-bang-channel/", "logo": "https://minhtuan622.github.io/cai-bang-channel/cai-bang-channel-logo.png", "description": "Kênh kể chuyện du lịch, đời thường và tâm sự. Không cần phải có tất cả mới được phép bắt đầu.", "sameAs": ["https://www.youtube.com/@caibangvlog", "https://www.facebook.com/caibangchannel"]}, {"@type": "WebSite", "name": "Cái Bang Channel", "url": "https://minhtuan622.github.io/cai-bang-channel/", "inLanguage": "vi", "publisher": {"@id": "https://minhtuan622.github.io/cai-bang-channel/#kenh"}}]}
 </script>
 <link rel="stylesheet" href="assets/css/hon.css">
+<link rel="stylesheet" href="assets/css/tong-dan.css">
 <script src="assets/js/hon.js" defer></script>
 <script src="assets/js/xem-lai.js" defer></script>
 </head>
@@ -73,14 +75,15 @@
  <div class="vn-clock"></div>
  <div class="travel-links"><a href="tim-kiem.html">Tìm video, ký sự ↗</a><a href="cai-dat.html#am-canh">Âm cảnh ♫</a></div>
 </div>
-<section class="wrap tale" id="chuyen-moi" aria-labelledby="tale-title"></section>
-<section class="wrap home-news" id="tin-moi" aria-label="Cáo thị mới" hidden></section>
-<section class="wrap ke-lai" id="xem-tiep" hidden></section>
+<section class="wrap tale" id="chuyen-moi" aria-labelledby="tale-title" hidden></section>
+<section class="wrap home-news" id="tin-moi" aria-label="Cáo thị và lịch hẹn" hidden></section>
+<section class="wrap ke-lai" id="xem-tiep" aria-labelledby="xem-tiep-title" hidden></section>
 <section class="wrap ke-lai" id="nam-ay" hidden></section>
 <section class="wrap paths" aria-label="Khám phá Cái Bang">
-  <a href="chuyen-giang-ho.html"><img data-day="assets/img/small/the-chuyen.webp" data-night="assets/img/small/the-chuyen-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Lữ khách qua cầu đá giữa núi rừng"><span>Chuyện giang hồ</span></a>
-  <a href="nhat-ky-anh.html"><img data-day="assets/img/small/the-nhat-ky.webp" data-night="assets/img/small/the-nhat-ky-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Máy ảnh bên cuốn sổ và những tấm ảnh in"><span>Nhật ký ảnh</span></a>
-  <a href="hoi-quan.html"><img data-day="assets/img/small/the-hoi-quan.webp" data-night="assets/img/small/the-hoi-quan-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Bằng hữu quây quần bên bàn trà dưới đèn lồng"><span>Hội quán</span></a>
+  <a href="chuyen-giang-ho.html"><img data-day="assets/img/small/the-chuyen.webp" data-night="assets/img/small/the-chuyen-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Lữ khách qua cầu đá giữa núi rừng"><div class="home-path-copy"><span>Chuyện giang hồ</span><small>Video, ký sự và những chuyến đi</small></div></a>
+  <a href="nhat-ky-anh.html"><img data-day="assets/img/small/the-nhat-ky.webp" data-night="assets/img/small/the-nhat-ky-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Máy ảnh bên cuốn sổ và những tấm ảnh in"><div class="home-path-copy"><span>Nhật ký ảnh</span><small>Bộ ảnh, lời kể và góc máy</small></div></a>
+  <a href="hoi-quan.html"><img data-day="assets/img/small/the-hoi-quan.webp" data-night="assets/img/small/the-hoi-quan-dem.webp" loading="lazy" decoding="async" width="720" height="356" alt="Bằng hữu quây quần bên bàn trà dưới đèn lồng"><div class="home-path-copy"><span>Hội quán</span><small>Cáo thị, hoạt động và góp chuyện</small></div></a>
+  <div class="home-doc-topics" id="chu-de" hidden></div>
 </section>
 <blockquote class="wrap de-tu" id="loi-de-tu" hidden><p></p><cite></cite></blockquote>
 </main>

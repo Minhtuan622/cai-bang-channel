@@ -245,3 +245,73 @@ main[data-san] :is(.the-co,.chieu,.van,.san-hoi){
  main[data-san="co-tuong"]::before{background-size:cover;background-position:center 50%}
  .san .dieu-khien{z-index:1;background-color:var(--giay)}
 }
+
+/* Cảnh POV nguyên khung, ngày và đêm cùng một phép chiếu. Chỉ nghệ thuật
+   nền thay đổi; nút, quân, ô, đường ngắm và luật do DOM/SVG hiện hành vẽ. */
+main[data-san]{--pov-fit:100% 100%;--pov-ambient:none;--pov-aspect:9/7;--pov-max:900px}
+main[data-san="co-tuong"]{--pov-scene:url(../img/san/pov/co-tuong-ngay.webp)}
+.night main[data-san="co-tuong"]{--pov-scene:url(../img/san/pov/co-tuong-dem.webp)}
+main[data-san="co-ganh"]{--pov-scene:url(../img/san/pov/co-ganh-ngay.webp)}
+.night main[data-san="co-ganh"]{--pov-scene:url(../img/san/pov/co-ganh-dem.webp)}
+main[data-san="o-an-quan"]{--pov-scene:url(../img/san/pov/o-an-quan-ngay.webp)}
+.night main[data-san="o-an-quan"]{--pov-scene:url(../img/san/pov/o-an-quan-dem.webp)}
+main[data-san="bau-cua"]{--pov-scene:url(../img/san/pov/bau-cua-ngay.webp)}
+.night main[data-san="bau-cua"]{--pov-scene:url(../img/san/pov/bau-cua-dem.webp)}
+main[data-san="nem-con"]{--pov-scene:url(../img/san/pov/nem-con-ngay.webp)}
+.night main[data-san="nem-con"]{--pov-scene:url(../img/san/pov/nem-con-dem.webp)}
+main[data-san="danh-dao"]{--pov-scene:url(../img/san/pov/danh-dao-ngay.webp)}
+.night main[data-san="danh-dao"]{--pov-scene:url(../img/san/pov/danh-dao-dem.webp)}
+main[data-san]::before{background:var(--pov-ambient) center/cover no-repeat,radial-gradient(ellipse at 34% 46%,#60412c,#2b1a14 72%);filter:var(--scene-light)}
+.night main[data-san]::before{background:var(--pov-ambient) center/cover no-repeat,radial-gradient(ellipse at 34% 46%,#202a34,#0c111e 72%)}
+main[data-san]::after{background:linear-gradient(to bottom,#160d0acc,transparent 165px)}
+main[data-san="co-tuong"]{--pov-aspect:4/5;--pov-max:660px;--board-top:30%;--board-width:74%;--board-height:83.49878cqw;--board-depth:277.5cqw}
+main[data-san="co-ganh"]{--board-top:39%;--board-width:64%;--board-height:39.99796cqw;--board-depth:103.70370cqw}
+main[data-san="o-an-quan"]{--board-top:50%;--board-width:68%;--board-height:27.199cqw;--board-depth:84.622cqw}
+main[data-san="bau-cua"]{--board-top:44%;--board-width:60%;--board-height:29.24851cqw;--board-depth:65cqw}
+main:is([data-san="nem-con"],[data-san="danh-dao"]){--pov-aspect:900/580;--pov-max:1040px}
+main[data-san] :is(.the-co,.chieu,.van,.san-hoi){min-height:0;align-items:center;padding-block:16px 32px}
+main[data-san] :is(.nen-san,#bai){
+ width:min(100%,var(--pov-max));max-width:none;max-height:none;aspect-ratio:var(--pov-aspect);
+ align-self:center;justify-self:center;overflow:hidden;margin:0;
+ background:none;container-type:inline-size;isolation:isolate
+}
+main[data-san] :is(.nen-san,#bai)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:var(--pov-scene) center/var(--pov-fit) no-repeat;filter:var(--scene-light);
+ mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(to bottom,transparent,#000 1.5%,#000 98.5%,transparent);mask-composite:intersect
+}
+main[data-san] .nen-san::after{display:none}
+main[data-san].san :is(#ky-ban,#ban-co,#mat){
+ inset:var(--board-top) auto auto calc((100% - var(--board-width))/2);
+ width:var(--board-width);height:var(--board-height);aspect-ratio:auto;
+ transform-origin:50% 0;transform:perspective(var(--board-depth)) rotateX(45deg);
+ background:none;border:0;box-shadow:none;margin:0
+}
+main[data-san] #ban-co{border-radius:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+main[data-san] #mat{grid-template-rows:repeat(2,minmax(0,1fr))}
+main[data-san] #ky-ban{grid-template-rows:repeat(10,minmax(0,1fr))}
+main[data-san="co-ganh"] #ky-ban{grid-template-rows:repeat(5,minmax(0,1fr))}
+main[data-san] #mat i{width:min(66%,20cqw);max-height:58%;object-fit:contain}
+main[data-san] #bai svg{position:relative;width:100%;height:auto;aspect-ratio:900/580;filter:none}
+/* Nét và quân thật rõ ngay trên mặt gỗ/đất/chiếu; lớp ảnh không mang luật chơi. */
+main[data-san="co-tuong"] #ky-ban .piece{font-size:8.1cqw}
+main[data-san="co-tuong"] #ky-ban.viet .piece{font-size:clamp(8px,3.05cqw,15px);line-height:1;white-space:nowrap}
+main[data-san] #ban-co button{background-color:#f8e1ab27;border-color:#4d2817}
+main[data-san] #ban-co button:is(:enabled:hover,[aria-pressed=true],.hot){background-color:#ffe98070}
+main[data-san] #mat button{background-color:#fff0ce36;border-color:#6b321bd9}
+main[data-san] #mat button.trung{background:radial-gradient(#ffdc8ce0,#f9ead033);box-shadow:inset 0 0 0 3px #a12d19}
+main[data-san] :is(#ky-ban,#ban-co,#mat) button:focus-visible{outline:2px solid #fff4d0;outline-offset:-3px;box-shadow:inset 0 0 0 4px #315549;z-index:3}
+main[data-san] #bai #tam{stroke-width:5}
+main[data-san] #bai #net{stroke-width:7}
+/* Trên tablet dọc không chia một bàn nhỏ cạnh cột điều khiển cố định. */
+@media(max-width:980px){
+ main[data-san]::before{height:100%;background-position:center}
+ main[data-san] :is(.the-co,.chieu,.van,.san-hoi){width:100%;max-width:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:0;padding:0;min-height:0}
+ main[data-san] :is(.nen-san,#bai){width:min(100%,var(--pov-max));margin:0 auto}
+ main[data-san] .dieu-khien{position:relative;width:min(100%,var(--pov-max));justify-self:center;margin:0;z-index:1}
+}
+
+/* Ưu tiên thấy đủ hai hàng quân và tay người chơi ngay trên màn hình máy tính. */
+@media(min-width:981px){
+ main[data-san="co-tuong"]{--pov-max:min(660px,max(360px,calc(80dvh - 202px)))}
+}

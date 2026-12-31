@@ -1,0 +1,22 @@
+/* Những lối đọc gọn trong các khối Tổng đàn hiện có. */
+.home-doc-recent{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.home-doc-recent h3,.home-doc-topics h2{font:600 20px/1.25 var(--font-display);margin:0 0 8px}
+.home-doc-recent ul,.home-doc-topics ul{list-style:none;margin:0;padding:0}
+.home-doc-recent a,.paths .home-doc-topics a{display:block;min-height:44px;padding-block:7px;overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.home-doc-recent small,.paths .home-path-copy small,.home-watch-help,.home-doc-topics small{display:block;color:var(--text-muted);font:400 .86rem/1.45 var(--font-body);margin-top:4px}
+.paths .home-doc-topics{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+.paths .home-doc-topics ul{display:flex;flex-wrap:wrap;column-gap:24px}
+.paths .home-doc-topics li{max-width:100%}
+.home-watch-help{margin:-8px 0 12px}
+#xem-tiep .thuoc-phim strong{overflow-wrap:anywhere}
+#xem-tiep .thuoc-phim small{color:var(--text-muted);text-transform:none;letter-spacing:normal}
+@media(max-width:480px){.paths .home-doc-topics ul{display:block}}
+
+#chuyen-moi.home-only-recent{grid-template-columns:minmax(0,1fr)}
+#chuyen-moi.home-only-recent .home-doc-recent{border:0;margin:0;padding:0}
+
+/* Nút xem toàn chiều rộng không để nét mực trang trí vượt ra ngoài khối. */
+@media(max-width:540px){
+ #chuyen-moi .row .watch::before{inset-inline:0}
+ #chuyen-moi>div,#chuyen-moi .row{min-width:0}
+}

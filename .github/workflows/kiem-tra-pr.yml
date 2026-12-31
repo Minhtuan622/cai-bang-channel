@@ -1,0 +1,81 @@
+name: Kiểm tra PR Hội làng (không đăng trang)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: kiem-tra-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Kiểm tra mã và trang tĩnh
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - run: python3 -B -m unittest discover -s tools
+      - run: node --test tools/test_*.mjs
+      - run: python3 -B tools/dung_trang.py
+      - run: python3 -B tools/kiem_tra.py --offline
+      - run: node tools/test_khong_khi_lang.mjs --built
+      - run: node tools/test_xuong_dieu.mjs --built
+  journeys:
+    name: Hội làng, xưởng diều và lối đọc (trình duyệt cục bộ)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - run: python3 -B tools/dung_trang.py
+      - name: Cài trình duyệt kiểm thử chính thức
+        run: |
+          npm install --prefix "$RUNNER_TEMP/caibang-browser-qa" --save-exact --ignore-scripts --no-audit --no-fund playwright@1.66.0
+          "$RUNNER_TEMP/caibang-browser-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Chơi, lưu, tiếp tục, đổi cảnh, dấu triện và biên tập
+        run: |
+          python3 -B -m http.server 8787 --bind 127.0.0.1 -d _site > "$RUNNER_TEMP/caibang-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/hoi-lang.html > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:8787/hoi-lang.html > /dev/null
+          export BASE_URL=http://127.0.0.1:8787
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/caibang-browser-qa/node_modules/playwright"
+          status=0
+          node tools/browser-qa/journeys.mjs || status=1
+          node tools/browser-qa/kite-journeys.mjs || status=1
+          node tools/browser-qa/editorial-journeys.mjs || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hoi-lang-browser-qa
+          path: _qa-browser-results/
+          if-no-files-found: warn
+          retention-days: 3
+  art-assets:
+    name: Điều kiện ảnh POV (không phải duyệt mỹ thuật)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - run: python3 -B tools/dung_trang.py
+      - run: node tools/browser-qa/art-assets.mjs --require-art

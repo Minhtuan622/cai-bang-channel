@@ -31,3 +31,14 @@ details a{text-decoration:underline;text-underline-offset:3px}
   .watch,.outline{padding-inline:12px;font-size:14px}
 }
 @media(max-width:760px){.mast h1{font-size:clamp(36px,9vw,56px)}}
+.contribution-nav{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:18px}
+.contribution-nav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px;text-decoration:underline;text-underline-offset:3px}
+#soan-thiep,#luu-but,#bang-huu{scroll-margin-top:100px}
+.handoff{margin-top:18px}
+.handoff-choice,.guest-fields{min-width:0;margin:16px 0;padding:0;border:0}
+.handoff-choice legend{font:var(--text-small);font-weight:600;margin-bottom:6px}
+.handoff-choice label{display:flex;align-items:center;gap:10px;font:var(--text-body);margin:0;padding:8px 0;min-height:44px}
+.handoff-choice :is(input[type=radio],input[type=checkbox]){width:20px;height:20px;flex:none;accent-color:var(--wood-brown)}
+#guest-preview{min-height:52px;margin-bottom:16px;color:var(--text)}
+#luu-but h3,#bang-huu h2{margin-top:32px}
+#card-handoff-status{overflow-wrap:anywhere}

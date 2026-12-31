@@ -1,7 +1,7 @@
+import {villageClock, villageLight} from './khong-khi-lang.js'
 const html=document.documentElement
 function light(){
- const hour=new Date().getHours()
- html.dataset.buoi=html.classList.contains('night')?'toi':hour<10?'sang':hour<15?'trua':'chieu'
+ html.dataset.buoi=villageLight(html.classList.contains('night'),villageClock().hour)
 }
 light()
 new MutationObserver(light).observe(html,{attributes:true,attributeFilter:['class']})

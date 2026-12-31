@@ -1,0 +1,11 @@
+/* Nhật ký ảnh: lời kể và dữ liệu chụp công khai, giữ nhịp đọc tự nhiên. */
+.journal-intro{margin:0 0 28px;max-width:66ch;color:var(--text-muted);font:var(--text-body)}
+#nhat-ky .grid button{min-width:0;text-align:center}
+#nhat-ky .journal-photo-meta{margin:8px 0 4px;color:var(--text-muted);font:var(--text-small)}
+#nhat-ky .journal-photo-caption{max-width:48ch;margin:4px 10px 0;color:var(--text);font:var(--text-small);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#photo-context-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--text-muted);font:var(--text-small)}
+#photo-context-related{margin:10px 0 0;padding:0;list-style:none;display:grid;justify-items:start;gap:4px}
+#photo-context-related a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#photo-viewer #camera{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0;overflow-wrap:anywhere}
+#photo-viewer #camera a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:540px){#photo-viewer #camera{flex-basis:100%}.journal-intro{margin-bottom:20px}}

@@ -40,6 +40,67 @@ export function layout(offset){
   return [...pair(-148+offset),...pair(148+offset),[378,95],[522,95],[450-offset,202],[450+offset,335]]
 }
 
+// Luồng kéo ngắm: chỉ giữ đúng con trỏ đang thao tác và giải phóng ngay khi buông/hủy.
+export function bindAimPointer(field,ready,point){
+  let drag=null
+  function end(e){
+    if(drag!==e.pointerId)return
+    const pointer=drag
+    drag=null
+    if(field.hasPointerCapture(pointer))field.releasePointerCapture(pointer)
+  }
+  field.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||drag!==null||!ready())return
+    field.setPointerCapture(e.pointerId)
+    drag=e.pointerId
+    point(e)
+  }
+  field.onpointermove=e=>{if(drag===e.pointerId&&ready())point(e)}
+  field.onpointerup=end
+  field.onpointercancel=end
+  field.onlostpointercapture=e=>{if(drag===e.pointerId)drag=null}
+}
+
+// Một chạm hợp lệ cũng kích hoạt nút khi trình duyệt không phát click sau khi kéo.
+// Giữ click chuột/bàn phím và chặn click tương thích trùng với lần chạm vừa xử lý.
+export function bindShotButton(button,fire,now=()=>performance.now()){
+  let touch=null,lastTouch=null
+  const moved=e=>Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>12
+  const remember=e=>{lastTouch={id:e.pointerId,x:e.clientX,y:e.clientY,at:now()}}
+  button.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    if(e.pointerType!=='touch'){if(e.pointerType==='mouse')lastTouch=null;return}
+    if(button.disabled||touch)return
+    lastTouch=null
+    touch={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+  }
+  button.onpointermove=e=>{if(touch?.id===e.pointerId&&moved(e))touch.moved=true}
+  button.onpointercancel=e=>{if(touch?.id===e.pointerId){remember(e);touch=null}}
+  button.onlostpointercapture=e=>{if(touch?.id===e.pointerId){remember(e);touch=null}}
+  button.onpointerup=e=>{
+    if(touch?.id!==e.pointerId)return
+    const r=button.getBoundingClientRect()
+    const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+    const valid=!touch.moved&&!moved(e)&&inside&&!button.disabled
+    remember(e)
+    touch=null
+    if(valid)fire()
+  }
+  button.onclick=e=>{
+    if(e.pointerType==='touch'&&e.isPrimary===false)return
+    if(lastTouch){
+      const recent=now()-lastTouch.at<1200
+      const compatible=e.detail>0&&Math.hypot(e.clientX-lastTouch.x,e.clientY-lastTouch.y)<=16&&
+        (!e.pointerType||e.sourceCapabilities?.firesTouchEvents)
+      if(recent&&((e.pointerType==='touch'&&e.pointerId===lastTouch.id)||compatible)){
+        lastTouch=null
+        return
+      }
+    }
+    if(!button.disabled)fire()
+  }
+}
+
 if(typeof document!=='undefined'){
   const get=id=>document.getElementById(id)
   const con=!!get('cot'),field=get('bai'),button=get('choi'),power=get('luc'),aim=get('huong')
@@ -48,7 +109,7 @@ if(typeof document!=='undefined'){
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   const shift=(id,x,y,extra='')=>get(id).setAttribute('transform','translate('+x+' '+y+') '+extra)
   const title=button.textContent
-  let round,score,busy=false,over=false,wind,tx,ty,coins,x,y,drag
+  let round,score,busy=false,over=false,wind,tx,ty,coins,x,y
   function guide(){
     x=450+aim.value*4
     y=420-3.8*power.value
@@ -116,22 +177,14 @@ if(typeof document!=='undefined'){
     guide()
   }
   function point(e){
-    if(busy||over||drag!==e.pointerId)return
     const r=field.firstElementChild.getBoundingClientRect()
     aim.value=Math.round(((e.clientX-r.left)*900/r.width-450)/4)
     power.value=Math.round((420-(e.clientY-r.top)*580/r.height)/3.8)
     guide()
   }
-  field.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0||busy||over)return
-    field.setPointerCapture(e.pointerId)
-    drag=e.pointerId
-    point(e)
-  }
-  field.onpointermove=point
-  field.onlostpointercapture=()=>{drag=null}
+  bindAimPointer(field,()=>!busy&&!over,point)
   power.oninput=aim.oninput=guide
-  button.onclick=()=>{
+  bindShotButton(button,()=>{
     if(busy)return
     if(over){begin();return}
     busy=true
@@ -174,7 +227,7 @@ if(typeof document!=='undefined'){
       setTimeout(()=>next(message),instant?0:480)
     }
     requestAnimationFrame(frame)
-  }
+  })
   begin(read(id,s=>Number.isInteger(s.round)&&s.round>0&&s.round<limit&&Number.isInteger(s.score)&&
     (con?[s.tx,s.ty,s.wind].every(Number.isFinite):s.coins.every(c=>Array.isArray(c)&&c.every(Number.isFinite))))?.data)
 }

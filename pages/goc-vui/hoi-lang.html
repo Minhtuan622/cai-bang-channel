@@ -29,6 +29,8 @@
 <script src="assets/js/lu-khach.js" defer></script>
 <script src="assets/js/le-hoi.js" defer></script>
 <link rel="stylesheet" href="assets/css/hoi-lang.css">
+<link rel="stylesheet" href="assets/css/dau-trien.css">
+<script type="module" src="assets/js/dau-trien.js"></script>
 <script type="module" src="assets/js/hoi-lang.js"></script>
 </head>
 <body id="top">
@@ -42,6 +44,8 @@
 <p>Chọn một trò trên tranh hoặc thử vận may với một lá thăm.</p>
 <div class="the-hoi" hidden>
 <a id="choi-tiep" hidden></a>
+<a href="#so-hoi">Sổ dấu triện ↓</a>
+<a href="xuong-dieu.html">Xưởng diều →</a>
 <button id="boc-tham" type="button">Bốc thăm</button>
 <span role="status"><a id="la-tham" hidden></a></span>
 </div>
@@ -62,6 +66,14 @@
 </div>
 <section id="so-hoi" hidden aria-labelledby="ten-so">
 <h2 id="ten-so">Sổ thành tích <span aria-hidden="true">Cái<br>Bang</span></h2>
+<section id="dau-trien" hidden aria-labelledby="ten-trien">
+<h3 id="ten-trien">Dấu triện lữ khách</h3>
+<div class="trien-tien-do"><label id="dau-trien-count" for="dau-trien-progress">0/6 dấu triện</label><progress id="dau-trien-progress" max="6" value="0"></progress></div>
+<p id="dau-trien-note"></p>
+<ul id="dau-trien-list"></ul>
+<h4>Những mốc hành tẩu</h4>
+<ul id="dau-trien-moc"></ul>
+</section>
 <p>Chơi xong ván đầu, bạn sẽ thấy kết quả ở đây.</p>
 <dl></dl>
 </section>
