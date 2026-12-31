@@ -35,3 +35,14 @@ test('Chi tiết đúng đường dẫn và ảnh cục bộ, trích câu thật
  const text='Một hai ba bốn năm sáu bảy tám chín mười mười một mười hai và đến đoạn nguyệt thực thật sự là phần quan trọng.'
  assert.match(excerpt(text,'nguyet thuc',90),/nguyệt thực/)
 })
+test('Ảnh tải lên có UUID hợp lệ, tìm theo chủ đề và mở đúng Nhật ký ảnh',()=>{
+ const id='8bd7e974-a97c-4ef2-8a9f-6d934d319914',src='assets/img/tai-len/0123456789abcdef.jpg'
+ const fixture={id,type:'photo',title:'Vệt mây giấy',text:'Một ảnh kiểm thử',category:'Bầu trời',thumb:src,date:'2026-03-14'}
+ const result=validIndex([fixture,{...fixture,id:'wrong-id'}, {...fixture,id:'8bd7e974-a97c-4ef2-8a9f-6d934d319915',thumb:'data:image/jpeg;base64,abc'}])
+ assert.equal(result.length,1)
+ assert.deepEqual(find(result,{query:'vet may giay',type:'photo',topic:'Bau troi'}).map(r=>r.item),[fixture])
+ assert.equal(href(fixture),'nhat-ky-anh.html?anh='+id)
+ assert.equal(thumb(fixture),src)
+ assert.equal(thumb({...fixture,thumb:'assets/img/tai-len/../private.jpg'}),'assets/img/small/the-chuyen.webp')
+ assert.equal(validIndex([{...fixture,id:id+'\n'},{...fixture,thumb:src+'\n'}]).length,0)
+})

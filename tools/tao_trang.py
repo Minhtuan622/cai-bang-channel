@@ -277,7 +277,7 @@ for item in items:
 
 # Chỉ mục khám phá công khai riêng, không chứa hồ sơ thành viên hoặc dữ liệu góp chuyện.
 import kham_pha
-kham_pha.write_index(root, items, metrics)
+kham_pha.write_index(root, [*items, *(x for x in records if x.get('type') == 'photo')], metrics)
 
 sitemap = root / 'sitemap.xml'
 text = re.sub(r'<url><loc>[^<]*/chuyen/[^<]*</loc></url>\n', '', sitemap.read_text())

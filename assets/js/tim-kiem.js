@@ -3,6 +3,8 @@
  const types=['video','post','photo'],labels={video:'Video',post:'Ký sự',photo:'Ảnh'}
  const plain=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
  const safeId=id=>typeof id==='string'&&/^[\w-]{1,100}$/.test(id)
+ const editorPhotoId=id=>typeof id==='string'&&id.length===36&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)
+ const uploadPhoto=path=>typeof path==='string'&&path.length===39&&/^assets\/img\/tai-len\/[0-9a-f]{16}\.jpg$/.test(path)
  const topicLabels=x=>[x.category,x.series,x.rubik?'Rubik':''].filter(x=>typeof x==='string'&&x.trim())
  const key=x=>x.type+':'+x.id
  const dateOrder=(a,b)=>(b.date||'').localeCompare(a.date||'')||a.title.localeCompare(b.title,'vi')||key(a).localeCompare(key(b))
@@ -10,7 +12,7 @@
   const seen=new Set(),result=[]
   for(const x of Array.isArray(raw)?raw:[]){
    if(!x||!types.includes(x.type)||!safeId(x.id)||typeof x.title!=='string'||!x.title.trim()||seen.has(key(x)))continue
-   if(x.type==='photo'&&!/^[a-z]+$/.test(x.id))continue
+   if(x.type==='photo'&&!/^[a-z]+$/.test(x.id)&&!(editorPhotoId(x.id)&&uploadPhoto(x.thumb)))continue
    if(x.type==='video'&&!/^[\w-]{11}$/.test(x.videoId||''))continue
    seen.add(key(x));result.push(x)
   }
@@ -55,7 +57,7 @@
   return found
  }
  const href=item=>item.type==='photo'?'nhat-ky-anh.html?anh='+encodeURIComponent(item.id):'chuyen/'+encodeURIComponent(item.id)+'.html'
- const thumb=item=>/^assets\/img\/(?:small\/(?:thumb\/[a-z]+\.webp|video\/[\w-]{11}\.(?:jpg|webp)|the-chuyen\.webp)|photos\/[a-z]+\.jpg)$/.test(item.thumb||'')?item.thumb:'assets/img/small/the-chuyen.webp'
+ const thumb=item=>(item.type==='photo'&&editorPhotoId(item.id)&&uploadPhoto(item.thumb))||/^assets\/img\/(?:small\/(?:thumb\/[a-z]+\.webp|video\/[\w-]{11}\.(?:jpg|webp)|the-chuyen\.webp)|photos\/[a-z]+\.jpg)$/.test(item.thumb||'')?item.thumb:'assets/img/small/the-chuyen.webp'
  const readableDate=value=>typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)?value.split('-').reverse().join('/'):''
  function excerpt(text,query='',length=166){
   const words=String(text||'').replace(/\s+/g,' ').trim().split(' ')
