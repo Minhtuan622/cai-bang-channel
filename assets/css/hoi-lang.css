@@ -44,12 +44,12 @@
 }
 .co-hoi::after{content:"";position:absolute;top:100%;left:50%;translate:-50%;border:6px solid transparent;border-top-color:#302117}
 .diem-hoi.van-do .co-hoi::before{content:"";position:absolute;right:-4px;top:-4px;background:#a83517;border:1px solid #ffe0a1;width:10px;height:10px;rotate:10deg}
-.diem-hoi:is(:hover,:focus-visible) .co-hoi{background:#8b311b;outline:2px solid #ffefc2;outline-offset:2px}
-.diem-hoi:is(:hover,:focus-visible) .co-hoi::after{border-top-color:#8b311b}
+.diem-hoi:focus-visible .co-hoi{background:#8b311b;outline:2px solid #ffefc2;outline-offset:2px}
+.diem-hoi:focus-visible .co-hoi::after{border-top-color:#8b311b}
 
 @media(prefers-reduced-motion:no-preference){
  html:not(.still) .co-hoi{transition:transform .18s}
- html:not(.still) .diem-hoi:is(:hover,:focus-visible) .co-hoi{transform:translateY(-4px)}
+ html:not(.still) .diem-hoi:focus-visible .co-hoi{transform:translateY(-4px)}
 }
 @media(max-width:800px){
  .dau-hoi h1::before,.dau-hoi h1::after{display:none}
@@ -147,8 +147,6 @@
 .zoom-hoi button{min-width:46px;height:44px;font:600 22px var(--font-body);color:var(--go)}
 .zoom-hoi button:nth-child(2){font-size:14px}
 .zoom-hoi button:disabled{opacity:.42}
-.diem-hoi:is(:hover,:focus-visible){background:radial-gradient(ellipse,#ffe39755,transparent 72%);mix-blend-mode:normal}
-.ban-hoi:has(.diem-hoi:is(:hover,:focus-visible)) .diem-hoi:not(:hover,:focus-visible){background:#22150924}
 .vao-hoi{transition:transform .36s cubic-bezier(.45,0,.65,1)}
 .vao-hoi a{opacity:0}
 [data-buoi=sang] .tranh-hoi{filter:brightness(1.07) saturate(.86)}

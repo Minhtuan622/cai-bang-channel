@@ -33,6 +33,15 @@ def version_assets():
             continue
         links = [f'<link rel="stylesheet" href="assets/css/{part}.css">' for part in parts]
         bundles['\n'.join(links)] = f'<link rel="stylesheet" href="assets/css/{name}.css">'
+    # Phiên bản của mô-đun phụ phải đi theo cả đường mở ván và chơi tiếp.
+    js = SITE / 'assets/js'
+    for module in ('canh-hoi.js', 'ban-hoi.js'):
+        digest = hashlib.sha256((js / module).read_bytes()).hexdigest()[:12]
+        for path in js.glob('*.js'):
+            src = path.read_text()
+            ref = f"'./{module}'"
+            if ref in src:
+                path.write_text(src.replace(ref, f"'./{module}?v={digest}'"))
     # Chỉ đổi URL khi nội dung CSS hoặc JS thay đổi.
     versions = {
         path.relative_to(SITE).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()[:12]

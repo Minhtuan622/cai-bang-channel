@@ -54,7 +54,7 @@ if(map){
   e.preventDefault()
   if(leaving)return
   leaving=true
-  const place=[...map.querySelectorAll('a')].find(a=>a.href===link.href)
+  const place=[...map.querySelectorAll('a')].find(a=>a.pathname===link.pathname)
   const area=place.getBoundingClientRect(),box=frame.getBoundingClientRect()
   const dx=box.left+box.width/2-area.left-area.width/2,dy=box.top+box.height/2-area.top-area.height/2
   const k=Math.max(1,2.65/scale)

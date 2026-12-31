@@ -14,11 +14,10 @@ function update(){
     const saved=read(id)
     link.classList.toggle('van-do',!!saved)
     link.setAttribute('aria-label',saved?name+' · Chơi tiếp · '+saved.detail:name)
-    link.title=saved?'Chơi tiếp · '+saved.detail:name
     if(!saved)continue
     if(saved.time>latest){
       latest=saved.time
-      resume.href=link.href
+      resume.href=link.getAttribute('href')+'?van=tiep'
       resume.textContent='Chơi tiếp '+name+' →'
     }
   }

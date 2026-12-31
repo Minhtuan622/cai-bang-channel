@@ -1,4 +1,4 @@
-if(typeof document!=="undefined")import("./canh-hoi.js")
+if(typeof document!=="undefined")import('./canh-hoi.js')
 // Chuyện và mẹo mở riêng khi khách muốn đọc.
 const stories={
  'co-tuong':['Ở hội làng Việt Nam, bàn cờ có khi rộng bằng cả sân đình. Trong cờ người, mỗi quân do một người mặc sắc phục của bên mình đảm nhận. Hai kỳ thủ đứng ngoài điều quân.','Trước khi đưa xe sang sông, thử xem đối phương có nước chiếu nào ngay lượt tới. Đừng bỏ trống đường giữa hai tướng.'],
@@ -101,17 +101,6 @@ export function replay(history,render){
     }
   }
 }
-
-if(root){
-  const board=root.querySelector('#ky-ban,#ban-co,#mat')
-  if(board){
-    const setting=document.createElement('div')
-    setting.className='nen-san'
-    board.before(setting)
-    setting.append(board)
-  }
-}
-
 // Phong cách hư cấu của đối thủ máy, tách biệt với độ sâu tìm nước.
 const members=['Minh Tuấn · Cân bằng','Minh Trí · Thủ chắc','Việt Long · Tấn công','Tiến Anh · Giữ trung tâm','Huỳnh Tha · Biến hóa']
 export function rival(){return Math.max(0,document.querySelector('#doi-thu')?.selectedIndex||0)}
