@@ -1,7 +1,8 @@
 /* Các trò đua kỷ lục của Hội làng */
 .nhanh{max-width:640px;margin:0 auto 48px;text-align:center}
 .nhanh .dinh{margin-bottom:10px}
-@media(max-width:650px){.nhanh .dinh h1{font-size:34px;top:52px}}
+.nhanh .dinh{align-items:flex-start;height:112px}
+.nhanh .dinh h1{top:44px;font-size:clamp(34px,6vw,44px)}
 .khung-tro{width:min(92vw,600px,max(280px,100dvh - 250px));margin:auto}
 .bang-diem{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:600 14px var(--font-body);padding:4px 2px}
 .bang-diem b{font:700 38px/1 var(--font-display);color:var(--go)}
@@ -16,6 +17,15 @@
 .nut-tro{display:flex;justify-content:center;gap:10px;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none}
 .nut-tro button{flex:1;max-width:220px;min-height:58px;font:700 18px var(--font-body);color:var(--text);background:var(--giay);border:2px solid var(--go);cursor:pointer}
 .nut-tro button:active{background:color-mix(in srgb,var(--go) 20%,var(--giay))}
-.nut-tro.bon button{min-width:60px}
+/* Bốn hướng xếp hình chữ thập như tay cầm, dễ bấm bằng một ngón cái. */
+.nut-tro.huong{display:grid;grid-template-columns:repeat(3,minmax(0,104px));grid-template-areas:". len ." "trai xuong phai";gap:8px}
+.nut-tro.huong button{min-height:56px;border-radius:12px;font-size:22px}
+.huong [data-nut=len]{grid-area:len}.huong [data-nut=xuong]{grid-area:xuong}.huong [data-nut=trai]{grid-area:trai}.huong [data-nut=phai]{grid-area:phai}
+.khung-tro:has(.huong){width:min(92vw,600px,max(270px,100dvh - 320px))}
 .nhanh #tin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nhanh .dinh h1 small{display:block;font:600 13px/1.4 var(--font-body);letter-spacing:.08em}
+/* Máy tính lái bằng phím mũi tên hoặc kéo chuột, khỏi cần bốn nút. */
+@media(hover:hover) and (pointer:fine){
+ .nut-tro.huong{display:none}
+ .khung-tro:has(.huong){width:min(92vw,600px,max(320px,100dvh - 270px))}
+}
