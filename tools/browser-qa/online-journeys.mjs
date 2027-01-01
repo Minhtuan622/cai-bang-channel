@@ -159,6 +159,8 @@ export const KICH_BAN={
 }
 export const CHUNG_MAY={
  'nhay-sap':async p=>{
+  await p.locator('.ru-ban').click()
+  await p.waitForFunction(()=>{const r=document.querySelector('.phong-kieu').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})
   await p.locator('.phong-kieu select').selectOption('hai')
   await p.locator('#choi',{hasText:'Người 1 chơi'}).click()
   await p.locator('#choi',{hasText:'Người 2 chơi'}).waitFor({timeout:30000})

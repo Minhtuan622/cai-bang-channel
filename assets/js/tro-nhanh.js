@@ -83,6 +83,10 @@ export function mount({id,name,marks,intro,game}){
   thanh.className='duong-huy';thanh.hidden=true;thanh.setAttribute('aria-hidden','true')
   thanh.innerHTML='<i></i>'+marks.map(m=>'<s style="left:'+m/marks.at(-1)*100+'%"></s>').join('')
   san.append(dem)
+  // Chỗ chọn hai người nằm dưới sân, nên màn bắt đầu có lối dẫn xuống.
+  const ru=document.createElement('button')
+  ru.type='button';ru.className='ru-ban';ru.textContent='Chơi hai người hoặc online'
+  goalLine.after(ru)
   title.before(huy)
   text.after(thanh)
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date())
@@ -136,6 +140,7 @@ export function mount({id,name,marks,intro,game}){
     title.textContent=heading;text.textContent=body;button.textContent=label;goalLine.textContent=note
     overlay.hidden=false
     huy.hidden=thanh.hidden=true
+    ru.hidden=!!(cung||dua)
     overlay.querySelector('.phao')?.remove()
   }
   function daily(){return dailyDone()?'✓ Đã xong thử thách hôm nay ('+target+' điểm).':'Thử thách hôm nay: đạt '+target+' điểm.'}
@@ -323,6 +328,10 @@ export function mount({id,name,marks,intro,game}){
     else render()
   }
   const kieu=chonKieu(canvas.closest('.khung-tro'),{doi:hai=>hai?vaoCung():veMot(),lai:()=>vaoCung()})
+  ru.onclick=()=>{
+    kieu.chon.focus({preventScroll:true})
+    kieu.hang.scrollIntoView({block:'center',behavior:tinh()?'auto':'smooth'})
+  }
   online=choiOnline({
     tro:id,sau:kieu.hang,khoiDau:()=>({}),
     loiNoi:()=>'Cả hai bấm Sẵn sàng để đấu.',

@@ -51,3 +51,5 @@ main[data-san] :is(.the-co,.van,.chieu):has(.phong-than:not([hidden]))>.nen-san{
 /* Hai người: tỉ số xuống hàng riêng cho khỏi bị gãy chữ. */
 .san-hoi .luot-hoi.doi{flex-wrap:wrap;justify-content:center;row-gap:2px}
 .san-hoi .luot-hoi.doi #diem{order:1;flex-basis:100%;text-align:center;font-size:19px}
+.man-tro .ru-ban{min-width:0;min-height:44px;padding:6px 10px;border:0;background:none;color:var(--go);font:700 14px var(--font-body);text-decoration:underline;text-underline-offset:4px}
+.man-tro .ru-ban[hidden]{display:none}
