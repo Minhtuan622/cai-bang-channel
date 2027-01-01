@@ -38,6 +38,43 @@ if(typeof document!=='undefined'){
       tiles[v].classList.add('trung')
     })
   }
+  const tinh=()=>document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches
+  const cho=ms=>new Promise(done=>setTimeout(done,ms))
+  // Ba hột lăn, đổi mặt liên tục rồi dừng lần lượt từng hột.
+  async function lan(roll){
+    for(const tile of tiles)tile.classList.remove('trung')
+    await Promise.all([...dice].map(async(die,i)=>{
+      const lau=560+i*220
+      die.textContent=''
+      die.animate([
+        {transform:'translateY(0) rotate(0turn)'},{transform:'translateY(-42%) rotate(.6turn)',offset:.3},
+        {transform:'translateY(6%) rotate(1.15turn)',offset:.6},{transform:'translateY(-18%) rotate(1.7turn)',offset:.8},
+        {transform:'translateY(0) rotate(2turn)'}
+      ],{duration:lau,easing:'ease-in-out'})
+      const xoay=setInterval(()=>die.className='hinh h'+Math.floor(Math.random()*6),80)
+      await cho(lau)
+      clearInterval(xoay)
+      die.className='hinh h'+roll[i]
+      die.animate([{transform:'scale(1.18,.8)'},{transform:'scale(.94,1.06)'},{transform:'none'}],{duration:180,easing:'ease-out'})
+    }))
+    await cho(150)
+  }
+  // Điểm ăn được bay lên từ ô trúng.
+  function mung(roll,dat){
+    if(tinh())return
+    tiles.forEach((tile,i)=>{
+      const cuoc=dat.filter(v=>v===i)
+      const an=payout(cuoc,roll)-cuoc.length
+      if(an<=0)return
+      const box=tile.getBoundingClientRect(),b=document.createElement('b')
+      b.className='diem-an';b.textContent='+'+an;b.setAttribute('aria-hidden','true')
+      b.style.left=box.left+box.width/2+'px'
+      b.style.top=box.top+box.height/2+'px'
+      document.body.append(b)
+      b.addEventListener('animationend',()=>b.remove())
+      tile.animate([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:360,iterations:3})
+    })
+  }
   function draw(restoring=false){
     if(!busy&&!restoring)save('bau-cua',balance&&(balance!==30||bets.length||previous.length)?
       {balance,bets,previous,result}:null,(balance-bets.length)+' điểm'+(bets.length?' · Đã đặt '+bets.length:''))
@@ -69,12 +106,9 @@ if(typeof document!=='undefined'){
     result='Đang lắc…'
     draw()
     const roll=dice.map(()=>Math.floor(Math.random()*6))
-    if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      get('dia').classList.add('lac')
-      await new Promise(done=>setTimeout(done,640))
-      get('dia').classList.remove('lac')
-    }
+    if(!tinh())await lan(roll)
     show(roll)
+    mung(roll,bets)
     const net=payout(bets,roll)-bets.length
     balance+=net
     finish('bau-cua',net>0?'win':net<0?'loss':'tie',

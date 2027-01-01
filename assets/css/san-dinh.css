@@ -357,3 +357,9 @@ main[data-san="co-ganh"] #ky-ban .piece::before{
 }
 main[data-san="co-ganh"] #ky-ban .piece.red::before{background:linear-gradient(130deg,#c2542dbf,#8b220df7 67%),var(--tho)}
 main[data-san="co-ganh"] #ky-ban .piece::after{opacity:.75}
+
+/* Lượt đi và điểm nằm ngay dưới bàn chơi, phần cài đặt xuống sau. */
+.san :is(.the-co,.van)>.dieu-khien{display:flex;flex-direction:column}
+.san .dieu-khien>.luot-co,.san .dieu-khien>.diem{order:-9;margin-top:0}
+.san .dieu-khien>.nhac{order:-8;border-top:0;padding-top:4px;margin-bottom:8px}
+.san .dieu-khien>.luot-co{padding-top:0;margin-bottom:8px}

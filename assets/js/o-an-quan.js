@@ -164,6 +164,27 @@ if(typeof document!=='undefined') {
     else status.textContent=selected!==null?'Rải quân về bên nào?':name(turn)+' chọn một ô ở hàng '+(turn?'trên':'dưới')+'.'
   }
 
+  // Một viên sỏi bay theo vòng cung sang ô vừa được rải.
+  function bay(tu,den,lau){
+    const a=tu.getBoundingClientRect(),b=den.getBoundingClientRect()
+    const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2
+    const soi=document.createElement('i')
+    soi.className='soi-bay';soi.setAttribute('aria-hidden','true')
+    soi.style.left=a.left+a.width/2+'px'
+    soi.style.top=a.top+a.height/2+'px'
+    document.body.append(soi)
+    const xong=()=>soi.remove()
+    soi.animate([{transform:'none'},{transform:`translate(${dx/2}px,${dy/2-46}px) scale(1.35)`},{transform:`translate(${dx}px,${dy}px)`}],
+      {duration:lau,easing:'ease-in-out'}).finished.then(xong,xong)
+  }
+  function an(o,diem){
+    const r=o.getBoundingClientRect(),b=document.createElement('b')
+    b.className='diem-an-quan';b.textContent='+'+diem;b.setAttribute('aria-hidden','true')
+    b.style.left=r.left+r.width/2+'px'
+    b.style.top=r.top+r.height/2+'px'
+    document.body.append(b)
+    b.addEventListener('animationend',()=>b.remove())
+  }
   async function play(i,step){
     helper.clear()
     const token=version, frames=[]
@@ -175,16 +196,19 @@ if(typeof document!=='undefined') {
     const feedback=moveFeedback(frames)
     const instant=document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches
     if(!instant){
+      let truoc=i
       for(const frame of frames){
         render(...frame)
         // Phản hồi đúng ô đang thay đổi, không đánh tiếng khi mới bấm cả lượt.
         if(frame[3]==='land'){
           sound('stone')
+          bay(cells[truoc],cells[frame[1]],Math.min(145,2400/frames.length))
+          truoc=frame[1]
           cells[frame[1]].querySelector('i:last-child')?.animate([
             {transform:'translateY(-18%) scale(.93)'},{transform:'translateY(2%) scale(1.04)',offset:.65},{transform:'none'}
           ],{duration:Math.min(140,2400/frames.length),easing:'ease-out'})
-        }else if(frame[3]==='capture')sound('stones')
-        else if(frame[3]==='lift')sound('lift')
+        }else if(frame[3]==='capture'){sound('stones');an(cells[frame[1]],frame[4])}
+        else if(frame[3]==='lift'){sound('lift');truoc=frame[1]}
         await wait(frame[3]==='capture'?420:Math.min(145,2400/frames.length))
         if(token!==version)return
       }

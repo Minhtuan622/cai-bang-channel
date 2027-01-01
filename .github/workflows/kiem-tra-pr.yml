@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [feedback, friends, corner, heritage, moments, to-he, tohe-porch, dong-ho, dong-ho-porch, wayfinding, save-validation, photo-search, lazy-shelves]
+        suite: [motion, feedback, friends, corner, heritage, moments, to-he, tohe-porch, dong-ho, dong-ho-porch, wayfinding, save-validation, photo-search, lazy-shelves]
     steps:
       - uses: actions/checkout@v4
         with:
