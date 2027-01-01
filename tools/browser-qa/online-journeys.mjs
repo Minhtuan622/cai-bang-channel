@@ -43,6 +43,8 @@ export async function phong(ten,[width,height],choi){
   b=await trang(cb,errors,ten+'.html'+them+(that?'?':'&')+'phong='+ma)
   await b.locator('.phong-nhap').click()
   for(const p of [a,b])await p.locator('.phong-tin',{hasText:'Đã nối'}).waitFor({timeout:30000})
+  // Ván chung dựng xong ở cả hai máy rồi mới đi nước đầu.
+  for(const p of [a,b])await p.locator('.phong.dang').waitFor({timeout:30000})
   await choi(a,b)
   for(const p of [a,b])assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Tràn ngang')
   await a.screenshot({path:resolve(out,'online-'+ten+'-'+width+'.png')})
