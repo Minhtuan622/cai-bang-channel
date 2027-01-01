@@ -21,7 +21,8 @@ export function steer(head,dir,body){
     while(inside(p)&&!body.slice(0,-1).some(b=>same(b,p))){n++;p=ahead(p,d)}
     return n
   }
-  return Object.keys(DIR).filter(d=>d!==dir&&!opposite(d,dir)).sort((a,b)=>room(b)-room(a))[0]
+  // Không bao giờ lượn ra ngoài sân; hết lối thì giữ hướng cũ và đâm tường.
+  return Object.keys(DIR).filter(d=>d!==dir&&!opposite(d,dir)&&inside(ahead(head,d))).sort((a,b)=>room(b)-room(a))[0]||dir
 }
 
 export function create(random=Math.random){
@@ -44,11 +45,13 @@ export function create(random=Math.random){
   function advance(){
     if(queue.length)dir=queue.shift()
     dir=steer(body[0],dir,body)
+    // Rồng vừa tự lượn: bỏ lệnh chờ nào giờ đã thành quay đầu.
+    if(queue.length&&opposite(queue[0],dir))queue=[]
     const head=ahead(body[0],dir)
     const grow=child&&same(head,child)
     // Khúc đuôi cuối sẽ nhích đi nên đầu được phép chui vào chỗ đó.
     const solid=grow?body:body.slice(0,-1)
-    if(solid.some(b=>same(b,head))||doctor&&same(doctor,head))return die()
+    if(!inside(head)||solid.some(b=>same(b,head))||doctor&&same(doctor,head))return die()
     old=body.slice();from=doctor
     body.unshift(head)
     if(grow){
@@ -100,8 +103,10 @@ if(typeof document!=='undefined'){
   const calm=matchMedia('(prefers-reduced-motion: reduce)')
   const slide=(a,b,t)=>{const p=mid(a),q=mid(b);return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]}
   game.draw=c=>{
-    const {body,old,child,doctor,from,flash,now,kids,next,started,part}=game.view()
+    const {body,old,child,doctor,from,flash,now,kids,next,started,part:gliding}=game.view()
     const still=calm.matches||document.documentElement.classList.contains('still')
+    // Giảm chuyển động: đi từng ô, không trượt.
+    const part=still?1:gliding
     const bob=i=>still?0:Math.sin(now*5+i*.9)*2
     // Nền sân phẳng, chỉ chấm nhẹ để mắt không bị rối khi rồng chạy.
     c.fillStyle='#ecdfc1';c.fillRect(0,0,600,600)

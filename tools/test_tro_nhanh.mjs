@@ -54,5 +54,14 @@ for(const day of ['2027-01-01','2027-02-06']){
   for(const d of ['xuong','trai','len']){g.input(d);g.advance()}
   assert.equal(g.over(),false,'bốn khúc đi vòng tròn thì đuôi đã nhích')
   assert.deepEqual(rong.chase([0,0],[5,2]),[1,0])
+  // Góc bí: không được lượn ra ngoài sân.
+  assert.equal(rong.steer([0,0],'len',[[0,0],[0,1],[1,1],[1,0],[2,0]]),'phai')
+  assert.equal(rong.steer([0,0],'len',[[0,0],[0,1]]),'phai')
+  // Lệnh chờ không được thành quay đầu sau khi tự lượn.
+  g.reset();g.input('phai');for(let i=0;i<5;i++)g.advance()
+  assert.deepEqual(g.view().body[0],[9,5])
+  g.input('len');g.input('trai')
+  for(let i=0;i<5;i++)g.advance()
+  assert.equal(g.over(),false)
 }
 console.log('tro-nhanh: ok')
