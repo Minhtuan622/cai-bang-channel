@@ -248,7 +248,8 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',kh
     phien=taoPhien({
       vai,tro,khoiDau,
       gui:m=>day?.gui(m),
-      async batDau(d,v){await batDau(d,v);dangChoi=true;hien()},
+      // Đánh dấu đang chơi trước khi dựng bàn, để bàn khoá đúng lượt ngay từ lần vẽ đầu.
+      async batDau(d,v){dangChoi=true;await batDau(d,v);hien()},
       hopLe,apDung,
       loi(e){
         if(e?.message==='khac-tro'){dung(loiChu('khac-tro'));return}
