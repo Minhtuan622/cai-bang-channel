@@ -42,5 +42,13 @@
 .khung-tro .phong{margin-bottom:0}
 .khung-tro .doi-thu{margin:0 0 4px;font:700 13px/1.4 var(--font-body);color:var(--go)}
 .doi-thu[hidden]{display:none}
-/* Người vào sau cầm quân phía trên: xoay bàn, giữ chữ và quân đứng thẳng. */
-#ky-ban.lat,#ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}
+/* Người vào sau: san-dinh.css đọc biến --lat để xoay bàn mà vẫn giữ phối cảnh. */
+#ky-ban.lat{--lat:180deg}
+#ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}
+/* Mở khung phòng làm cột bên cao lên: giữ bàn chơi đứng yên ở trên, không trôi xuống giữa. */
+main[data-san] :is(.the-co,.van,.chieu):has(.phong-than:not([hidden]))>.nen-san{align-self:start}
+/* Hai người: tỉ số xuống hàng riêng cho khỏi bị gãy chữ. */
+.san-hoi .luot-hoi.doi{flex-wrap:wrap;justify-content:center;row-gap:2px}
+.san-hoi .luot-hoi.doi #diem{order:1;flex-basis:100%;text-align:center;font-size:19px}
+.man-tro .ru-ban{min-width:0;min-height:44px;padding:6px 10px;border:0;background:none;color:var(--go);font:700 14px var(--font-body);text-decoration:underline;text-underline-offset:4px}
+.man-tro .ru-ban[hidden]{display:none}

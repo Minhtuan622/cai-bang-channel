@@ -358,7 +358,15 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiCh
   }
   win.addEventListener('pagehide',()=>{if(vai!==null)dung()})
   const san=docMa(params.get('phong')||'')
-  if(san){o.value=san;moKhung(true);tin('Bạn được mời vào phòng '+san+'. Bấm Vào phòng để chơi.')}
+  if(san){
+    o.value=san
+    moKhung(true)
+    tin('Bạn được mời vào phòng '+san+'. Bấm Vào phòng để chơi.')
+    // Trên điện thoại khung này nằm dưới bàn chơi, nên cuộn tới cho người được mời thấy ngay.
+    const toi=()=>win.setTimeout(()=>khung.scrollIntoView({block:'center'}),300)
+    if(doc.readyState==='complete')toi()
+    else win.addEventListener('load',toi,{once:true})
+  }
   hien()
   return {
     di:a=>phien?.di(a),

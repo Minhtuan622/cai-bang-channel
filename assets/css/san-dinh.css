@@ -283,7 +283,8 @@ main[data-san] .nen-san::after{display:none}
 main[data-san].san :is(#ky-ban,#ban-co,#mat){
  inset:var(--board-top) auto auto calc((100% - var(--board-width))/2);
  width:var(--board-width);height:var(--board-height);aspect-ratio:auto;
- transform-origin:50% 0;transform:perspective(var(--board-depth)) rotateX(45deg);
+ /* --lat: xoay bàn quanh tâm cho người vào sau, trước khi áp phối cảnh. */
+ transform-origin:50% 0;transform:perspective(var(--board-depth)) rotateX(45deg) translateY(50%) rotate(var(--lat,0deg)) translateY(-50%);
  background:none;border:0;box-shadow:none;margin:0
 }
 main[data-san] #ban-co{border-radius:0;grid-template-rows:repeat(2,minmax(0,1fr))}

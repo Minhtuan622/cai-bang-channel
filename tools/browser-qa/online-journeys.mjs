@@ -18,6 +18,9 @@ const failures=[],done=[]
 async function trang(context,errors,path){
  const page=await context.newPage()
  page.on('pageerror',e=>errors.push(e.message))
+ // Lỗi in ra bảng điều khiển cũng tính là hỏng.
+ // Bỏ qua lỗi tải tài nguyên: đường ra ngoài bị chặn sẵn trong lượt kiểm này.
+ page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource'))errors.push(m.text().slice(0,200))})
  await page.goto(new URL(path,base).href,{waitUntil:'load'})
  return page
 }
@@ -41,6 +44,8 @@ export async function phong(ten,[width,height],choi){
   assert.match(ma,/^[A-Z2-9]{6}$/)
   await a.locator('.phong-tin',{hasText:'Đang chờ'}).waitFor({timeout:30000})
   b=await trang(cb,errors,ten+'.html'+them+(that?'?':'&')+'phong='+ma)
+  // Người được mời nhìn thấy ngay nút Vào phòng, không phải tự tìm.
+  await b.waitForFunction(()=>{const r=document.querySelector('.phong-nhap').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight},null,{timeout:15000})
   await b.locator('.phong-nhap').click()
   for(const p of [a,b])await p.locator('.phong-tin',{hasText:'Đã nối'}).waitFor({timeout:30000})
   // Ván chung dựng xong ở cả hai máy rồi mới đi nước đầu.
@@ -75,6 +80,11 @@ const coHaiLuot=(bang,khach)=>async(a,b)=>{
  assert.equal(await b.locator(bang+' button:enabled').count(),0,'Khách đi được khi chưa tới lượt')
  assert.equal(await b.locator(bang+'.lat').count(),1,'Bàn của khách chưa xoay')
  assert.equal(await a.locator(bang+'.lat').count(),0)
+ // Bàn của khách: quân ô đầu nằm dưới, và cạnh gần vẫn to hơn cạnh xa.
+ const oDauCuoi=p=>p.locator(bang+' button').evaluateAll(c=>[c[0],c.at(-1)].map(e=>{const r=e.getBoundingClientRect();return {y:r.top,w:r.width}}))
+ const [chuDau,chuCuoi]=await oDauCuoi(a),[khachDau,khachCuoi]=await oDauCuoi(b)
+ assert.ok(chuDau.y<chuCuoi.y&&chuDau.w<chuCuoi.w,'Bàn chủ phòng sai hướng '+JSON.stringify([chuDau,chuCuoi]))
+ assert.ok(khachDau.y>khachCuoi.y&&khachDau.w>khachCuoi.w,'Bàn của khách sai phối cảnh '+JSON.stringify([khachDau,khachCuoi]))
  await diCo(a,bang,'button.red:enabled')
  for(const p of [a,b])await dem(p,1)
  assert.equal(await a.locator(bang+' button:enabled').count(),0,'Chủ đi được hai lượt')
@@ -152,6 +162,8 @@ export const KICH_BAN={
 }
 export const CHUNG_MAY={
  'nhay-sap':async p=>{
+  await p.locator('.ru-ban').click()
+  await p.waitForFunction(()=>{const r=document.querySelector('.phong-kieu').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})
   await p.locator('.phong-kieu select').selectOption('hai')
   await p.locator('#choi',{hasText:'Người 1 chơi'}).click()
   await p.locator('#choi',{hasText:'Người 2 chơi'}).waitFor({timeout:30000})

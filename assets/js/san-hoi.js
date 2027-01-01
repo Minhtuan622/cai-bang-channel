@@ -234,7 +234,8 @@ if(typeof document!=='undefined'){
   function next(message,saved){
     over=round===tongLuot()||(!con&&!coins.length)
     const vong=duo?Math.floor(round/2):round
-    get('diem').textContent=duo?ten(0)+' '+duo.diem[0]+' · '+ten(1)+' '+duo.diem[1]:'Điểm '+score+'/'+(con?5:8)
+    get('diem').textContent=duo?ten(0)+': '+duo.diem[0]+' · '+ten(1)+': '+duo.diem[1]:'Điểm '+score+'/'+(con?5:8)
+    get('diem').parentElement.classList.toggle('doi',!!duo)
     get('luot').textContent=over?'Hết ván':duo?'Lượt '+(vong+1)+'/'+limit+' · '+ten(nguoi()):'Lượt '+(round+1)+'/'+limit
     get('tin').textContent=message+(over?' '+(duo?ketQuaDoi():score===(con?5:8)?'Trọn vẹn!':'Bạn được '+score+' điểm.')
       :duo?(online?.dang()?(choDoi()?' Chờ bạn kia.':' Đến lượt bạn.'):' Đến lượt '+ten(nguoi())+'.'):'')
