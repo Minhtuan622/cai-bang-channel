@@ -173,7 +173,9 @@ if(typeof document!=='undefined'){
     if(lang)return
     if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const [from,to]=m
-      const dx=(from%5-to%5)*100,dy=(Math.floor(from/5)-Math.floor(to/5))*100
+      // Bàn xoay cho bên đi sau thì hướng trượt của quân cũng đảo.
+      const huong=get('ky-ban').classList.contains('lat')?-1:1
+      const dx=(from%5-to%5)*100*huong,dy=(Math.floor(from/5)-Math.floor(to/5))*100*huong
       const arrival=cells[to].animate([
         {transform:'translate('+dx+'%,'+dy+'%) scale(1.035)',zIndex:3},
         {transform:'translate(0,-5%) scale(1.035)',offset:.76,zIndex:3},
@@ -263,6 +265,8 @@ if(typeof document!=='undefined'){
         duo=true
         mode.value='two'
         mode.hidden=true
+        // Ai cũng thấy quân mình ở phía dưới.
+        get('ky-ban').classList.toggle('lat',online.vai()===1)
         vanMoi()
       },
       hopLe(a,vai){
@@ -284,6 +288,7 @@ if(typeof document!=='undefined'){
         duo=own.duo
         mode.value=duo?'two':'cpu'
         mode.hidden=false
+        get('ky-ban').classList.remove('lat')
         if(history.length)refresh(true)
       }
     })

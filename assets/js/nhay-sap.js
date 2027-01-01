@@ -1,6 +1,7 @@
 // Nhảy sạp: bấm đúng bên, đúng nhịp khi dấu chân chạm vạch.
 import {mount,art,face} from './tro-nhanh.js'
 import {sound} from './so-hoi.js'
+import {rng} from './phong.js'
 
 export const LEAD=1.7
 export function beatGap(n){return Math.max(.36,.78-n*.0045)}
@@ -53,7 +54,9 @@ export function create(random=Math.random){
 }
 
 if(typeof document!=='undefined'){
-  const game=create(),faces=[art('member-27'),art('member-28')]
+  let ngau=Math.random
+  const game=create(()=>ngau()),faces=[art('member-27'),art('member-28')]
+  game.seed=s=>{ngau=s==null?Math.random:rng(s)}
   const hit=505,top=170
   function pole(c,y1,x1,x2,y2){
     c.lineCap='round'

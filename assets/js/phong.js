@@ -31,7 +31,7 @@ const gon=m=>{
 
 // Phần trao đổi không phụ thuộc mạng hay giao diện, để kiểm được bằng máy.
 // vai 0 là chủ phòng, vai 1 là khách. Mỗi nước là một đối tượng nhỏ, hai máy áp theo cùng thứ tự.
-export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,loi=()=>{}}){
+export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,nhanBao=()=>{},loi=()=>{}}){
   let viec=[],dau=vai===0?khoiDau():null,daBatDau=false,dong=false,hang=Promise.resolve()
   const xep=f=>hang=hang.then(()=>dong?null:f()).catch(loi)
   const trangThai=()=>({t:'ca',tro,dau,viec})
@@ -54,6 +54,8 @@ export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,loi=()=>{}}){
   }
   function nhan(m){
     if(dong||!gon(m))return
+    // Tin báo nhanh (ví dụ điểm đang chạy): không xếp hàng, không ghi vào ván.
+    if(m.t==='bao'){if(daBatDau){try{nhanBao(m.a)}catch(e){loi(e)}}return}
     if(vai===0){
       if(m.t==='chao'){
         if(m.tro!==tro){gui({t:'khac',tro});return}
@@ -84,6 +86,7 @@ export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,loi=()=>{}}){
       if(vai===0)nhanViec(a,0)
       else gui({t:'xin',a})
     },
+    bao(a){if(!dong&&daBatDau)gui({t:'bao',a})},
     dong(){dong=true},
     xong:()=>hang
   }
@@ -207,8 +210,31 @@ const LOI={
 }
 export const loiChu=loai=>LOI[loai]||'Không nối được. Kiểm tra mạng rồi thử lại.'
 
+function napCss(doc){
+  if(doc.querySelector('link[data-phong]'))return
+  const css=doc.createElement('link')
+  css.rel='stylesheet'
+  css.dataset.phong=''
+  css.href=new URL('../css/phong.css',import.meta.url)
+  doc.head.append(css)
+}
+
+// Hàng chọn một người hay hai người chung máy, cho các trò chưa có sẵn.
+export function chonKieu(cha,{doi,lai,doc=document,mot='Một người'}){
+  const hang=doc.createElement('div')
+  hang.className='phong-kieu'
+  hang.innerHTML='<label>Chơi <select><option value="mot"></option><option value="hai">Hai người · cùng máy</option></select></label><button type="button" hidden>Ván mới</button>'
+  hang.querySelector('option').textContent=mot
+  cha.append(hang)
+  napCss(doc)
+  const chon=hang.querySelector('select'),nut=hang.querySelector('button')
+  chon.onchange=()=>doi(chon.value==='hai')
+  nut.onclick=()=>lai()
+  return {hang,chon,nut}
+}
+
 // Khung giao diện phòng, dùng chung cho mọi trò.
-export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',khoiDau=()=>({seed:hatGiong()}),batDau,hopLe,apDung,roi,doc=document,win=window}){
+export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiChu='',khoiDau=()=>({seed:hatGiong()}),batDau,hopLe,apDung,nhanBao,roi,doc=document,win=window}){
   const params=new URLSearchParams(win.location.search)
   const thu=params.get('kenh')==='tab'
   const kenh=thu?kenhTab(win):kenhPeer(doc,win)
@@ -224,13 +250,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',kh
 <small>Hai máy nối nhau qua dịch vụ miễn phí PeerJS, không cần tài khoản. Người cùng phòng có thể thấy địa chỉ mạng của bạn.</small>
 </div>`
   sau.after(khung)
-  if(!doc.querySelector('link[data-phong]')){
-    const css=doc.createElement('link')
-    css.rel='stylesheet'
-    css.dataset.phong=''
-    css.href=new URL('../css/phong.css',import.meta.url)
-    doc.head.append(css)
-  }
+  napCss(doc)
   const $=c=>khung.querySelector('.phong-'+c)
   const o=khung.querySelector('input'),than=$('than'),mo=$('mo')
   let vai=null,phien=null,mang=null,day=null,dangChoi=false,noiDuoc=false,ma='',hetGio=0
@@ -250,7 +270,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',kh
       gui:m=>day?.gui(m),
       // Đánh dấu đang chơi trước khi dựng bàn, để bàn khoá đúng lượt ngay từ lần vẽ đầu.
       async batDau(d,v){dangChoi=true;await batDau(d,v);hien()},
-      hopLe,apDung,
+      hopLe,apDung,nhanBao,
       loi(e){
         if(e?.message==='khac-tro'){dung(loiChu('khac-tro'));return}
         win.console?.error(e)
@@ -268,7 +288,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',kh
       day=null
       tin(vai===0?'Bạn kia đã rời phòng. Giữ nguyên trang, bạn ấy vào lại bằng mã cũ là chơi tiếp.':'Mất kết nối với chủ phòng. Rời phòng rồi vào lại bằng mã cũ để chơi tiếp.')
     })
-    tin('Đã nối. Bạn cầm '+ten[vai]+(vai===0?', đi trước.':', đi sau.')+(ghiChu?' '+ghiChu:''))
+    tin('Đã nối. '+(loiNoi?loiNoi(vai):'Bạn cầm '+ten[vai]+(vai===0?', đi trước.':', đi sau.'))+(ghiChu?' '+ghiChu:''))
     phien.noi()
   }
   function dong(){
@@ -342,6 +362,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',kh
   hien()
   return {
     di:a=>phien?.di(a),
+    bao:a=>phien?.bao(a),
     dang:()=>dangChoi,
     vai:()=>vai,
     khung

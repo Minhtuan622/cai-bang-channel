@@ -61,11 +61,14 @@ export function taoHieuUng(field,{con,limit,still}){
   pips.className='cham-luot'
   pips.setAttribute('aria-hidden','true')
   doc.getElementById('luot').parentElement.after(pips)
-  let ketQua=[]
+  let ketQua=[],soNguoi=1
+  // Hai người chơi luân phiên: chấm của người thứ hai có màu riêng.
+  function datSoNguoi(n){soNguoi=n}
   function veLuot(round,over){
-    pips.replaceChildren(...Array.from({length:limit},(_,i)=>{
+    pips.replaceChildren(...Array.from({length:limit*soNguoi},(_,i)=>{
       const p=doc.createElement('i')
       p.className=i<round?(ketQua[i]===undefined?'qua':ketQua[i]?'trung':'truot'):i===round&&!over?'nay':''
+      if(soNguoi===2&&i%2)p.classList.add('hai')
       return p
     }))
   }
@@ -314,5 +317,5 @@ export function taoHieuUng(field,{con,limit,still}){
     vat.firstElementChild?.removeAttribute('transform')
     ketQua=[]
   }
-  return {datLai,batDau,conBay,sauNem,canh,lan,xuBat,dungLai,ketVan,veLuot,ghi(i,trung){ketQua[i]=trung}}
+  return {datSoNguoi,datLai,batDau,conBay,sauNem,canh,lan,xuBat,dungLai,ketVan,veLuot,ghi(i,trung){ketQua[i]=trung}}
 }

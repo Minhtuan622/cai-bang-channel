@@ -17,3 +17,30 @@
 @keyframes phong-mo{from{opacity:0;transform:translateY(-6px)}}
 .still .phong-than{animation:none}
 @media(prefers-reduced-motion:reduce){.phong-than{animation:none}}
+.phong-kieu{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;width:100%;margin:10px auto 0}
+.phong-kieu label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.phong-kieu select,.phong-kieu button{min-height:44px;padding:6px 10px;border:1px solid var(--go);background:var(--giay,var(--bg));color:var(--text);font:600 14px var(--font-body)}
+.phong-kieu button{color:var(--go);cursor:pointer}
+.phong-kieu [hidden],.phong-kieu[hidden]{display:none}
+.cham-luot i.hai{border-color:#1f6f8b}
+.cham-luot i.hai.trung{background:#1f6f8b}
+.night .cham-luot i.hai{border-color:#7cc6e0}
+.night .cham-luot i.hai.trung{background:#7cc6e0}
+.hai-vi{display:flex;gap:6px;width:100%;margin:6px 0}
+.hai-vi[hidden]{display:none}
+.hai-vi button{flex:1;min-height:44px;padding:6px 8px;border:2px solid transparent;border-radius:0;background:var(--giay,var(--bg));color:var(--text);font:700 13px/1.3 var(--font-body);cursor:pointer;opacity:.75}
+.hai-vi button:first-child{border-bottom-color:#8c321e}
+.hai-vi button:last-child{border-bottom-color:#1f6f8b}
+.hai-vi button[aria-pressed=true]{border-color:currentColor;opacity:1}
+.hai-vi button:first-child[aria-pressed=true]{border-color:#c2512f}
+.hai-vi button:last-child[aria-pressed=true]{border-color:#2d93b5}
+.hai-vi button:disabled{cursor:default}
+.hoi-lac.doi-nguoi #mat b:not(:empty){display:flex;gap:3px;width:auto;height:auto;background:none;border:0;box-shadow:none}
+.hoi-lac.doi-nguoi #mat b span{display:grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 3px;box-sizing:border-box;border:2px double #f7d89c;border-radius:999px;background:#96280f;color:#fff0cb}
+.hoi-lac.doi-nguoi #mat b .cua-2{background:#1f6f8b}
+.doi-nguoi #vi{font-size:18px}
+.khung-tro .phong{margin-bottom:0}
+.khung-tro .doi-thu{margin:0 0 4px;font:700 13px/1.4 var(--font-body);color:var(--go)}
+.doi-thu[hidden]{display:none}
+/* Người vào sau cầm quân phía trên: xoay bàn, giữ chữ và quân đứng thẳng. */
+#ky-ban.lat,#ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}
