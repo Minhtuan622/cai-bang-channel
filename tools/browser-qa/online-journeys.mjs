@@ -73,6 +73,8 @@ async function diCo(page,bang,quan){
 const dem=(page,n)=>page.waitForFunction(v=>document.getElementById('dem').textContent===v,String(n))
 const coHaiLuot=(bang,khach)=>async(a,b)=>{
  assert.equal(await b.locator(bang+' button:enabled').count(),0,'Khách đi được khi chưa tới lượt')
+ assert.equal(await b.locator(bang+'.lat').count(),1,'Bàn của khách chưa xoay')
+ assert.equal(await a.locator(bang+'.lat').count(),0)
  await diCo(a,bang,'button.red:enabled')
  for(const p of [a,b])await dem(p,1)
  assert.equal(await a.locator(bang+' button:enabled').count(),0,'Chủ đi được hai lượt')

@@ -42,3 +42,5 @@
 .khung-tro .phong{margin-bottom:0}
 .khung-tro .doi-thu{margin:0 0 4px;font:700 13px/1.4 var(--font-body);color:var(--go)}
 .doi-thu[hidden]{display:none}
+/* Người vào sau cầm quân phía trên: xoay bàn, giữ chữ và quân đứng thẳng. */
+#ky-ban.lat,#ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}

@@ -294,7 +294,9 @@ if(typeof document!=='undefined'){
     // Dựng lại ván online khi vừa vào phòng: không diễn lại từng nước.
     if(lang)return
     if(!document.documentElement.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const dx=(i%9-j%9)*100,dy=(rank(i)-rank(j))*100
+      // Bàn xoay cho bên đi sau thì hướng trượt của quân cũng đảo.
+      const huong=board.classList.contains('lat')?-1:1
+      const dx=(i%9-j%9)*100*huong,dy=(rank(i)-rank(j))*100*huong
       const arrival=cells[j].animate([
         {transform:'translate('+dx+'%,'+dy+'%) scale(1.06)',zIndex:3},
         {transform:'translate(0,-5%) scale(1.06)',offset:.78,zIndex:3},
@@ -390,6 +392,8 @@ if(typeof document!=='undefined'){
         duo=true
         mode.value='two'
         mode.hidden=true
+        // Ai cũng thấy quân mình ở phía dưới.
+        board.classList.toggle('lat',online.vai()===1)
         vanMoi()
       },
       hopLe(a,vai){
@@ -412,6 +416,7 @@ if(typeof document!=='undefined'){
         duo=own.duo
         mode.value=duo?'two':'cpu'
         mode.hidden=false
+        board.classList.remove('lat')
         if(history.length)refresh(true)
       }
     })
