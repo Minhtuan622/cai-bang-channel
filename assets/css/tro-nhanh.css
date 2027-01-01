@@ -8,7 +8,7 @@
 .bang-diem b{font:700 38px/1 var(--font-display);color:var(--go)}
 .san-ve{position:relative;aspect-ratio:1;border:3px double var(--go)}
 .san-ve canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.man-tro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:8%;background:color-mix(in srgb,var(--giay) 88%,transparent);color:var(--text)}
+.man-tro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:8%;background:color-mix(in srgb,var(--giay) 95%,transparent);backdrop-filter:blur(4px);color:var(--text);overflow:hidden}
 .man-tro[hidden]{display:none}
 .man-tro h2{font:700 clamp(34px,8vw,54px)/1.1 var(--font-display);color:var(--go)}
 .man-tro p{max-width:34ch;line-height:1.55;margin:0}
@@ -29,3 +29,26 @@
  .nut-tro.huong{display:none}
  .khung-tro:has(.huong){width:min(92vw,600px,max(320px,100dvh - 270px))}
 }
+
+/* Đếm ngược, điểm bay, huy chương và pháo giấy. */
+.san-ve{overflow:hidden}
+.dem-nguoc{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:700 clamp(90px,28vw,170px)/1 var(--font-display);color:var(--go);text-shadow:0 0 18px var(--giay),0 0 4px var(--giay)}
+.dem-nguoc[hidden],.huy-chuong[hidden],.duong-huy[hidden]{display:none}
+.diem-noi{position:absolute;top:34%;pointer-events:none;font:700 30px/1 var(--font-display);color:#a83517;text-shadow:0 0 6px var(--giay),0 0 2px var(--giay);animation:bay-len .7s ease-out forwards}
+.huy-chuong{display:grid;place-items:center;width:78px;aspect-ratio:1;border-radius:50%;font:700 20px/1 var(--font-display);color:#3d240f;border:4px double #fff3d0;box-shadow:0 4px 10px #2a140540}
+.huy-chuong[data-bac="1"]{background:radial-gradient(circle at 35% 30%,#f2c394,#a8632f)}
+.huy-chuong[data-bac="2"]{background:radial-gradient(circle at 35% 30%,#fff,#a9adb3)}
+.huy-chuong[data-bac="3"]{background:radial-gradient(circle at 35% 30%,#fff3b0,#d59a18)}
+.duong-huy{position:relative;width:min(100%,280px);height:10px;border:1px solid var(--go);border-radius:99px;flex:none}
+.duong-huy i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a8632f,#d59a18)}
+.duong-huy s{position:absolute;top:-4px;width:3px;height:16px;margin-left:-3px;background:var(--go)}
+.phao{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.phao i{position:absolute;left:var(--x);top:-14px;width:8px;height:13px;background:var(--mau);animation:roi-phao 1.6s var(--tre) ease-in both}
+@keyframes bay-len{from{opacity:0;translate:0 10px;scale:.6}30%{opacity:1;scale:1.15}to{opacity:0;translate:0 -70px}}
+@keyframes roi-phao{to{translate:0 640px;rotate:var(--quay);opacity:.3}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .huy-chuong{animation:dong-huy .45s .25s cubic-bezier(.2,1.5,.4,1) backwards}
+ html:not(.still) .man-tro:not([hidden])>*{animation:man-len .28s ease-out backwards}
+}
+@keyframes dong-huy{from{opacity:0;scale:2.4;rotate:-40deg}}
+@keyframes man-len{from{opacity:0;translate:0 10px}}

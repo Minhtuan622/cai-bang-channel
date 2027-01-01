@@ -59,3 +59,8 @@ main[data-san="o-an-quan"] #ban-co button.captured{
  box-shadow:inset 0 0 0 5px #6a3019;
 }
 main[data-san="o-an-quan"] #ket-qua{line-height:1.5;overflow-wrap:anywhere}
+
+/* Sỏi bay khi rải và điểm bật lên khi ăn quân. */
+.soi-bay{position:fixed;z-index:80;width:15px;height:13px;margin:-7px 0 0 -8px;pointer-events:none;border-radius:53% 42% 56% 47%;background:radial-gradient(ellipse at 35% 25%,#c9c0b2,#33291f 65%,#1c140d);box-shadow:0 6px 6px #2b130066}
+.diem-an-quan{position:fixed;z-index:80;translate:-50% -50%;pointer-events:none;font:700 30px/1 var(--font-display);color:#fff4d6;background:#96280f;border:3px double #ffe0a1;border-radius:999px;padding:3px 12px;animation:diem-an-quan 1.1s ease-out forwards}
+@keyframes diem-an-quan{from{opacity:0;scale:.5}20%{opacity:1;scale:1.2}35%{scale:1}to{opacity:0;translate:-50% -190%}}
