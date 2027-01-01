@@ -48,3 +48,6 @@
 #ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}
 /* Mở khung phòng làm cột bên cao lên: giữ bàn chơi đứng yên ở trên, không trôi xuống giữa. */
 main[data-san] :is(.the-co,.van,.chieu):has(.phong-than:not([hidden]))>.nen-san{align-self:start}
+/* Hai người: tỉ số xuống hàng riêng cho khỏi bị gãy chữ. */
+.san-hoi .luot-hoi.doi{flex-wrap:wrap;justify-content:center;row-gap:2px}
+.san-hoi .luot-hoi.doi #diem{order:1;flex-basis:100%;text-align:center;font-size:19px}
