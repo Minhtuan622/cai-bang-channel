@@ -56,15 +56,23 @@ function stick(ctx,work){
  const g=ctx.createLinearGradient(x-4,0,x+4,0);g.addColorStop(0,'#8c5f35');g.addColorStop(.45,'#d0b17a');g.addColorStop(1,'#a16e3c')
  ctx.strokeStyle=g;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,low);ctx.stroke();ctx.restore()
 }
-export function renderWork(ctx,work,{selected=null,night=false,cursor=null,paper=false}={}){
+export function renderWork(ctx,work,{selected=null,night=false,cursor=null,paper=false,nhun=[]}={}){
  ctx.clearRect(0,0,WIDTH,HEIGHT)
  if(paper){ctx.fillStyle='#f4e6cb';ctx.fillRect(0,0,WIDTH,HEIGHT)}
  stick(ctx,work)
+ // Khối đang rơi hoặc đang lún: co giãn quanh đáy khối, chỉ trong lúc chuyển động.
+ const dang=p=>nhun.find(v=>v.id===p.id)
+ const theo=(p,n)=>{
+   const day=p.y+Math.max(...p.r)
+   ctx.translate(p.x,day+n.dy);ctx.scale(n.sx,n.sy);ctx.translate(-p.x,-day)
+ }
  for(const p of work.pieces){
    const base=PALETTE[p.color][1],radius=Math.max(...p.r),lx=p.x-radius*.28,ly=p.y-radius*.35
+   const n=dang(p)
    ctx.save()
+   if(n)theo(p,n)
    contour(ctx,p)
-   ctx.shadowColor=night?'rgba(12,6,5,.52)':'rgba(71,36,13,.32)';ctx.shadowBlur=6;ctx.shadowOffsetX=3;ctx.shadowOffsetY=5
+   ctx.shadowColor=night?'rgba(12,6,5,.52)':'rgba(71,36,13,.32)';ctx.shadowBlur=6;ctx.shadowOffsetX=3;ctx.shadowOffsetY=5+(n?Math.max(0,-n.dy)*.6:0)
    const g=ctx.createRadialGradient(lx,ly,1,p.x,p.y,radius*1.08)
    g.addColorStop(0,tone(base,night?.17:.28));g.addColorStop(.43,tone(base,night?.02:.12));g.addColorStop(.73,tone(base,night?-.16:-.04));g.addColorStop(1,tone(base,night?-.35:-.25))
    ctx.fillStyle=g;ctx.fill();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0
@@ -78,7 +86,7 @@ export function renderWork(ctx,work,{selected=null,night=false,cursor=null,paper
  }
  if(selected!==null){
    const p=work.pieces.find(v=>v.id===selected)
-   if(p){ctx.save();contour(ctx,p);ctx.lineWidth=2.8;ctx.setLineDash([8,6]);ctx.strokeStyle=night?'#fce6b8':'#ffeecb';ctx.stroke();ctx.lineDashOffset=7;ctx.strokeStyle=night?'#503624':'#815332';ctx.stroke();ctx.restore()}
+   if(p){ctx.save();const n=dang(p);if(n)theo(p,n);contour(ctx,p);ctx.lineWidth=2.8;ctx.setLineDash([8,6]);ctx.strokeStyle=night?'#fce6b8':'#ffeecb';ctx.stroke();ctx.lineDashOffset=7;ctx.strokeStyle=night?'#503624':'#815332';ctx.stroke();ctx.restore()}
  }
  if(cursor){
    ctx.save();ctx.lineWidth=2;ctx.strokeStyle='#fff3d2';ctx.beginPath();ctx.arc(cursor.x,cursor.y,12,0,TAU);ctx.stroke()

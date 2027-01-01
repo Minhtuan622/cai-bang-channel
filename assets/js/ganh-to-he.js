@@ -1,6 +1,7 @@
 import {shelfThumbnails} from './anh-gio.js'
 import {WIDTH,HEIGHT,MAX_PIECES,MAX_WORKS,PALETTE,KEY,defaultWork,addPiece,hit,transformPiece,editPiece,removePiece,raisePiece,colorPiece,readShelf,writeShelf,saveWork,pointIn,radiusAt} from './to-he-core.js'
 import {renderWork} from './to-he-ve.js'
+import {taoNhun,installToHeSong} from './to-he-song.js'
 const TOOL_HELP={
  shape:'Chạm khối bột rồi kéo cạnh ra ngoài hoặc vào trong để nặn. Kéo sát giữa khối để nặn theo hướng di chuyển.',
  roll:'Miết qua khối bột để dần vo tròn. Thao tác dài hơn làm bề mặt đều hơn.',
@@ -16,12 +17,17 @@ export function installToHe(doc=document,win=window){
  let storage;try{storage=win.localStorage}catch{}
  let shelf=readShelf(storage),work=defaultWork(),selected=null,savedId=null,baseline=stable(work),color='son',tool='shape',stroke=null,undo=[],redo=[],cursor=null,frame=0
  const status=msg=>$('tohe-status').textContent=msg
+ let song
+ const nhun=taoNhun(win,()=>redraw(),(id,luc)=>{
+   const p=work.pieces.find(v=>v.id===id)
+   if(p)song.bui(p.x,p.y+Math.max(...p.r),luc)
+ })
  const current=()=>work.pieces.find(p=>p.id===selected)||null
  const dirty=()=>stable(work)!==baseline
  const safeLeave=()=>!dirty()||win.confirm('Bản đang nặn có thay đổi chưa lưu. Bạn có muốn bỏ bản nháp này không?')
  function redraw(){
    const night=doc.documentElement.classList.contains('night')
-   renderWork(ctx,work,{selected,night,cursor:doc.activeElement===canvas&&tool==='press'?cursor:null})
+   renderWork(ctx,work,{selected,night,cursor:doc.activeElement===canvas&&tool==='press'?cursor:null,nhun:nhun.hinh()})
  }
  function requestDraw(){if(frame)return;frame=win.requestAnimationFrame(()=>{frame=0;redraw()})}
  function push(old){if(stable(old)===stable(work))return false;undo.push(old);if(undo.length>48)undo.shift();redo=[];return true}
@@ -89,7 +95,7 @@ export function installToHe(doc=document,win=window){
    if(!next){status('Chưa lưu được: giỏ có thể đã đủ 8 tác phẩm hoặc tác phẩm chưa có bột.');return}
    const result=writeShelf(storage,shelf.raw,next.works)
    if(result.status!=='ok'){status(result.status==='conflict'?'Một tab khác vừa đổi giỏ. Đọc lại giỏ rồi bấm lưu. Bản đang nặn vẫn giữ nguyên.':'Không lưu được trên trình duyệt. Bạn có thể tải PNG để giữ hình.');return}
-   shelf=result;savedId=next.id;baseline=stable(work);renderShelf();update();status('Đã lưu tò he trên thiết bị này.')
+   shelf=result;savedId=next.id;baseline=stable(work);renderShelf();update();status('Đã lưu tò he trên thiết bị này.');song.dong()
  }
  const palette=$('tohe-colors')
  for(const [key,[label,hex]] of Object.entries(PALETTE)){
@@ -116,11 +122,11 @@ export function installToHe(doc=document,win=window){
    for(let i=0;hit(work,x,y)&&i<14;i++){const a=i*2.4,r=80+i*11;x=WIDTH/2+Math.cos(a)*r;y=HEIGHT/2+Math.sin(a)*r}
    const result=addPiece(work,color,x,y,size)
    if(!result){status('Mặt bàn đang giữ tối đa 18 khối.');return}
-   const previous=work;work=result.work;push(previous);setSelection(result.id);update();status('Đã lấy bột mới. Chọn Nặn / kéo, Vo tròn, Ấn vân tay hoặc Di chuyển / ghép.')
+   const previous=work;work=result.work;push(previous);setSelection(result.id);nhun.roi(result.id);update();status('Đã lấy bột mới. Chọn Nặn / kéo, Vo tròn, Ấn vân tay hoặc Di chuyển / ghép.')
  }
  $('tohe-add').onclick=addClay
  $('tohe-piece-select').onchange=e=>{setSelection(Number(e.target.value)||null);update()}
- $('tohe-recolor').onclick=()=>{if(current())change(colorPiece(work,selected,color),'Đã đổi màu khối đang chọn.')}
+ $('tohe-recolor').onclick=()=>{if(current()){change(colorPiece(work,selected,color),'Đã đổi màu khối đang chọn.');nhun.nan(selected,.9)}}
  $('tohe-front').onclick=()=>{if(current())change(raisePiece(work,selected),'Đã đưa khối lên trước.')}
  $('tohe-remove').onclick=()=>{if(current()){const next=removePiece(work,selected);selected=null;change(next,'Đã bỏ khối khỏi mặt bàn. Có thể hoàn tác.');}}
  $('tohe-undo').onclick=()=>{if(!undo.length)return;redo.push(work);work=undo.pop();setSelection(current()?.id??work.pieces.at(-1)?.id??null);update();status('Đã hoàn tác.')}
@@ -163,7 +169,8 @@ export function installToHe(doc=document,win=window){
    e.preventDefault();canvas.focus({preventScroll:true});const pos=position(e),p=hit(work,pos.x,pos.y)
    if(!p){setSelection(null);update();status('Chạm khối bột hoặc lấy bột mới để nặn.');return}
    setSelection(p.id);stroke={id:e.pointerId,previous:work,last:pos};try{canvas.setPointerCapture(e.pointerId)}catch{}
-   if(tool==='press')gesture(pos,pos,e)
+   if(tool==='press'){gesture(pos,pos,e);nhun.nan(p.id,.9)}
+   if(tool==='move')nhun.nang(p.id)
    update()
  })
  canvas.addEventListener('pointermove',e=>{
@@ -174,7 +181,13 @@ export function installToHe(doc=document,win=window){
  function finish(e,cancel=false){
    if(!stroke||stroke.id!==e.pointerId)return
    const old=stroke.previous;stroke=null
+   const moved=!cancel&&stable(old)!==stable(work)
    if(cancel)work=old;else push(old)
+   // Buông tay: khối đang nhấc thì rơi xuống, khối vừa nặn thì rung nhẹ rồi yên.
+   if(selected!==null){
+     nhun.tha(selected)
+     if(moved&&(tool==='shape'||tool==='roll'))nhun.nan(selected,tool==='roll'?1.3:.8)
+   }
    update()
  }
  canvas.addEventListener('pointerup',e=>finish(e))
@@ -201,6 +214,7 @@ export function installToHe(doc=document,win=window){
  })
  canvas.addEventListener('focus',requestDraw);canvas.addEventListener('blur',requestDraw)
  doc.addEventListener('bang-theme',requestDraw)
+ song=installToHeSong(doc,win,{mau:PALETTE,chonMau:chooseColor,layBot:addClay})
  update();renderShelf();status('Mặt bàn đã sẵn sàng. Lấy bột mới để bắt đầu.')
 }
 if(typeof document!=='undefined')installToHe()

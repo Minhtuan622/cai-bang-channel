@@ -3,6 +3,7 @@ import {level,coach,rival} from './ban-hoi.js'
 import {save,read,installInvalidSaveNotice} from './giu-van.js'
 import {handoff,readTurnCode,turnCode} from './ban-bang-huu.js'
 import {momentPanel,quanMoment} from './khoanh-khac.js'
+import {nemXien} from './vat-ly.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
 const row = player => player ? [1,2,3,4,5] : [11,10,9,8,7]
 export const start = () => ({
@@ -174,8 +175,10 @@ if(typeof document!=='undefined') {
     soi.style.top=a.top+a.height/2+'px'
     document.body.append(soi)
     const xong=()=>soi.remove()
-    soi.animate([{transform:'none'},{transform:`translate(${dx/2}px,${dy/2-46}px) scale(1.35)`},{transform:`translate(${dx}px,${dy}px)`}],
-      {duration:lau,easing:'ease-in-out'}).finished.then(xong,xong)
+    // Viên sỏi đi theo đường ném xiên; lên cao gần mắt hơn nên trông to hơn.
+    const dinh=22+Math.min(58,Math.hypot(dx,dy)*.22)
+    soi.animate(nemXien(dx,dy,dinh).map(p=>({transform:`translate(${p.x}px,${p.y}px) scale(${1+.35*p.cao}) rotate(${p.x}deg)`})),
+      {duration:lau,easing:'linear'}).finished.then(xong,xong)
   }
   function an(o,diem){
     const r=o.getBoundingClientRect(),b=document.createElement('b')

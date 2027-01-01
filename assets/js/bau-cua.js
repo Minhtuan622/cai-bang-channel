@@ -1,6 +1,7 @@
 import {finish,sound,clearResult} from './so-hoi.js'
 import './ban-hoi.js'
 import {save,read,installInvalidSaveNotice} from './giu-van.js'
+import {tungHot} from './vat-ly.js'
 const faces=['Bầu','Cua','Tôm','Cá','Gà','Nai']
 export function payout(bets,dice){
   return bets.reduce((total,face)=>{
@@ -40,22 +41,29 @@ if(typeof document!=='undefined'){
   }
   const tinh=()=>document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches
   const cho=ms=>new Promise(done=>setTimeout(done,ms))
-  // Ba hột lăn, đổi mặt liên tục rồi dừng lần lượt từng hột.
+  // Ba hột được xóc lên, nảy thấp dần trên bàn; quay chậm lại thì mặt cũng đổi chậm lại.
   async function lan(roll){
     for(const tile of tiles)tile.classList.remove('trung')
     await Promise.all([...dice].map(async(die,i)=>{
-      const lau=560+i*220
+      const bay=tungHot({v0:480+i*75}),lau=bay.thoiGian*1000,vong=2+(i===2)
+      const goc=t=>360*vong*(1-(1-t/bay.thoiGian)**2)
       die.textContent=''
-      die.animate([
-        {transform:'translateY(0) rotate(0turn)'},{transform:'translateY(-42%) rotate(.6turn)',offset:.3},
-        {transform:'translateY(6%) rotate(1.15turn)',offset:.6},{transform:'translateY(-18%) rotate(1.7turn)',offset:.8},
-        {transform:'translateY(0) rotate(2turn)'}
-      ],{duration:lau,easing:'ease-in-out'})
-      const xoay=setInterval(()=>die.className='hinh h'+Math.floor(Math.random()*6),80)
+      die.animate(bay.mau.map(([t,h])=>{
+        const lun=h<1&&bay.cham.some(c=>Math.abs(c-t)<.02)
+        return {offset:t/bay.thoiGian,
+          transform:'translate('+((1-i)*12*(1-t/bay.thoiGian)**2).toFixed(1)+'px,'+(-h).toFixed(1)+'px) rotate('+goc(t).toFixed(0)+'deg) scale('+(lun?'1.14,.86':'1,1')+')'}
+      }),{duration:lau,easing:'linear'})
+      // Mỗi khi hột lật qua một cạnh thì lộ mặt khác.
+      const hen=[]
+      let canh=0
+      for(const [t] of bay.mau)if(goc(t)>=(canh+1)*90){
+        canh=Math.floor(goc(t)/90)
+        hen.push(setTimeout(()=>die.className='hinh h'+Math.floor(Math.random()*6),t*1000))
+      }
+      for(const t of bay.cham.slice(0,1))hen.push(setTimeout(()=>sound('wood'),t*1000))
       await cho(lau)
-      clearInterval(xoay)
+      hen.forEach(clearTimeout)
       die.className='hinh h'+roll[i]
-      die.animate([{transform:'scale(1.18,.8)'},{transform:'scale(.94,1.06)'},{transform:'none'}],{duration:180,easing:'ease-out'})
     }))
     await cho(150)
   }
