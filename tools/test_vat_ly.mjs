@@ -49,6 +49,15 @@ test('dải lụa giữ nguyên chiều dài và ngả theo gió',()=>{
   assert.ok(day.at(-1).x>20&&day.at(-1).y>0)
   assert.match(duongDay(day),/^M0 0 Q/)
 })
+test('hai khung hình trùng giờ hoặc rất sát nhau không làm dây mất hay văng',()=>{
+  const day=taoDay(8,0,0,10)
+  for(const dt of [1/60,0,1/60,1e-6,.05,0,1/240,1/60]){
+    buocDay(day,0,0,dt,{dai:10,g:700,gioX:300})
+    for(const p of day)assert.ok([p.x,p.y,p.vx,p.vy].every(Number.isFinite))
+  }
+  assert.doesNotMatch(duongDay(day),/NaN/)
+  assert.ok(Math.max(...day.map(p=>Math.hypot(p.vx,p.vy)))<5000)
+})
 test('vòng lặp tự dừng khi hết việc',()=>{
   const hang=[],win={requestAnimationFrame:f=>hang.push(f),cancelAnimationFrame(){}}
   const vong=vongViec(win)

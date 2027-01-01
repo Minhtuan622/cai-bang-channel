@@ -33,7 +33,7 @@ export function taoNhun(win,veLai,onCham){
   const khoi=new Map()
   let khung=0,truoc=0
   function chay(now){
-    const dt=Math.min(.034,truoc?(now-truoc)/1000:1/60)
+    const dt=Math.max(0,Math.min(.05,truoc?(now-truoc)/1000:1/60))
     truoc=now
     for(const [id,k] of khoi){
       for(let i=0;i<4;i++){const cham=buocKhoi(k,dt/4);if(cham>200)onCham(id,cham)}

@@ -81,26 +81,26 @@ export function loXoGoc(s,dich,dt,{cung=90,can=12}={}){
   return s.goc
 }
 
-// Dây/dải lụa tích phân Verlet: đầu buộc theo vật, phần còn lại chịu trọng lực và sức cản không khí.
+// Dây/dải lụa: đầu buộc theo vật, phần còn lại chịu trọng lực và sức cản không khí.
+// Mỗi điểm giữ vận tốc riêng nên khung hình nhanh chậm, kể cả trùng giờ, đều không làm dây văng mất.
 export function taoDay(n,x,y,dai){
-  return Array.from({length:n},(_,i)=>({x,y:y+i*dai,px:x,py:y+i*dai}))
+  return Array.from({length:n},(_,i)=>({x,y:y+i*dai,vx:0,vy:0}))
 }
 export function buocDay(day,neoX,neoY,dt,{dai,g=G,gioX=0,gioY=0,can=3}={}){
-  const dau=day[0]
-  dau.px=dau.x=neoX
-  dau.py=dau.y=neoY
+  day[0].x=neoX
+  day[0].y=neoY
+  if(!(dt>0))return day
   const giu=Math.exp(-can*dt)
   for(let i=1;i<day.length;i++){
-    const p=day[i]
-    // Vận tốc tiến dần về vận tốc gió, cộng trọng lực.
-    const vx=gioX+((p.x-p.px)/dt-gioX)*giu,vy=gioY+((p.y-p.py)/dt-gioY)*giu+g*dt
-    p.px=p.x
-    p.py=p.y
-    p.x+=vx*dt
-    p.y+=vy*dt
+    const p=day[i],x=p.x,y=p.y
+    // Vận tốc tiến dần về vận tốc gió, cộng trọng lực, rồi kéo lại đúng chiều dài.
+    p.x+=(gioX+(p.vx-gioX)*giu)*dt
+    p.y+=(gioY+(p.vy-gioY)*giu+g*dt)*dt
     const truoc=day[i-1],dx=p.x-truoc.x,dy=p.y-truoc.y,d=Math.hypot(dx,dy)||1
     p.x=truoc.x+dx/d*dai
     p.y=truoc.y+dy/d*dai
+    p.vx=(p.x-x)/dt
+    p.vy=(p.y-y)/dt
   }
   return day
 }
@@ -120,7 +120,7 @@ export function vongViec(win=globalThis){
   const viec=new Set()
   let khung=0,truoc=0
   function chay(now){
-    const dt=Math.min(.034,truoc?(now-truoc)/1000:1/60)
+    const dt=Math.max(0,Math.min(.05,truoc?(now-truoc)/1000:1/60))
     truoc=now
     for(const v of [...viec])if(v(dt)===false)viec.delete(v)
     if(viec.size)khung=win.requestAnimationFrame(chay)
