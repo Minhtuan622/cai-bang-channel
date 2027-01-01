@@ -41,7 +41,7 @@
 .san.ky #ky-ban{
  position:absolute;inset:33% 10% 4%;width:80%;height:63%;aspect-ratio:auto;
  background:none;border:0;outline:0;box-shadow:none;--muc:#401d0c;
- transform:perspective(160cqw) rotateX(20deg) rotate(var(--lat,0deg));transform-origin:50% 50%
+ transform:perspective(160cqw) rotateX(20deg);transform-origin:50% 50%
 }
 .san.ky #ky-ban::before,.san.ky #ky-ban::after{display:none}
 .san.ky #ky-ban svg{stroke-width:2.9;filter:drop-shadow(0 1px 0 #ffcf8380)}
@@ -94,7 +94,7 @@
 @media(max-width:650px){
  [data-san] .dinh{height:109px}
  [data-san] .dinh h1{top:43px;font-size:36px}
- .san.ky #ky-ban{left:7%;width:86%;transform:perspective(200cqw) rotateX(15deg) rotate(var(--lat,0deg))}
+ .san.ky #ky-ban{left:7%;width:86%;transform:perspective(200cqw) rotateX(15deg)}
  .van #ban-co{inset:62% 4% 2%}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -283,7 +283,8 @@ main[data-san] .nen-san::after{display:none}
 main[data-san].san :is(#ky-ban,#ban-co,#mat){
  inset:var(--board-top) auto auto calc((100% - var(--board-width))/2);
  width:var(--board-width);height:var(--board-height);aspect-ratio:auto;
- transform-origin:50% 0;transform:perspective(var(--board-depth)) rotateX(45deg);
+ /* --lat: xoay bàn quanh tâm cho người vào sau, trước khi áp phối cảnh. */
+ transform-origin:50% 0;transform:perspective(var(--board-depth)) rotateX(45deg) translateY(50%) rotate(var(--lat,0deg)) translateY(-50%);
  background:none;border:0;box-shadow:none;margin:0
 }
 main[data-san] #ban-co{border-radius:0;grid-template-rows:repeat(2,minmax(0,1fr))}

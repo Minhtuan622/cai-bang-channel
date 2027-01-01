@@ -42,8 +42,7 @@
 .khung-tro .phong{margin-bottom:0}
 .khung-tro .doi-thu{margin:0 0 4px;font:700 13px/1.4 var(--font-body);color:var(--go)}
 .doi-thu[hidden]{display:none}
-/* Người vào sau cầm quân phía trên: xoay bàn, giữ chữ và quân đứng thẳng. */
-/* Xoay trước rồi mới phối cảnh (biến --lat trong san-dinh.css) để cạnh gần vẫn rộng hơn. */
+/* Người vào sau: san-dinh.css đọc biến --lat để xoay bàn mà vẫn giữ phối cảnh. */
 #ky-ban.lat{--lat:180deg}
 #ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}
 /* Mở khung phòng làm cột bên cao lên: giữ bàn chơi đứng yên ở trên, không trôi xuống giữa. */

@@ -19,7 +19,8 @@ async function trang(context,errors,path){
  const page=await context.newPage()
  page.on('pageerror',e=>errors.push(e.message))
  // Lỗi in ra bảng điều khiển cũng tính là hỏng.
- page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
+ // Bỏ qua lỗi tải tài nguyên: đường ra ngoài bị chặn sẵn trong lượt kiểm này.
+ page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource'))errors.push(m.text().slice(0,200))})
  await page.goto(new URL(path,base).href,{waitUntil:'load'})
  return page
 }
