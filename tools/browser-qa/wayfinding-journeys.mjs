@@ -124,6 +124,49 @@ try{
   rows.push({width,height,javaScriptEnabled,destinations:destinations.length})
   await context.close()
  }
+ // Three direct, native menu journeys from an informational page.
+ for(const [width,height] of sizes){
+  const touch=width<500
+  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce',serviceWorkers:'block'})
+  await context.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort())
+  await context.addInitScript(()=>{localStorage.setItem('bang-night','false');localStorage.setItem('cb-motion','off');localStorage.setItem('bang-weather','rain')})
+  const page=await context.newPage(),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  const activate=async loc=>{
+   if(touch)return loc.tap()
+   await loc.focus()
+   await page.keyboard.press('Enter')
+  }
+  for(const target of ['goc-hoi-rieng','xuong-dieu','phuong-in-dong-ho']){
+   await page.goto(new URL('chuyen-giang-ho.html',base).href)
+   const trigger=page.locator('[aria-controls="giang-ho"]')
+   await activate(trigger)
+   const menu=page.locator('#giang-ho[open]')
+   await menu.waitFor({state:'visible'})
+   for(const id of ['goc-vui','hoi-lang','phuong-in-dong-ho'])assert.equal(await menu.locator('a[href="'+id+'.html"]').count(),1)
+   const menuLink=menu.locator('a[href="'+(target==='phuong-in-dong-ho'?target:'hoi-lang')+'.html"]')
+   if(!touch){
+    for(let n=0;n<40&&!(await menuLink.evaluate(a=>document.activeElement===a));n++)await page.keyboard.press('Tab')
+    assert.equal(await menuLink.evaluate(a=>document.activeElement===a),true)
+    assert.ok(await menuLink.evaluate(a=>a.matches(':focus-visible')&&getComputedStyle(a).outlineStyle!=='none'))
+   }
+   await menuLink.scrollIntoViewIfNeeded()
+   const bounds=await menuLink.boundingBox()
+   assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=width+1&&bounds.width>=44&&bounds.height>=44,JSON.stringify({width,bounds}))
+   assert.ok(await menu.evaluate(a=>a.scrollWidth<=a.clientWidth+1))
+   await Promise.all([page.waitForURL(new URL((target==='phuong-in-dong-ho'?target:'hoi-lang')+'.html',base).href),activate(menuLink)])
+   if(target!=='phuong-in-dong-ho'){
+    const link=page.getByRole('navigation',{name:'Lối ghé làng'}).locator('a[href="'+target+'.html"]')
+    await Promise.all([page.waitForURL(new URL(target+'.html',base).href),activate(link)])
+   }
+   await page.locator('main h1').waitFor({state:'visible'})
+   assert.equal(page.url(),new URL(target+'.html',base).href)
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  }
+  assert.deepEqual(errors,[])
+  rows.push({width,height,menuRoutes:true,actions:[3,3,2],input:touch?'touch':'keyboard'})
+  await context.close()
+ }
  // The saved data-saver choice is present before the map CSS is loaded.
  // Verify actual requests, not only the CSS declaration; test 2x DPR and
  // the existing settings UI (which deliberately reloads when changing mode).

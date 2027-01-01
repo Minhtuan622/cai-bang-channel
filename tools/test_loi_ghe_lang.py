@@ -1,6 +1,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
+from sync_menu import navigation
 
 ROOT = Path(__file__).resolve().parent.parent
 DESTINATIONS = [
@@ -89,6 +90,15 @@ class WayfindingTest(unittest.TestCase):
         self.assertIn('<a href="phuong-in-dong-ho.html">Phường in Đông Hồ →</a>', html)
         for target in targets:
             self.assertTrue((destination_dir / target).is_file(), target)
+
+    def test_direct_village_menu_access(self):
+        for prefix in ('', '../', '/cai-bang-channel/'):
+            menu = navigation('hoi-lang.html', prefix)
+            for target in ('hoi-lang.html', 'goc-vui.html', 'phuong-in-dong-ho.html'):
+                self.assertEqual(menu.count(f'href="{prefix}{target}"'), 1, target)
+            self.assertIn(f'href="{prefix}hoi-lang.html" aria-current="page"', menu)
+        landing = (ROOT / 'pages/goc-vui/goc-vui.html').read_text()
+        self.assertIn('Phường in Đông Hồ', landing)
 
     def test_source_routes_and_map(self):
         folder = ROOT / 'pages/goc-vui'
