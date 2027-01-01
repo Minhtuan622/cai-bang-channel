@@ -37,13 +37,22 @@ for(const day of ['2027-01-01','2027-02-06']){
   assert.ok(good.best>=5,JSON.stringify(good));assert.equal(idle.best,0)
   assert.ok(good.t<120,'ván phải kết thúc');assert.ok(good.score>idle.score*3)
 }
-// Rồng rắn: gom bạn thì dài ra, đâm tường thì hết, quay đầu không được tính.
+// Rồng rắn: đứng chờ hướng đầu tiên, gom bạn thì dài ra, gặp tường thì lượn, đâm thân thì hết.
 {
   const g=rong.create(()=>0);g.reset()
-  g.input('trai');g.advance();g.advance();g.advance()
+  g.tick(5,5);assert.deepEqual(g.view().body[0],[4,5])
+  g.input('trai');assert.equal(g.view().started,false,'không quay đầu được')
+  g.input('phai');assert.equal(g.view().started,true)
+  for(let i=0;i<3;i++)g.advance()
   assert.equal(g.score(),10);assert.equal(g.view().body.length,4)
-  for(let i=0;i<20;i++)g.advance()
-  assert.ok(g.over())
+  for(let i=0;i<4;i++)g.advance()
+  assert.equal(g.over(),false,'gặp tường không hết ván')
+  assert.equal(rong.steer([9,2],'phai',[[9,2]]),'xuong')
+  g.reset();g.input('phai')
+  for(let i=0;i<3;i++)g.advance()
+  g.advance()
+  for(const d of ['xuong','trai','len']){g.input(d);g.advance()}
+  assert.equal(g.over(),false,'bốn khúc đi vòng tròn thì đuôi đã nhích')
   assert.deepEqual(rong.chase([0,0],[5,2]),[1,0])
 }
 console.log('tro-nhanh: ok')
