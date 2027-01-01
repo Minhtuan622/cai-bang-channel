@@ -43,6 +43,8 @@ export async function phong(ten,[width,height],choi){
   assert.match(ma,/^[A-Z2-9]{6}$/)
   await a.locator('.phong-tin',{hasText:'Đang chờ'}).waitFor({timeout:30000})
   b=await trang(cb,errors,ten+'.html'+them+(that?'?':'&')+'phong='+ma)
+  // Người được mời nhìn thấy ngay nút Vào phòng, không phải tự tìm.
+  await b.waitForFunction(()=>{const r=document.querySelector('.phong-nhap').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight},null,{timeout:15000})
   await b.locator('.phong-nhap').click()
   for(const p of [a,b])await p.locator('.phong-tin',{hasText:'Đã nối'}).waitFor({timeout:30000})
   // Ván chung dựng xong ở cả hai máy rồi mới đi nước đầu.
