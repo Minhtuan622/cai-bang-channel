@@ -2,6 +2,7 @@ import {finish,sound,clearResult} from './so-hoi.js'
 import {level,coach,rival} from './ban-hoi.js'
 import {save,read,installInvalidSaveNotice} from './giu-van.js'
 import {handoff,readTurnCode,turnCode} from './ban-bang-huu.js'
+import {choiOnline} from './phong.js'
 import {momentPanel,quanMoment} from './khoanh-khac.js'
 import {nemXien} from './vat-ly.js'
 // Vòng bàn: quan trái 0, hàng trên 1…5, quan phải 6, hàng dưới 7…11.
@@ -99,8 +100,9 @@ if(typeof document!=='undefined') {
   const board=get('ban-co'), status=get('luot'), mode=get('kieu')
   const cells=[]
   const recap=momentPanel('o-an-quan')
-  let state=start(), selected=null, busy=false, duo=false, version=0, last='', lastLanding=-1, turns=[], guest=null
-  const name=p=>duo ? (p?'Người 2':'Người 1') : (p?'Máy':'Bạn')
+  let state=start(), selected=null, busy=false, duo=false, version=0, last='', lastLanding=-1, turns=[], guest=null, online=null
+  const choDoi=()=>!!online?.dang()&&state.turn!==online.vai()
+  const name=p=>online?.dang() ? (p===online.vai()?'Bạn':'Bạn kia') : duo ? (p?'Người 2':'Người 1') : (p?'Máy':'Bạn')
   const wait=ms=>new Promise(done=>setTimeout(done,ms))
   for(const i of [0,...row(1),6,...row(0)]){
     const cell=document.createElement('button')
@@ -138,7 +140,7 @@ if(typeof document!=='undefined') {
     }
     cells.forEach((cell,i)=>{
       const count=s.pits[i], king=s.kings[i/6]
-      cell.disabled=busy || over || !count || !row(turn).includes(i)
+      cell.disabled=busy || over || choDoi() || !count || !row(turn).includes(i)
       cell.classList.toggle('hot',active===i)
       cell.classList.toggle('landed',active===i&&kind==='land')
       cell.classList.toggle('captured',active===i&&kind==='capture')
@@ -188,7 +190,7 @@ if(typeof document!=='undefined') {
     document.body.append(b)
     b.addEventListener('animationend',()=>b.remove())
   }
-  async function play(i,step){
+  async function play(i,step,nhanh=false){
     helper.clear()
     const token=version, frames=[]
     const player=state.turn,initial=state
@@ -197,7 +199,7 @@ if(typeof document!=='undefined') {
     lastLanding=-1
     const result=move(state,i,step,(s,k,label,kind,points)=>frames.push([structuredClone(s),k,label,kind,points]))
     const feedback=moveFeedback(frames)
-    const instant=document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches
+    const instant=nhanh || document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches
     if(!instant){
       let truoc=i
       for(const frame of frames){
@@ -215,7 +217,7 @@ if(typeof document!=='undefined') {
         await wait(frame[3]==='capture'?420:Math.min(145,2400/frames.length))
         if(token!==version)return
       }
-    }else sound(feedback.points?'stones':'stone')
+    }else if(!nhanh)sound(feedback.points?'stones':'stone')
     state=result
     lastLanding=feedback.landed??-1
     if(turns!==null)turns=turns.length<500?[...turns,[i,step===1?1:0]]:null
@@ -243,13 +245,21 @@ if(typeof document!=='undefined') {
   for(const id of ['trai','phai']) get(id).onclick=e=>{
     if(!busy && selected!==null){
       const keyboard=e.detail===0&&document.activeElement===get(id)
-      play(selected,(id==='trai'?1:-1)*(state.turn?-1:1))
+      const step=(id==='trai'?1:-1)*(state.turn?-1:1)
+      if(online?.dang()){online.di({i:selected,d:step});selected=null;render(state)}
+      else play(selected,step)
       // Nhóm chọn hướng vừa ẩn; giữ điểm bắt đầu Tab trên bàn nếu đi bằng bàn phím.
       if(keyboard&&get('huong').hidden)board.focus({preventScroll:true})
     }
   }
   get('huy').onclick=()=>{const cell=cells[selected];selected=null;render(state);cell.focus()}
   function reset(){
+    if(online?.dang()){
+      if(!state.over&&online.vai()!==0){last='Chỉ chủ phòng bắt đầu lại khi ván đang dở.';render(state);return}
+      if(!state.over&&last&&!confirm('Bỏ ván đang chơi để bắt đầu lại?'))return
+      online.di({moi:true})
+      return
+    }
     if((busy||last) && !state.over && !confirm('Bỏ ván đang chơi để bắt đầu lại?')){
       mode.value=duo?'two':'cpu'
       return
@@ -286,9 +296,9 @@ if(typeof document!=='undefined') {
   handoff('oaq','Ô ăn quan',handoffRules,{
     current:()=>({ready:duo&&!busy&&!state.over&&selected===null,turns,
       reason:turns===null?'Ván cũ thiếu biên bản đầy đủ. Hãy bắt đầu ván hai người mới để chuyển lượt.':undefined}),
-    isolated:()=>!!guest,
+    isolated:()=>!!guest&&!online?.dang(),
     enter:({history,turns:imported})=>{
-      if(busy)return false
+      if(busy||online?.dang())return false
       if(!guest)guest={state,duo,last,turns,lastLanding}
       version++
       state=history.at(-1)
@@ -306,7 +316,7 @@ if(typeof document!=='undefined') {
       return true
     },
     leave:()=>{
-      if(!guest||busy)return false
+      if(!guest||busy||online?.dang())return false
       version++
       ;({state,duo,last,turns,lastLanding}=guest)
       recap.clear()
@@ -318,6 +328,53 @@ if(typeof document!=='undefined') {
       clearResult()
       turnReady(version)
       return true
+    }
+  })
+  function vanMoi(){
+    version++
+    clearResult()
+    recap.clear()
+    helper.clear()
+    state=start()
+    turns=[]
+    selected=null
+    last=''
+    lastLanding=-1
+    busy=false
+    render(state)
+  }
+  online=choiOnline({
+    tro:'o-an-quan',ten:['hàng dưới','hàng trên'],sau:get('van-moi').closest('.chon'),
+    batDau(){
+      // Cất ván riêng, trả lại khi rời phòng.
+      if(!guest)guest={state,duo,last,turns,lastLanding}
+      duo=true
+      mode.value='two'
+      mode.hidden=true
+      vanMoi()
+    },
+    hopLe(a,vai){
+      if(a.moi===true)return vai===0||state.over
+      return !state.over&&state.turn===vai&&(a.d===1||a.d===-1)&&row(vai).includes(a.i)&&state.pits[a.i]>0
+    },
+    async apDung(a,{nhanh}){
+      if(a.moi){vanMoi();return}
+      // Dựng lại ván khi vừa vào phòng thì bỏ qua hoạt cảnh.
+      await play(a.i,a.d,nhanh)
+    },
+    roi(){
+      if(!guest)return
+      version++
+      ;({state,duo,last,turns,lastLanding}=guest)
+      guest=null
+      recap.clear()
+      helper.clear()
+      clearResult()
+      selected=null
+      busy=false
+      mode.value=duo?'two':'cpu'
+      mode.hidden=false
+      turnReady(version)
     }
   })
 }

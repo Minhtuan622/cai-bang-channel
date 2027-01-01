@@ -2,6 +2,7 @@ import {finish,sound,clearResult} from './so-hoi.js'
 import {level,replay,coach,rival,movesCode,sharedState} from './ban-hoi.js'
 import {save,restoreBoard,installInvalidSaveNotice} from './giu-van.js'
 import {handoff,sameMove,repeated} from './ban-bang-huu.js'
+import {choiOnline} from './phong.js'
 import {momentPanel,boardMoment} from './khoanh-khac.js'
 // Đỏ ở dưới, Chàm ở trên. Các giao điểm chẵn có thêm đường chéo.
 const directions=[-5,5,-1,1,-6,6,-4,4]
@@ -79,7 +80,10 @@ if(typeof document!=='undefined'){
   const get=id=>document.getElementById(id)
   const board=get('ky-ban'),mode=get('kieu'),color=p=>p>0?'Đỏ':'Chàm'
   const coord=i=>'ABCDE'[i%5]+(5-Math.floor(i/5))
-  let history=[],duo=false,selected=null,timer=null,end='',guest=null
+  let history=[],duo=false,selected=null,timer=null,end='',guest=null,online=null
+  // Chủ phòng cầm Đỏ, khách cầm Chàm.
+  const phe=vai=>vai?-1:1
+  const choDoi=()=>!!online?.dang()&&current().side!==phe(online.vai())
   const recap=momentPanel('co-ganh')
   const review=replay(()=>history,()=>{selected=null;draw()})
   const current=review.position
@@ -87,14 +91,15 @@ if(typeof document!=='undefined'){
     const c=document.createElement('button')
     board.append(c)
     c.onclick=e=>{
-      if(timer||end)return
+      if(timer||end||choDoi())return
       if(current().b[i]===current().side){
         const cancelled=selected===i
         selected=cancelled?null:i
         draw(cancelled?'Đã bỏ chọn quân.':'')
       }else if(legal(current()).some(([a,z])=>selected===a&&i===z)){
         const keyboard=e.detail===0&&document.activeElement===c
-        play([selected,i])
+        if(online?.dang()){online.di({m:[selected,i]});selected=null;draw()}
+        else play([selected,i])
         if(keyboard&&c.disabled&&!board.inert)board.focus({preventScroll:true})
       }
     }
@@ -112,7 +117,7 @@ if(typeof document!=='undefined'){
     const count=b.filter(p=>p===1).length
     get('do').textContent='Đỏ · '+count
     get('cham').textContent='Chàm · '+(16-count)
-    const turn=end||(timer?'Máy đang tính…':'Lượt '+color(side))
+    const turn=end||(timer?'Máy đang tính…':'Lượt '+color(side))+(online?.dang()?(choDoi()?' · Chờ bạn kia':' · Lượt bạn'):'')
     if(get('bao').textContent!==turn)get('bao').textContent=turn
     const hint=end?'Chọn Ván mới để chơi tiếp.':selected===null?'Chọn quân rồi chọn điểm đến.':'Đi từ '+coord(selected)+' đến một chấm xanh. Đã chọn '+color(b[selected])+' · '+moves.filter(m=>m[0]===selected).length+' nước đi.'
     const trapHint=!end&&trap!==null?'Bẫy mở! Phải gánh ở '+coord(trap)+'.':''
@@ -121,13 +126,13 @@ if(typeof document!=='undefined'){
     cells.forEach((c,i)=>{
       for(const animation of c.getAnimations())animation.cancel()
       const valid=moves.some(([a,z])=>a===selected&&z===i)
-      c.disabled=!!timer||!!end||(!valid&&!moves.some(m=>m[0]===i))
+      c.disabled=!!timer||!!end||choDoi()||(!valid&&!moves.some(m=>m[0]===i))
       c.className=[b[i]?'piece':'',b[i]>0?'red':'',selected===i?'picked':'',valid?'target':'',last?.includes(i)?'recent':'',trap===i?'bay':''].join(' ')
       c.setAttribute('aria-label',coord(i)+' · '+(b[i]?color(b[i]):valid?'Đi đến':'Trống'))
       if(!c.disabled&&b[i]===side)c.setAttribute('aria-pressed',String(selected===i))
       else c.removeAttribute('aria-pressed')
     })
-    get('lui').disabled=history.length===1
+    get('lui').disabled=history.length===1||!!online?.dang()
     get('dem').textContent=history.length-1
     const log=get('so-nuoc')
     log.replaceChildren()
@@ -160,10 +165,12 @@ if(typeof document!=='undefined'){
       (duo?'Hai người':'Đấu máy')+' · '+(history.length-1)+' nước')
     draw(announcement)
   }
-  function play(m){
+  function play(m,lang=false){
     const s=move(current(),m)
     history.push(s)
     refresh(false,'Đã đi: '+color(-s.side)+' · '+m.map(coord).join(' → ')+(s.ganh.length?' · Gánh '+s.ganh.length:'')+(s.vay.length?' · Vây '+s.vay.length:'')+'.')
+    // Dựng lại ván online khi vừa vào phòng: không diễn lại từng nước.
+    if(lang)return
     if(!document.documentElement.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const [from,to]=m
       const dx=(from%5-to%5)*100,dy=(Math.floor(from/5)-Math.floor(to/5))*100
@@ -179,11 +186,18 @@ if(typeof document!=='undefined'){
     }else sound('wood')
   }
   get('lui').onclick=()=>{
+    if(online?.dang())return
     history.pop()
     if(!duo&&current().side<0)history.pop()
     refresh()
   }
   async function reset(){
+    if(online?.dang()){
+      if(!end&&online.vai()!==0){get('goi-y').textContent='Chỉ chủ phòng bắt đầu lại khi ván đang dở.';return}
+      if(!end&&history.length>1&&!await window.hoiBang('Bỏ ván đang chơi để bắt đầu lại?','Ván mới'))return
+      online.di({moi:true})
+      return
+    }
     if(history.length>1&&!end&&!await window.hoiBang('Bỏ ván đang chơi để bắt đầu lại?','Ván mới')){
       mode.value=duo?'two':'cpu'
       return
@@ -214,9 +228,9 @@ if(typeof document!=='undefined'){
     installInvalidSaveNotice('co-ganh')
     handoff('cg','Cờ gánh',handoffRules,{
       current:()=>({ready:duo&&!timer&&!end&&!board.inert&&selected===null,turns:history.slice(1).map(s=>s.last)}),
-      isolated:()=>!!guest,
+      isolated:()=>!!guest&&!online?.dang(),
       enter:({history:imported})=>{
-        if(timer||board.inert)return false
+        if(timer||board.inert||online?.dang())return false
         if(!guest)guest={history,duo}
         history=imported
         duo=true
@@ -226,7 +240,7 @@ if(typeof document!=='undefined'){
         return true
       },
       leave:()=>{
-        if(!guest||timer||board.inert)return false
+        if(!guest||timer||board.inert||online?.dang())return false
         const own=guest
         guest=null
         history=own.history
@@ -235,6 +249,42 @@ if(typeof document!=='undefined'){
         mode.hidden=false
         refresh(true)
         return true
+      }
+    })
+    const vanMoi=()=>{
+      review.live()
+      history=[start()]
+      refresh(true)
+    }
+    online=choiOnline({
+      tro:'co-ganh',ten:['quân Đỏ','quân Chàm'],sau:get('van-moi').closest('.chon'),
+      batDau(){
+        if(!guest)guest={history,duo}
+        duo=true
+        mode.value='two'
+        mode.hidden=true
+        vanMoi()
+      },
+      hopLe(a,vai){
+        if(a.moi===true)return vai===0||!!end
+        const s=history.at(-1)
+        return !end&&s.side===phe(vai)&&Array.isArray(a.m)&&legal(s).some(m=>sameMove(m,a.m))
+      },
+      apDung(a,{nhanh}){
+        if(a.moi){vanMoi();return}
+        review.live()
+        play(a.m,nhanh)
+      },
+      roi(){
+        if(!guest)return
+        review.live()
+        const own=guest
+        guest=null
+        history=own.history
+        duo=own.duo
+        mode.value=duo?'two':'cpu'
+        mode.hidden=false
+        if(history.length)refresh(true)
       }
     })
   }
