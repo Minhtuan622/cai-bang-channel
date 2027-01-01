@@ -9,6 +9,7 @@ DESTINATIONS = [
     ('Tự tay làm', ['xuong-dieu.html', 'ganh-to-he.html', 'phuong-in-dong-ho.html']),
     ('Chơi một ván', ['co-tuong.html', 'co-ganh.html', 'o-an-quan.html',
                       'bau-cua.html', 'danh-dao.html', 'nem-con.html']),
+    ('Đua kỷ lục', ['nhay-sap.html', 'danh-du.html', 'rong-ran.html']),
 ]
 
 
@@ -79,13 +80,13 @@ class WayfindingTest(unittest.TestCase):
         village = Village(html)
         self.assertEqual([(name, links) for name, links in village.groups], DESTINATIONS)
         targets = [x for _, links in DESTINATIONS for x in links]
-        self.assertEqual(len(village.links), 10)
-        self.assertEqual(len(set(targets)), 10)
+        self.assertEqual(len(village.links), 13)
+        self.assertEqual(len(set(targets)), 13)
         self.assertEqual(len(village.map), 9)
-        self.assertEqual(set(village.map), set(targets) - {'phuong-in-dong-ho.html'})
-        self.assertEqual(set(village.game_map), set(DESTINATIONS[-1][1]))
+        self.assertEqual(set(village.map), set(targets) - {'phuong-in-dong-ho.html'} - set(DESTINATIONS[-1][1]))
+        self.assertEqual(set(village.game_map), set(DESTINATIONS[-2][1]))
         self.assertTrue(all(name and description for _, name, description in village.links))
-        self.assertEqual(len({link[2] for link in village.links}), 10)
+        self.assertEqual(len({link[2] for link in village.links}), 13)
         self.assertIn('<h2 id="ten-loi-ghe">Lối ghé làng</h2>', html)
         self.assertIn('<a href="phuong-in-dong-ho.html">Phường in Đông Hồ →</a>', html)
         for target in targets:

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta property="og:image" content="https://minhtuan622.github.io/cai-bang-channel/assets/img/small/share/goc-vui.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Đánh đu · Cái Bang Channel">
+<script id="trail-schema" type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Tổng đàn", "item": "https://minhtuan622.github.io/cai-bang-channel/"}, {"@type": "ListItem", "position": 2, "name": "Góc vui", "item": "https://minhtuan622.github.io/cai-bang-channel/goc-vui.html"}, {"@type": "ListItem", "position": 3, "name": "Hội làng", "item": "https://minhtuan622.github.io/cai-bang-channel/hoi-lang.html"}, {"@type": "ListItem", "position": 4, "name": "Đánh đu", "item": "https://minhtuan622.github.io/cai-bang-channel/danh-du.html"}]}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đánh đu · Cái Bang Channel</title>
+<link rel="canonical" href="https://minhtuan622.github.io/cai-bang-channel/danh-du.html">
+<meta name="description" content="Đánh đu cùng Cái Bang: nhún đúng đà, với lấy giải treo cao.">
+<meta property="og:url" content="https://minhtuan622.github.io/cai-bang-channel/danh-du.html">
+<meta property="og:site_name" content="Cái Bang Channel">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Đánh đu · Cái Bang Channel">
+<meta property="og:description" content="Đánh đu cùng Cái Bang: nhún đúng đà, với lấy giải treo cao.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="assets/img/small/icon.png">
+<script src="assets/js/theme.js"></script>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/channel.css">
+<script src="assets/js/menu.js" defer></script>
+<script src="assets/js/lu-khach.js" defer></script>
+<script src="assets/js/le-hoi.js" defer></script>
+<link rel="stylesheet" href="assets/css/ban-choi.css">
+<link rel="stylesheet" href="assets/css/tro-nhanh.css">
+<script type="module" src="assets/js/danh-du.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23 6.6Q22.6 4.5 20 4.2Q12 3.5 4 4.2Q1.4 4.5 1 6.6Q0 12 1 17.4Q1.4 19.5 4 19.8Q12 20.5 20 19.8Q22.6 19.5 23 17.4Q24 12 23 6.6M10 8.3V15.7L16.4 12Z"/></symbol>
+<symbol id="facebook" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-14 11.84V15.4H7V12h3V9.5C10 6.5 11.75 5 14.4 5c1 0 2 .13 2.6.23v3h-1.65c-1.35 0-1.75.75-1.75 1.75V12H17l-.55 3.4H13.6v8.49A12 12 0 0 0 24 12"/></symbol>
+</svg>
+<header class="wrap"></header>
+<main class="san nhanh">
+<div class="dinh"><a href="hoi-lang.html">← Hội làng</a><h1><small>Cây đu đầu làng</small>Đánh đu</h1><button aria-haspopup="dialog" aria-controls="luat" onclick="document.getElementById('luat').showModal()">Luật chơi</button></div>
+<div class="khung-tro">
+<div class="bang-diem"><span><b id="diem">0</b> điểm</span><span id="phu"></span><span id="ky-luc"></span></div>
+<div class="san-ve"><canvas id="ve" width="600" height="600" tabindex="0" role="img" aria-label="Cây đu và năm giải treo. Bấm Nhún hoặc phím cách đúng lúc đu qua đáy."></canvas>
+<div class="man-tro" id="man"><h2 id="man-ten">Đánh đu</h2><p id="man-tin">Cần bật JavaScript để chơi.</p><button id="choi" type="button">Chơi</button><p id="man-muc"></p></div></div>
+<div class="nut-tro"><button data-nut="nhun">Nhún</button></div>
+<p id="tin" role="status"></p>
+</div>
+<dialog id="luat" aria-labelledby="ten-luat" closedby="any">
+<div><h2 id="ten-luat">Luật chơi Đánh đu</h2><button aria-label="Đóng luật chơi" onclick="this.closest('dialog').close()" autofocus>×</button></div><p>Đánh đu là trò thường thấy ở hội xuân nhiều làng Bắc Bộ: người chơi đứng trên bàn đu, nhún cho đu bay cao, có khi với lấy giải treo.</p><p><b>Cách chơi ở Hội làng.</b> Bấm Nhún, chạm tranh hoặc phím cách đúng lúc đu qua điểm thấp nhất. Vạch dưới đáy sáng đỏ khi đúng đà. Nhún lệch thì đu chậm lại, mỗi nửa vòng chỉ nhún một lần. Bạn có 40 giây; đủ năm giải thì được thêm giờ và lấy đà lại để tranh lượt mới, lượt sau ít hơn lượt trước.</p>
+</dialog>
+</main>
+<footer class="wrap">
+<div class="wrap farewell">
+<p>Giang hồ tái ngộ!</p>
+<small><img src="assets/img/small/logo.webp" width="66" height="44" loading="lazy" alt="">Cái Bang Channel <span>·</span> Từ 2020</small>
+<a class="loi-quan-tri" href="quan-tri.html" rel="nofollow">Tổng quản đường</a>
+</div>
+</footer>
+</body></html>

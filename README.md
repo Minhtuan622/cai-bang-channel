@@ -48,6 +48,10 @@ Trong thư mục này, chạy `python3 -m http.server 8080` rồi mở [trang ch
 
 `ve-que.html` hiện các video và ký sự có đánh dấu "Về quê ăn Tết" trong Tổng quản đường.
 
+## Trò đua kỷ lục ở Hội làng
+
+`nhay-sap.html`, `danh-du.html` và `rong-ran.html` dùng chung khung `assets/js/tro-nhanh.js` (màn bắt đầu, huy chương, thử thách hôm nay, tạm nghỉ) và `assets/css/tro-nhanh.css`. Luật của mỗi trò nằm trong tệp cùng tên trong `assets/js/`, có kiểm tra ở `tools/test_tro_nhanh.mjs`. Kỷ lục chỉ lưu trên thiết bị người chơi.
+
 ## Mỗi tính năng một trang
 
 `hoi-quan.html` và `chuyen-giang-ho.html` là trang dẫn lối. Từng tính năng nằm ở trang riêng: `xin-que`, `danh-thiep`, `thanh-tuu`, `cao-thi`, `thoai-ban`, `ky-su`. Khi thêm tính năng, tạo trang mới, thêm vào `sync_menu.py`, thẻ lối vào ở trang dẫn, `lu-khach.js` và `sitemap.xml`. `redirects.js` chuyển các liên kết dạng `#` cũ sang trang mới.
