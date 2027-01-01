@@ -412,7 +412,7 @@ if(typeof document!=='undefined'){
     }
   })
   online=choiOnline({
-    tro:id,sau:kieu.hang,
+    tro:id,sau:kieu.hang,loiNoi:vai=>vai?'Chủ phòng đi trước, bạn đi sau.':'Bạn đi trước.',
     batDau(d){
       kieu.chon.value='hai'
       kieu.chon.disabled=true

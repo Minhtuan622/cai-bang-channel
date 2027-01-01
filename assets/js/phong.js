@@ -231,7 +231,7 @@ export function chonKieu(cha,{doi,lai,doc=document,mot='Một người'}){
 }
 
 // Khung giao diện phòng, dùng chung cho mọi trò.
-export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',khoiDau=()=>({seed:hatGiong()}),batDau,hopLe,apDung,roi,doc=document,win=window}){
+export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiChu='',khoiDau=()=>({seed:hatGiong()}),batDau,hopLe,apDung,roi,doc=document,win=window}){
   const params=new URLSearchParams(win.location.search)
   const thu=params.get('kenh')==='tab'
   const kenh=thu?kenhTab(win):kenhPeer(doc,win)
@@ -285,7 +285,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',kh
       day=null
       tin(vai===0?'Bạn kia đã rời phòng. Giữ nguyên trang, bạn ấy vào lại bằng mã cũ là chơi tiếp.':'Mất kết nối với chủ phòng. Rời phòng rồi vào lại bằng mã cũ để chơi tiếp.')
     })
-    tin('Đã nối. Bạn cầm '+ten[vai]+(vai===0?', đi trước.':', đi sau.')+(ghiChu?' '+ghiChu:''))
+    tin('Đã nối. '+(loiNoi?loiNoi(vai):'Bạn cầm '+ten[vai]+(vai===0?', đi trước.':', đi sau.'))+(ghiChu?' '+ghiChu:''))
     phien.noi()
   }
   function dong(){

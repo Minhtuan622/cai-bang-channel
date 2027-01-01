@@ -102,6 +102,20 @@ export const KICH_BAN={
  'co-ganh':coHaiLuot('#ky-ban','button.piece:not(.red):enabled'),
  'nem-con':san('cot'),
  'danh-dao':san('tien'),
+ 'bau-cua':async(a,b)=>{
+  await a.locator('#mat button').nth(0).click()
+  await a.locator('#mat button').nth(0).click()
+  await b.locator('#mat button').nth(3).click()
+  await b.locator('.hai-vi button',{hasText:'Bạn kia · 28'}).waitFor()
+  await a.locator('#lac').click()
+  await b.locator('#tin',{hasText:'Bạn đặt 1'}).waitFor()
+  await b.locator('#lac').click()
+  for(const p of [a,b])await p.locator('#tin',{hasText:/Bầu|Cua|Tôm|Cá|Gà|Nai/}).waitFor()
+  const mat=p=>p.locator('#dia i').evaluateAll(d=>d.map(x=>x.className))
+  assert.deepEqual(await mat(a),await mat(b))
+  const vi=async p=>(await p.locator('.hai-vi button').allTextContents()).map(t=>+t.match(/(\d+) điểm/)[1])
+  assert.deepEqual(await vi(a),await vi(b))
+ },
  'o-an-quan':async(a,b)=>{
   assert.equal(await b.locator('#ban-co button:enabled').count(),0)
   await a.locator('#ban-co button.dan:enabled').first().click()
@@ -115,6 +129,17 @@ export const KICH_BAN={
  }
 }
 export const CHUNG_MAY={
+ 'bau-cua':async p=>{
+  await p.locator('.phong-kieu select').selectOption('hai')
+  await p.locator('#mat button').nth(0).click()
+  await p.locator('.hai-vi button').nth(1).click()
+  await p.locator('#mat button').nth(1).click()
+  await p.locator('.hai-vi button',{hasText:'Người 2 · 29'}).waitFor()
+  await p.locator('#lac').click()
+  await p.locator('#tin',{hasText:'Người 2'}).waitFor()
+  await p.locator('.phong-kieu select').selectOption('mot')
+  await p.locator('#vi',{hasText:'Còn 30 điểm'}).waitFor()
+ },
  'nem-con':async p=>{
   await p.locator('.phong-kieu select').selectOption('hai')
   for(let n=0;n<10;n++){

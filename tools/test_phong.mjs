@@ -86,3 +86,16 @@ test('sân hai người dựng giống nhau từ cùng hạt giống và nằm t
     assert.equal(layout(lechXu(seed)).length,8)
   }
 })
+
+test('bầu cua hai người: đặt trong ví mình, chốt rồi mới lắc, khách không được tự lắc',async()=>{
+  const {vanDoi,hopLeDoi,tinhDoi}=await import('../assets/js/bau-cua.js')
+  const v=vanDoi()
+  assert.ok(hopLeDoi(v,{t:'dat',f:2},1));assert.ok(!hopLeDoi(v,{t:'dat',f:6},0));assert.ok(!hopLeDoi(v,{t:'dat',f:1},2))
+  assert.ok(!hopLeDoi(v,{t:'chot'},0),'chưa đặt thì chưa chốt')
+  v.cuoc=[[0,0],[1]]
+  v.chot=[true,false]
+  assert.ok(!hopLeDoi(v,{t:'dat',f:0},0));assert.ok(!hopLeDoi(v,{t:'xoa'},0));assert.ok(hopLeDoi(v,{t:'rut'},1))
+  assert.ok(!hopLeDoi(v,{t:'lac',d:[0,0,0]},1));assert.ok(!hopLeDoi(v,{t:'lac',d:[0,0,9]},0));assert.ok(hopLeDoi(v,{t:'lac',d:[0,0,1]},0))
+  assert.deepEqual(tinhDoi(v,[0,0,2]),{vi:[34,29],lai:[4,-1]})
+  assert.ok(!hopLeDoi(v,{t:'moi'},1));v.vi=[0,60];assert.ok(hopLeDoi(v,{t:'moi'},1))
+})
