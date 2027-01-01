@@ -43,4 +43,6 @@
 .khung-tro .doi-thu{margin:0 0 4px;font:700 13px/1.4 var(--font-body);color:var(--go)}
 .doi-thu[hidden]{display:none}
 /* Người vào sau cầm quân phía trên: xoay bàn, giữ chữ và quân đứng thẳng. */
-#ky-ban.lat,#ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}
+/* Xoay trước rồi mới phối cảnh (biến --lat trong san-dinh.css) để cạnh gần vẫn rộng hơn. */
+#ky-ban.lat{--lat:180deg}
+#ky-ban.lat>button,#ky-ban.lat>svg{rotate:180deg}

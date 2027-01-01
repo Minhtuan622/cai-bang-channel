@@ -75,6 +75,11 @@ const coHaiLuot=(bang,khach)=>async(a,b)=>{
  assert.equal(await b.locator(bang+' button:enabled').count(),0,'Khách đi được khi chưa tới lượt')
  assert.equal(await b.locator(bang+'.lat').count(),1,'Bàn của khách chưa xoay')
  assert.equal(await a.locator(bang+'.lat').count(),0)
+ // Bàn của khách: quân ô đầu nằm dưới, và cạnh gần vẫn to hơn cạnh xa.
+ const oDauCuoi=p=>p.locator(bang+' button').evaluateAll(c=>[c[0],c.at(-1)].map(e=>{const r=e.getBoundingClientRect();return {y:r.top,w:r.width}}))
+ const [chuDau,chuCuoi]=await oDauCuoi(a),[khachDau,khachCuoi]=await oDauCuoi(b)
+ assert.ok(chuDau.y<chuCuoi.y&&chuDau.w<chuCuoi.w,'Bàn chủ phòng sai hướng '+JSON.stringify([chuDau,chuCuoi]))
+ assert.ok(khachDau.y>khachCuoi.y&&khachDau.w>khachCuoi.w,'Bàn của khách sai phối cảnh '+JSON.stringify([khachDau,khachCuoi]))
  await diCo(a,bang,'button.red:enabled')
  for(const p of [a,b])await dem(p,1)
  assert.equal(await a.locator(bang+' button:enabled').count(),0,'Chủ đi được hai lượt')
