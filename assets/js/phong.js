@@ -303,6 +303,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiCh
   }
   function dung(loiNhan=''){
     const dangDo=dangChoi
+    khung.classList.remove('duoc-moi')
     dong()
     vai=null
     dangChoi=false
@@ -360,6 +361,8 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiCh
   const san=docMa(params.get('phong')||'')
   if(san){
     o.value=san
+    // Người được mời chỉ cần vào phòng, nên nút đó nổi bật thay cho nút tạo phòng.
+    khung.classList.add('duoc-moi')
     moKhung(true)
     tin('Bạn được mời vào phòng '+san+'. Bấm Vào phòng để chơi.')
     // Trên điện thoại khung này nằm dưới bàn chơi, nên cuộn tới cho người được mời thấy ngay.
