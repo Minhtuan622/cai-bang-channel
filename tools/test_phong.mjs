@@ -117,6 +117,7 @@ test('cùng hạt giống thì nhảy sạp và rồng rắn dựng cùng một 
   assert.deepEqual(nhip(5),nhip(5))
   const san=s=>{const g=ran.create(rng(s));g.reset();return JSON.stringify(g.view())}
   assert.equal(san(5),san(5))
-  const day=s=>JSON.stringify(nhip(s))
+  const day=s=>{const r=rng(s),ds=[];for(let n=0;n<40;n++)ds.push(nhay.nextNote(ds,n,r));return JSON.stringify(ds)}
+  assert.equal(day(5),day(5))
   assert.notEqual(day(5),day(6))
 })
