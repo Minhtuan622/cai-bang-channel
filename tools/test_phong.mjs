@@ -99,3 +99,24 @@ test('bầu cua hai người: đặt trong ví mình, chốt rồi mới lắc, 
   assert.deepEqual(tinhDoi(v,[0,0,2]),{vi:[34,29],lai:[4,-1]})
   assert.ok(!hopLeDoi(v,{t:'moi'},1));v.vi=[0,60];assert.ok(hopLeDoi(v,{t:'moi'},1))
 })
+
+test('đua hai máy: đủ hai người sẵn sàng mới bắt đầu, đủ hai điểm mới xong',async()=>{
+  const {vanDua,hopLeDua,apDua,thangThua}=await import('../assets/js/tro-nhanh.js')
+  const v=vanDua()
+  assert.ok(!hopLeDua(v,{t:'dau',seed:1},0));assert.ok(!hopLeDua(v,{t:'xong',d:3},0))
+  apDua(v,{t:'san'},1);assert.ok(!hopLeDua(v,{t:'san'},1));assert.ok(hopLeDua(v,{t:'san'},0));apDua(v,{t:'san'},0)
+  assert.ok(!hopLeDua(v,{t:'dau',seed:1},1));assert.ok(hopLeDua(v,{t:'dau',seed:1},0));apDua(v,{t:'dau',seed:9},0)
+  assert.ok(!hopLeDua(v,{t:'xong',d:-1},0));apDua(v,{t:'xong',d:12},0);assert.ok(!hopLeDua(v,{t:'xong',d:13},0));assert.ok(v.dau)
+  apDua(v,{t:'xong',d:30},1);assert.ok(!v.dau);assert.deepEqual(v.diem,[12,30])
+  assert.equal(thangThua(v.diem,p=>'P'+p),'P1 thắng 30 - 12!')
+  assert.ok(hopLeDua(v,{t:'san'},0));apDua(v,{t:'san'},0);assert.deepEqual(v.diem,[null,null])
+})
+test('cùng hạt giống thì nhảy sạp và rồng rắn dựng cùng một sân',async()=>{
+  const nhay=await import('../assets/js/nhay-sap.js'),ran=await import('../assets/js/rong-ran.js')
+  const nhip=s=>{const g=nhay.create(rng(s));g.reset();return g.notes().map(n=>[n.at,n.side])}
+  assert.deepEqual(nhip(5),nhip(5))
+  const san=s=>{const g=ran.create(rng(s));g.reset();return JSON.stringify(g.view())}
+  assert.equal(san(5),san(5))
+  const day=s=>JSON.stringify(nhip(s))
+  assert.notEqual(day(5),day(6))
+})

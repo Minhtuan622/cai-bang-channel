@@ -1,6 +1,7 @@
 // Rồng rắn lên mây: gom bạn nối đuôi, giữ khúc đuôi khỏi thầy thuốc.
 import {mount,art,face} from './tro-nhanh.js'
 import {sound} from './so-hoi.js'
+import {rng} from './phong.js'
 
 export const SIZE=10
 const DIR={len:[0,-1],xuong:[0,1],trai:[-1,0],phai:[1,0]}
@@ -98,7 +99,9 @@ export function create(random=Math.random){
 }
 
 if(typeof document!=='undefined'){
-  const game=create(),friends=[26,27,28].map(n=>art('member-'+n)),head=art('member-29'),doc=art('member-30')
+  let ngau=Math.random
+  const game=create(()=>ngau()),friends=[26,27,28].map(n=>art('member-'+n)),head=art('member-29'),doc=art('member-30')
+  game.seed=s=>{ngau=s==null?Math.random:rng(s)}
   const cell=600/SIZE,mid=([x,y])=>[x*cell+cell/2,y*cell+cell/2]
   const calm=matchMedia('(prefers-reduced-motion: reduce)')
   const slide=(a,b,t)=>{const p=mid(a),q=mid(b);return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]}

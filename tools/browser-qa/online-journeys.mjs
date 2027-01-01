@@ -97,6 +97,11 @@ const san=dauThu=>async(a,b)=>{
  const so=async p=>(await p.locator('#diem').textContent()).match(/\d+/g)
  assert.deepEqual(await so(a),await so(b))
 }
+async function sanSang(a,b){
+ await a.locator('#choi',{hasText:'Sẵn sàng'}).click()
+ await b.locator('#man-tin',{hasText:'Bạn kia đã sẵn sàng'}).waitFor()
+ await b.locator('#choi',{hasText:'Sẵn sàng'}).click()
+}
 export const KICH_BAN={
  'co-tuong':coHaiLuot('#ky-ban','button.piece:not(.red):enabled'),
  'co-ganh':coHaiLuot('#ky-ban','button.piece:not(.red):enabled'),
@@ -116,6 +121,21 @@ export const KICH_BAN={
   const vi=async p=>(await p.locator('.hai-vi button').allTextContents()).map(t=>+t.match(/(\d+) điểm/)[1])
   assert.deepEqual(await vi(a),await vi(b))
  },
+ 'nhay-sap':async(a,b)=>{
+  await sanSang(a,b)
+  // Không bấm gì thì cả hai kẹp chân ba lần là hết ván.
+  for(const p of [a,b])await p.locator('#man-ten',{hasText:/Hòa|thắng/}).waitFor({timeout:30000})
+  assert.equal(await a.locator('#man-ten').textContent(),'Hòa nhau 0 đều!')
+  for(const p of [a,b])await p.locator('#choi:enabled',{hasText:'Đấu lại'}).waitFor()
+ },
+ 'danh-du':async(a,b)=>{
+  await sanSang(a,b)
+  for(const p of [a,b])await p.locator('#man').waitFor({state:'hidden'})
+ },
+ 'rong-ran':async(a,b)=>{
+  await sanSang(a,b)
+  for(const p of [a,b])await p.locator('#man').waitFor({state:'hidden'})
+ },
  'o-an-quan':async(a,b)=>{
   assert.equal(await b.locator('#ban-co button:enabled').count(),0)
   await a.locator('#ban-co button.dan:enabled').first().click()
@@ -129,6 +149,16 @@ export const KICH_BAN={
  }
 }
 export const CHUNG_MAY={
+ 'nhay-sap':async p=>{
+  await p.locator('.phong-kieu select').selectOption('hai')
+  await p.locator('#choi',{hasText:'Người 1 chơi'}).click()
+  await p.locator('#choi',{hasText:'Người 2 chơi'}).waitFor({timeout:30000})
+  await p.waitForTimeout(600)
+  await p.locator('#choi').click()
+  await p.locator('#choi',{hasText:'Đấu lại'}).waitFor({timeout:30000})
+  await p.locator('.phong-kieu select').selectOption('mot')
+  await p.locator('#choi',{hasText:/^Chơi$/}).waitFor()
+ },
  'bau-cua':async p=>{
   await p.locator('.phong-kieu select').selectOption('hai')
   await p.locator('#mat button').nth(0).click()

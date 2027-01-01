@@ -39,3 +39,6 @@
 .hoi-lac.doi-nguoi #mat b span{display:grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 3px;box-sizing:border-box;border:2px double #f7d89c;border-radius:999px;background:#96280f;color:#fff0cb}
 .hoi-lac.doi-nguoi #mat b .cua-2{background:#1f6f8b}
 .doi-nguoi #vi{font-size:18px}
+.khung-tro .phong{margin-bottom:0}
+.khung-tro .doi-thu{margin:0 0 4px;font:700 13px/1.4 var(--font-body);color:var(--go)}
+.doi-thu[hidden]{display:none}

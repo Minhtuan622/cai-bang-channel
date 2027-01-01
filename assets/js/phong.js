@@ -31,7 +31,7 @@ const gon=m=>{
 
 // Phần trao đổi không phụ thuộc mạng hay giao diện, để kiểm được bằng máy.
 // vai 0 là chủ phòng, vai 1 là khách. Mỗi nước là một đối tượng nhỏ, hai máy áp theo cùng thứ tự.
-export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,loi=()=>{}}){
+export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,nhanBao=()=>{},loi=()=>{}}){
   let viec=[],dau=vai===0?khoiDau():null,daBatDau=false,dong=false,hang=Promise.resolve()
   const xep=f=>hang=hang.then(()=>dong?null:f()).catch(loi)
   const trangThai=()=>({t:'ca',tro,dau,viec})
@@ -54,6 +54,8 @@ export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,loi=()=>{}}){
   }
   function nhan(m){
     if(dong||!gon(m))return
+    // Tin báo nhanh (ví dụ điểm đang chạy): không xếp hàng, không ghi vào ván.
+    if(m.t==='bao'){if(daBatDau){try{nhanBao(m.a)}catch(e){loi(e)}}return}
     if(vai===0){
       if(m.t==='chao'){
         if(m.tro!==tro){gui({t:'khac',tro});return}
@@ -84,6 +86,7 @@ export function taoPhien({vai,tro,gui,khoiDau,batDau,hopLe,apDung,loi=()=>{}}){
       if(vai===0)nhanViec(a,0)
       else gui({t:'xin',a})
     },
+    bao(a){if(!dong&&daBatDau)gui({t:'bao',a})},
     dong(){dong=true},
     xong:()=>hang
   }
@@ -231,7 +234,7 @@ export function chonKieu(cha,{doi,lai,doc=document,mot='Một người'}){
 }
 
 // Khung giao diện phòng, dùng chung cho mọi trò.
-export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiChu='',khoiDau=()=>({seed:hatGiong()}),batDau,hopLe,apDung,roi,doc=document,win=window}){
+export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiChu='',khoiDau=()=>({seed:hatGiong()}),batDau,hopLe,apDung,nhanBao,roi,doc=document,win=window}){
   const params=new URLSearchParams(win.location.search)
   const thu=params.get('kenh')==='tab'
   const kenh=thu?kenhTab(win):kenhPeer(doc,win)
@@ -267,7 +270,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiCh
       gui:m=>day?.gui(m),
       // Đánh dấu đang chơi trước khi dựng bàn, để bàn khoá đúng lượt ngay từ lần vẽ đầu.
       async batDau(d,v){dangChoi=true;await batDau(d,v);hien()},
-      hopLe,apDung,
+      hopLe,apDung,nhanBao,
       loi(e){
         if(e?.message==='khac-tro'){dung(loiChu('khac-tro'));return}
         win.console?.error(e)
@@ -359,6 +362,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],loiNoi,ghiCh
   hien()
   return {
     di:a=>phien?.di(a),
+    bao:a=>phien?.bao(a),
     dang:()=>dangChoi,
     vai:()=>vai,
     khung
