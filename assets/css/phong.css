@@ -17,3 +17,12 @@
 @keyframes phong-mo{from{opacity:0;transform:translateY(-6px)}}
 .still .phong-than{animation:none}
 @media(prefers-reduced-motion:reduce){.phong-than{animation:none}}
+.phong-kieu{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;width:100%;margin:10px auto 0}
+.phong-kieu label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.phong-kieu select,.phong-kieu button{min-height:44px;padding:6px 10px;border:1px solid var(--go);background:var(--giay,var(--bg));color:var(--text);font:600 14px var(--font-body)}
+.phong-kieu button{color:var(--go);cursor:pointer}
+.phong-kieu [hidden],.phong-kieu[hidden]{display:none}
+.cham-luot i.hai{border-color:#1f6f8b}
+.cham-luot i.hai.trung{background:#1f6f8b}
+.night .cham-luot i.hai{border-color:#7cc6e0}
+.night .cham-luot i.hai.trung{background:#7cc6e0}

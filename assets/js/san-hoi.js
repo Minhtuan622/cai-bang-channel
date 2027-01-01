@@ -3,6 +3,7 @@ import './ban-hoi.js'
 import {save,read,installInvalidSaveNotice} from './giu-van.js'
 import {momentPanel,shotMoment,chooseMoment} from './khoanh-khac.js'
 import {taoHieuUng,tocDoXu,vanTocCon} from './san-hoi-song.js'
+import {choiOnline,chonKieu,rng,hatGiong} from './phong.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
 const handX=740,handY=340
 export function throwBall(x,y,wind,t){
@@ -54,6 +55,13 @@ export function throwOutcome(x,y,wind,tx,ty){
   return {point,hit,message:hit?'Lọt vòng! +1 điểm.':Math.abs(dx)>Math.abs(dy)?
     (dx>0?'Lệch phải.':'Lệch trái.'):(dy>0?'Ném hơi thấp.':'Ném hơi cao.')}
 }
+
+// Sân chơi hai người: cả hai máy dựng cùng một sân từ một hạt giống.
+export function sanChung(seed,vong){
+  const r=rng(seed+vong*7919+1)
+  return {tx:vong?290+r()*265:345,ty:vong?124+r()*140:178,wind:[0,34,68,102,136][vong]*(r()<.5?-1:1)}
+}
+export const lechXu=seed=>Math.round(rng(seed)()*36)-18
 
 // Hai cặp cùng hướng để có thể thu cả tám xu trong sáu lượt.
 export function layout(offset){
@@ -159,6 +167,12 @@ if(typeof document!=='undefined'){
   const still=()=>reduced.matches||document.documentElement.classList.contains('still')
   const hieuUng=taoHieuUng(field,{con,limit,still})
   let round,score,busy=false,over=false,wind,tx,ty,coins,x,y
+  // Chơi hai người: duo={seed,diem}, round đếm chung lượt của cả hai.
+  let duo=null,online=null,kieu=null,van=0
+  const tongLuot=()=>duo?limit*2:limit
+  const nguoi=()=>round%2
+  const ten=p=>online?.dang()?(p===online.vai()?'Bạn':'Bạn kia'):'Người '+(p+1)
+  const choDoi=()=>!!online?.dang()&&nguoi()!==online.vai()
   function guide(keepContact=false){
     x=450+aim.value*4
     y=420-3.8*power.value
@@ -175,12 +189,16 @@ if(typeof document!=='undefined'){
   const recap=momentPanel(id)
   let bestMoment=null
   function begin(saved){
+    van++
+    busy=false
+    hieuUng.datSoNguoi(duo?2:1)
+    if(duo)duo.diem=[0,0]
     impact.replaceChildren()
     hieuUng.datLai()
     recap.clear()
     bestMoment=null
     clearResult()
-    if(!saved)save(id,null)
+    if(!saved&&!duo)save(id,null)
     score=round=wind=0
     over=false
     button.textContent=title
@@ -194,7 +212,7 @@ if(typeof document!=='undefined'){
     }
     if(!con){
       get('tien').replaceChildren()
-      const offset=Math.round(Math.random()*36)-18
+      const offset=duo?lechXu(duo.seed):Math.round(Math.random()*36)-18
       coins=(saved?.coins??layout(offset)).map(([x,y])=>{
         const el=document.createElementNS('http://www.w3.org/2000/svg','image')
         el.setAttribute('href','assets/img/muc/coin.webp')
@@ -207,22 +225,38 @@ if(typeof document!=='undefined'){
     if(saved)return next(saved.message,saved)
     next('Chạm vào '+(con?'vòng để ngắm, rồi bấm Ném.':'đồng xu để ngắm, rồi bấm Đánh.'))
   }
+  function ketQuaDoi(){
+    const [a,b]=duo.diem
+    if(a===b)return 'Hòa nhau '+a+' đều!'
+    const thang=a>b?0:1
+    return (ten(thang))+' thắng '+Math.max(a,b)+' - '+Math.min(a,b)+'!'
+  }
   function next(message,saved){
-    over=round===limit||(!con&&!coins.length)
-    get('diem').textContent='Điểm '+score+'/'+(con?5:8)
-    get('luot').textContent=over?'Hết ván':'Lượt '+(round+1)+'/'+limit
-    get('tin').textContent=message+(over?' '+(score===(con?5:8)?'Trọn vẹn!':'Bạn được '+score+' điểm.'):'')
+    over=round===tongLuot()||(!con&&!coins.length)
+    const vong=duo?Math.floor(round/2):round
+    get('diem').textContent=duo?ten(0)+' '+duo.diem[0]+' · '+ten(1)+' '+duo.diem[1]:'Điểm '+score+'/'+(con?5:8)
+    get('luot').textContent=over?'Hết ván':duo?'Lượt '+(vong+1)+'/'+limit+' · '+ten(nguoi()):'Lượt '+(round+1)+'/'+limit
+    get('tin').textContent=message+(over?' '+(duo?ketQuaDoi():score===(con?5:8)?'Trọn vẹn!':'Bạn được '+score+' điểm.')
+      :duo?(online?.dang()?(choDoi()?' Chờ bạn kia.':' Đến lượt bạn.'):' Đến lượt '+ten(nguoi())+'.'):'')
     get('tam').style.display=get('net').style.display=over?'none':''
     busy=false
-    power.disabled=aim.disabled=over
-    button.disabled=false
+    power.disabled=aim.disabled=over||choDoi()
+    button.disabled=!over&&choDoi()
     if(over){
       field.classList.remove('tha')
-      save(id,null)
+      if(!duo)save(id,null)
       button.textContent='Chơi lại'
       get('phong').textContent=''
       get('vi-tri-vat').textContent='Ván đã kết thúc.'
       hieuUng.veLuot(round,true)
+      if(duo){
+        const [a,b]=duo.diem,hoa=a===b
+        const thang=!hoa&&(!online?.dang()||(a>b?0:1)===online.vai())
+        hieuUng.ketVan(!hoa)
+        if(online?.dang())sound(thang?'cheer':hoa?'drum':'soft')
+        else finish(id,hoa?'tie':'win',ketQuaDoi(),0,true)
+        return
+      }
       hieuUng.ketVan(score===(con?5:8))
       finish(id,'score',con?'Lọt vòng '+score+'/5 lần':'Thu được '+score+'/8 xu',score)
       recap.show(bestMoment,con?'Kết ván · '+score+'/5 lần lọt vòng':'Kết ván · '+score+'/8 xu')
@@ -230,11 +264,14 @@ if(typeof document!=='undefined'){
     }
     if(con){
       // Giữ chân cột trong khoảng sân trống giữa hai tay.
-      tx=round?290+Math.random()*265:345
-      ty=round?124+Math.random()*140:178
-      wind=[0,34,68,102,136][round]*(Math.random()<.5?-1:1)
-      if(saved)({tx,ty,wind}=saved)
-      get('phong').textContent=wind?'Gió '+(wind>0?'→ ':'← ')+['','¼','½','¾','1'][round]+' vòng':'Lặng gió'
+      if(duo)({tx,ty,wind}=sanChung(duo.seed,vong))
+      else{
+        tx=round?290+Math.random()*265:345
+        ty=round?124+Math.random()*140:178
+        wind=[0,34,68,102,136][round]*(Math.random()<.5?-1:1)
+        if(saved)({tx,ty,wind}=saved)
+      }
+      get('phong').textContent=wind?'Gió '+(wind>0?'→ ':'← ')+['','¼','½','¾','1'][vong]+' vòng':'Lặng gió'
       shift('cot',tx,ty)
       for(const pole of get('cot').querySelectorAll('path[data-start]')){
         pole.setAttribute('d',pole.dataset.start+'V'+(568-ty))
@@ -243,7 +280,7 @@ if(typeof document!=='undefined'){
     get('vi-tri-vat').textContent=targetText(con,{tx,ty,wind,coins})
     hieuUng.veLuot(round,false)
     hieuUng.canh(tx,ty,wind)
-    if(round&&!saved)save(id,{round,score,wind,tx,ty,message,aim:aim.value,power:power.value,
+    if(round&&!saved&&!duo)save(id,{round,score,wind,tx,ty,message,aim:aim.value,power:power.value,
       coins:coins?.map(c=>[c.x,c.y])},'Lượt '+(round+1)+'/'+limit+' · '+score+' điểm')
     guide(!con&&round>0&&!saved)
   }
@@ -255,18 +292,40 @@ if(typeof document!=='undefined'){
     power.value=Math.round((420-pos.y)/3.8)
     guide()
   }
-  bindAimPointer(field,()=>!busy&&!over,point)
+  bindAimPointer(field,()=>!busy&&!over&&!choDoi(),point)
   power.oninput=aim.oninput=guide
   bindShotButton(button,()=>{
     if(busy)return
-    if(over){begin();return}
+    if(over){
+      if(online?.dang())online.di({moi:true,seed:hatGiong()})
+      else{
+        if(duo)duo.seed=hatGiong()
+        begin()
+      }
+      return
+    }
+    if(online?.dang()){
+      if(choDoi())return
+      button.disabled=true
+      online.di({h:Number(aim.value),l:Number(power.value)})
+      return
+    }
+    nem()
+  })
+  // Một lượt ném hoặc đánh theo hướng và lực đang chọn. Xong khi đã sang lượt.
+  function nem(nhanh=false){
+    let xongLuot
+    const cho=new Promise(r=>xongLuot=r)
+    const nayVan=van
     busy=true
     impact.replaceChildren()
     const pointsBefore=score
+    const ai=nguoi()
     round++
     for(const c of controls)c.disabled=true
     get('net').style.display=get('tam').style.display='none'
-    const instant=still()
+    const instant=nhanh||still()
+    const keu=kind=>{if(!nhanh)sound(kind)}
     hieuUng.batDau()
     const start=performance.now(),duration=con?920:700
     field.classList.add('tha')
@@ -275,6 +334,8 @@ if(typeof document!=='undefined'){
     const outcome=con?throwOutcome(x,y,wind,tx,ty):null
     let shown=0
     function frame(now){
+      // Ván đã được dựng lại giữa chừng thì bỏ lượt này.
+      if(nayVan!==van){xongLuot();return}
       const t=instant?1:clamp((now-start)/duration,0,1)
       if(con){
         const [a,b]=throwBall(x,y,wind,t)
@@ -289,7 +350,7 @@ if(typeof document!=='undefined'){
           const coin=shot.hits[shown]
           const [dx,dy]=contactMotion(shot,shown++)
           showContact(coin.x,coin.y,true,instant)
-          if(!instant)sound('coin')
+          if(!instant)keu('coin')
           if(instant)coin.el.remove()
           else{
             const normal=[dx/30,dy/30]
@@ -302,27 +363,76 @@ if(typeof document!=='undefined'){
       if(con){
         const {hit,point}=outcome
         showContact(...point,hit,instant)
-        if(hit){score++;sound('drum')}else sound('cloth')
-        message=outcome.message
+        if(hit){score++;keu('drum')}else keu('cloth')
+        message=(duo?ten(ai)+': ':'')+outcome.message
         hieuUng.ghi(round-1,hit)
       }else{
-        if(instant||!shown)sound(shown?'coins':'wood')
+        if(instant||!shown)keu(shown?'coins':'wood')
         score+=shown
         coins=coins.filter(c=>!shot.hits.includes(c))
-        message=shown?'Thu được '+shown+' xu.':'Trượt rồi!'
+        message=(duo?ten(ai)+': ':'')+(shown?'Thu được '+shown+' xu.':'Trượt rồi!')
         hieuUng.ghi(round-1,shown>0)
         if(!instant)hieuUng.dungLai()
       }
       get('tin').textContent=message
       const gain=score-pointsBefore
+      if(duo)duo.diem[ai]+=gain
       const trace=con?Array.from({length:61},(_,n)=>[...throwBall(x,y,wind,n/60),n===60?gain:0]):[[450,510,0],...shot.frames]
       bestMoment=chooseMoment(bestMoment,shotMoment(id,{round,limit,frames:trace,gain,target:con?[tx,ty]:null,
         coins:con?[]:[...coins,...shot.hits].map(c=>[c.x,c.y]),hits:con?[]:shot.hits.map(c=>[c.x,c.y])}))
       // Chờ vật rơi, lăn hay lắc xong theo vật lý rồi mới sang lượt.
       const settle=con&&!instant?hieuUng.sauNem({x,y,wind,hit:outcome.hit}):Promise.resolve()
-      settle.then(()=>setTimeout(()=>next(message),instant?0:con?320:620))
+      settle.then(()=>setTimeout(()=>{
+        if(nayVan===van)next(message)
+        xongLuot()
+      },instant?0:con?320:620))
     }
     requestAnimationFrame(frame)
+    return cho
+  }
+  // Hai người: cùng máy thì chuyền tay, online thì mỗi người một máy.
+  function vaoDoi(seed){
+    duo={seed,diem:[0,0]}
+    kieu.nut.hidden=false
+    begin()
+  }
+  function veMot(){
+    duo=null
+    kieu.nut.hidden=true
+    kieu.chon.value='mot'
+    begin(read(id)?.data)
+  }
+  kieu=chonKieu(button.closest('.dieu-khien'),{
+    doi:hai=>hai?vaoDoi(hatGiong()):veMot(),
+    lai(){
+      if(online?.dang()){
+        if(!over&&online.vai()!==0){get('tin').textContent='Chỉ chủ phòng bắt đầu lại khi ván đang dở.';return}
+        online.di({moi:true,seed:hatGiong()})
+      }else vaoDoi(hatGiong())
+    }
+  })
+  online=choiOnline({
+    tro:id,sau:kieu.hang,
+    batDau(d){
+      kieu.chon.value='hai'
+      kieu.chon.disabled=true
+      vaoDoi(d.seed>>>0)
+    },
+    hopLe(a,vai){
+      if(a.moi===true)return (vai===0||over)&&Number.isInteger(a.seed)
+      return !over&&!busy&&nguoi()===vai&&Number.isInteger(a.h)&&Math.abs(a.h)<=100&&Number.isInteger(a.l)&&a.l>=0&&a.l<=100
+    },
+    async apDung(a,{nhanh}){
+      if(a.moi){duo.seed=a.seed>>>0;begin();return}
+      aim.value=a.h
+      power.value=a.l
+      guide()
+      await nem(nhanh)
+    },
+    roi(){
+      kieu.chon.disabled=false
+      veMot()
+    }
   })
   begin(read(id)?.data)
   installInvalidSaveNotice(id)

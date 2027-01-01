@@ -72,3 +72,17 @@ test('tin lạ hoặc phòng trò khác không làm hỏng ván',async()=>{
   chu.phien.nhan({t:'chao',tro:'khac'});await d.chuyen()
   assert.deepEqual(khach.loi,['khac-tro'])
 })
+
+test('sân hai người dựng giống nhau từ cùng hạt giống và nằm trong tầm ném',async()=>{
+  const {sanChung,lechXu,layout}=await import('../assets/js/san-hoi.js')
+  for(const seed of [0,1,123456,4294967294]){
+    for(let v=0;v<5;v++){
+      const s=sanChung(seed,v)
+      assert.deepEqual(s,sanChung(seed,v))
+      assert.ok(s.tx>=290&&s.tx<=555&&s.ty>=124&&s.ty<=264)
+      assert.equal(Math.abs(s.wind),[0,34,68,102,136][v])
+    }
+    assert.ok(Math.abs(lechXu(seed))<=18)
+    assert.equal(layout(lechXu(seed)).length,8)
+  }
+})

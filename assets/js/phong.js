@@ -207,6 +207,29 @@ const LOI={
 }
 export const loiChu=loai=>LOI[loai]||'Không nối được. Kiểm tra mạng rồi thử lại.'
 
+function napCss(doc){
+  if(doc.querySelector('link[data-phong]'))return
+  const css=doc.createElement('link')
+  css.rel='stylesheet'
+  css.dataset.phong=''
+  css.href=new URL('../css/phong.css',import.meta.url)
+  doc.head.append(css)
+}
+
+// Hàng chọn một người hay hai người chung máy, cho các trò chưa có sẵn.
+export function chonKieu(cha,{doi,lai,doc=document,mot='Một người'}){
+  const hang=doc.createElement('div')
+  hang.className='phong-kieu'
+  hang.innerHTML='<label>Chơi <select><option value="mot"></option><option value="hai">Hai người · cùng máy</option></select></label><button type="button" hidden>Ván mới</button>'
+  hang.querySelector('option').textContent=mot
+  cha.append(hang)
+  napCss(doc)
+  const chon=hang.querySelector('select'),nut=hang.querySelector('button')
+  chon.onchange=()=>doi(chon.value==='hai')
+  nut.onclick=()=>lai()
+  return {hang,chon,nut}
+}
+
 // Khung giao diện phòng, dùng chung cho mọi trò.
 export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',khoiDau=()=>({seed:hatGiong()}),batDau,hopLe,apDung,roi,doc=document,win=window}){
   const params=new URLSearchParams(win.location.search)
@@ -224,13 +247,7 @@ export function choiOnline({tro,sau,ten=['Người 1','Người 2'],ghiChu='',kh
 <small>Hai máy nối nhau qua dịch vụ miễn phí PeerJS, không cần tài khoản. Người cùng phòng có thể thấy địa chỉ mạng của bạn.</small>
 </div>`
   sau.after(khung)
-  if(!doc.querySelector('link[data-phong]')){
-    const css=doc.createElement('link')
-    css.rel='stylesheet'
-    css.dataset.phong=''
-    css.href=new URL('../css/phong.css',import.meta.url)
-    doc.head.append(css)
-  }
+  napCss(doc)
   const $=c=>khung.querySelector('.phong-'+c)
   const o=khung.querySelector('input'),than=$('than'),mo=$('mo')
   let vai=null,phien=null,mang=null,day=null,dangChoi=false,noiDuoc=false,ma='',hetGio=0

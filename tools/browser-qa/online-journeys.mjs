@@ -80,9 +80,28 @@ const coHaiLuot=(bang,khach)=>async(a,b)=>{
  for(const p of [a,b])await dem(p,2)
 }
 
+// Ném còn, đánh đáo: hai bên luân phiên trên cùng một sân.
+const san=dauThu=>async(a,b)=>{
+ const nut=p=>p.locator('#choi')
+ const chu=(p,t)=>p.locator('#luot',{hasText:t}).waitFor()
+ const sanGiong=()=>Promise.all([a,b].map(p=>p.evaluate(id=>document.getElementById(id).outerHTML.match(/(transform|d)="[^"]*"/g).join(),dauThu)))
+ const [x,y]=await sanGiong()
+ assert.equal(x,y,'Hai máy thấy sân khác nhau')
+ await chu(a,'· Bạn');await chu(b,'· Bạn kia')
+ assert.ok(await nut(b).isDisabled())
+ await nut(a).click()
+ await chu(b,/· Bạn$/);await chu(a,'· Bạn kia')
+ assert.ok(await nut(a).isDisabled())
+ await nut(b).click()
+ await chu(a,/· Bạn$/)
+ const so=async p=>(await p.locator('#diem').textContent()).match(/\d+/g)
+ assert.deepEqual(await so(a),await so(b))
+}
 export const KICH_BAN={
  'co-tuong':coHaiLuot('#ky-ban','button.piece:not(.red):enabled'),
  'co-ganh':coHaiLuot('#ky-ban','button.piece:not(.red):enabled'),
+ 'nem-con':san('cot'),
+ 'danh-dao':san('tien'),
  'o-an-quan':async(a,b)=>{
   assert.equal(await b.locator('#ban-co button:enabled').count(),0)
   await a.locator('#ban-co button.dan:enabled').first().click()
@@ -95,7 +114,44 @@ export const KICH_BAN={
   assert.deepEqual(await diem(a),await diem(b))
  }
 }
+export const CHUNG_MAY={
+ 'nem-con':async p=>{
+  await p.locator('.phong-kieu select').selectOption('hai')
+  for(let n=0;n<10;n++){
+   await p.locator('#luot',{hasText:'Người '+(n%2+1)}).waitFor()
+   await p.locator('#choi').click()
+  }
+  await p.locator('#tin',{hasText:/thắng|Hòa/}).waitFor()
+  await p.locator('.phong-kieu select').selectOption('mot')
+  await p.locator('#luot',{hasText:'Lượt 1/5'}).waitFor()
+ },
+ 'danh-dao':async p=>{
+  await p.locator('.phong-kieu select').selectOption('hai')
+  await p.locator('#luot',{hasText:'Người 1'}).waitFor()
+  await p.locator('#choi').click()
+  await p.locator('#luot',{hasText:'Người 2'}).waitFor()
+  await p.locator('.phong-kieu button').click()
+  await p.locator('#luot',{hasText:'Người 1'}).waitFor()
+ }
+}
+export async function motMay(ten,[width,height],choi){
+ const errors=[]
+ const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'})
+ await context.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort())
+ try{
+  const p=await trang(context,errors,ten+'.html')
+  await choi(p)
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Tràn ngang')
+  await p.screenshot({path:resolve(out,'chung-may-'+ten+'-'+width+'.png')})
+  assert.deepEqual(errors,[])
+  done.push('chung máy '+ten+' '+width)
+ }catch(e){
+  failures.push('chung máy '+ten+' '+width+': '+e.message.split('\n')[0]+(errors.length?' | '+errors.join(' | '):''))
+ }finally{await context.close()}
+}
 try{
+ if(!that)for(const size of [[1280,900],[390,844]])
+  for(const [ten,choi] of Object.entries(CHUNG_MAY))await motMay(ten,size,choi)
  for(const size of that?[[390,844]]:[[1280,900],[390,844]])
   for(const [ten,choi] of Object.entries(KICH_BAN))
    if(!that||ten==='co-tuong')await phong(ten,size,choi)
