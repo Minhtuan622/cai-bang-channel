@@ -1,0 +1,19 @@
+/* Khung phòng chơi online của Hội làng. */
+.phong{margin:8px auto 12px;width:100%;max-width:420px;text-align:center;color:var(--text)}
+.phong button{min-height:44px;padding:8px 14px;border:1px solid var(--go);background:var(--giay);color:var(--go);font:700 14px/1.3 var(--font-body);cursor:pointer}
+.phong .phong-mo{width:100%}
+.phong .phong-mo[aria-expanded=true],.phong .phong-tao{background:#8c321e;border-color:#8c321e;color:#fff5dd}
+.phong.dang .phong-mo::after{content:" · đang chơi"}
+.phong-than{display:grid;gap:8px;margin-top:8px;padding:10px;border:1px solid var(--rim);background:var(--giay);animation:phong-mo .25s ease-out}
+.phong-than[hidden],.phong [hidden]{display:none}
+.phong-vao{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.phong-vao span{font-size:13px;flex-basis:100%}
+.phong input{flex:1 1 140px;min-width:0;min-height:44px;box-sizing:border-box;text-align:center;font:700 18px/1.2 monospace;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--rim);background:var(--bg);color:var(--text)}
+.phong input::placeholder{letter-spacing:0;text-transform:none;font:400 14px var(--font-body)}
+.phong-cho p{margin:0 0 6px;font-size:14px}
+.phong-ma{display:block;font:800 30px/1.3 monospace;letter-spacing:.2em;user-select:all}
+.phong-tin{margin:0;font:600 14px/1.5 var(--font-body);min-height:1.5em;overflow-wrap:anywhere}
+.phong small{font-size:12px;line-height:1.5;color:var(--text-muted)}
+@keyframes phong-mo{from{opacity:0;transform:translateY(-6px)}}
+.still .phong-than{animation:none}
+@media(prefers-reduced-motion:reduce){.phong-than{animation:none}}

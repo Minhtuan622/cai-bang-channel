@@ -79,6 +79,8 @@ export function replay(history,render){
   next.onclick=()=>show(index+1)
   exit.onclick=()=>show(null)
   return {
+    // Có nước mới từ bạn chơi: thoát chế độ xem lại.
+    live(){index=null},
     position:()=>index===null?history().at(-1):history()[index],
     update(busy){
       const last=history().length-1,view=index!==null

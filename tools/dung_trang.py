@@ -37,11 +37,12 @@ def version_assets():
     js = SITE / 'assets/js'
     # Bản CSS phụ được tải qua @import và JS cũng phải đổi phiên bản.
     for dependency, consumers in [('ky-uc-tuoi-tho.css', [(css/'chuyen-lang.css', './ky-uc-tuoi-tho.css')]),
-                                  ('ban-bang-huu.css', [(js/'ban-bang-huu.js', '../css/ban-bang-huu.css')])]:
+                                  ('ban-bang-huu.css', [(js/'ban-bang-huu.js', '../css/ban-bang-huu.css')]),
+                                  ('phong.css', [(js/'phong.js', '../css/phong.css')])]:
         digest = hashlib.sha256((css/dependency).read_bytes()).hexdigest()[:12]
         for path, ref in consumers:
             path.write_text(path.read_text().replace(ref, f'{ref}?v={digest}'))
-    for module in ('vat-ly.js', 'san-hoi-song.js', 'to-he-song.js', 'anh-gio.js', 'khong-khi-lang.js', 'canh-hoi.js', 'giu-van.js', 'ban-hoi.js', 'so-hoi.js',
+    for module in ('vat-ly.js', 'phong.js', 'san-hoi-song.js', 'to-he-song.js', 'anh-gio.js', 'khong-khi-lang.js', 'canh-hoi.js', 'giu-van.js', 'ban-hoi.js', 'so-hoi.js',
                    'ban-bang-huu.js', 'khoanh-khac.js', 'ky-uc-tuoi-tho.js', 'xuong-dieu.js', 'goc-hoi-thiep.js', 'to-he-core.js', 'to-he-ve.js', 'goc-hoi-to-he.js', 'dong-ho-motifs.js', 'dong-ho-ink.js', 'dong-ho-core.js', 'dong-ho-template.js', 'dong-ho-draft.js', 'dong-ho-ve.js', 'dong-ho-touch.js', 'goc-hoi-dong-ho.js'):
         digest = hashlib.sha256((js / module).read_bytes()).hexdigest()[:12]
         for path in js.glob('*.js'):
