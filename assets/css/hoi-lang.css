@@ -63,7 +63,7 @@
 @media(max-width:620px){
  .cong-hoi{display:flex;flex-direction:column;padding-bottom:16px;text-align:center}
  .cong-hoi::before{mask-image:linear-gradient(#000 90%,transparent)}
- .cong-hoi>*{align-self:center;margin-left:0}
+ .cong-hoi>:is(span,small,b){align-self:center;margin-left:0}
  .cong-hoi small{line-height:1.6;font-size:14px}
  .lang{width:92%}
  .dau-hoi{margin-top:8px}
