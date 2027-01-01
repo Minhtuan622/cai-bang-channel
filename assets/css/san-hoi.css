@@ -32,3 +32,20 @@
 #bai .dau-va-cham{pointer-events:none}
 #bai .dau-va-cham circle{stroke:#ffdf92;filter:drop-shadow(0 1px 1px #503619)}
 #bai .dau-va-cham .lech{stroke:#f0e0c5;stroke-dasharray:4 3;opacity:.8}
+
+/* Chuyển động vật lý: tua quả còn, dải lụa đón gió, hạt bụi, điểm bay và dấu lượt. */
+#bai .lop-hat,#bai .tua-con,#bai .co-gio,#bai .vet-gio{pointer-events:none}
+#bai .tua-con path{fill:none;stroke-linecap:round;filter:drop-shadow(0 2px 1px #34160466)}
+#bai:not(.tha) .tua-con{visibility:hidden}
+#bai .co-gio{fill:none;stroke:#d8442a;stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 2px 1px #34160466)}
+#bai .vet-gio path{fill:none;stroke:#fff6df;stroke-width:3;stroke-linecap:round}
+#bai .diem-bay{fill:#fff1b8;stroke:#5a2408;stroke-width:5;paint-order:stroke;font:800 40px var(--font-body)}
+.cham-luot{display:flex;justify-content:center;gap:9px;margin:8px 0 2px}
+.cham-luot i{width:14px;height:14px;box-sizing:border-box;border:2px solid var(--go);border-radius:50%;opacity:.55;transition:background .3s,opacity .3s}
+.cham-luot i.nay{opacity:1;animation:cham-luot 1.4s ease-in-out infinite}
+.cham-luot i.trung{opacity:1;background:var(--go);animation:cham-no .45s cubic-bezier(.2,1.6,.4,1)}
+.cham-luot i.truot,.cham-luot i.qua{opacity:.9;border-style:dashed}
+@keyframes cham-luot{50%{transform:scale(1.25)}}
+@keyframes cham-no{from{transform:scale(1.9)}}
+.still .cham-luot i{animation:none}
+@media(prefers-reduced-motion:reduce){.cham-luot i{animation:none}}

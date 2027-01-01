@@ -156,3 +156,24 @@ main.xuong-dieu{
 #flight-load::-webkit-meter-bar{border:0;background:transparent}
 #flight-load::-webkit-meter-optimum-value{background:var(--son)}
 #flight-load::-moz-meter-bar{background:var(--son)}
+
+/* Chuyển động: diều trên bàn đón gió nhẹ, đuôi mềm ngoài đồng, chạm chọn màu. */
+#kite-flight #flight-kite.bay-that [data-tail-anchor]{visibility:hidden}
+#flight-scene .duoi-that{pointer-events:none;filter:drop-shadow(0 1px 1px #ffe2a399)}
+#flight-scene .gio-dong{pointer-events:none;fill:none;stroke:#fffaf0;stroke-width:2.6;stroke-linecap:round}
+.night #flight-scene .gio-dong{stroke:#b9cbe4}
+#kite-preview-art,.dieu-import-result .dieu-ban svg{animation:dieu-don-gio 4.6s ease-in-out infinite}
+#kite-preview-art.doi-mau{animation:dieu-don-gio 4.6s ease-in-out infinite,dieu-no .5s cubic-bezier(.25,1.7,.45,1)}
+:is(#kite-preview,#kite-import-preview) [data-tail-anchor]{transform-box:fill-box;transform-origin:50% 0;animation:dieu-duoi 2.3s ease-in-out infinite alternate}
+@keyframes dieu-don-gio{30%{translate:1px -6px}55%{translate:-1px -2px}78%{translate:0 -5px}}
+@keyframes dieu-no{from{scale:.86}}
+@keyframes dieu-duoi{from{rotate:-7deg}to{rotate:8deg}}
+.dieu-cham{display:grid;gap:4px;margin:2px 0 12px}
+.dieu-cham>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.dieu-cham span{flex:0 0 100%;font:700 13px/1.4 var(--font-body);color:var(--text)}
+.xuong-dieu .dieu-cham button{width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dieu-cham button::before{content:"";width:24px;height:24px;border-radius:45% 55% 52% 48%;background:var(--mau);box-shadow:inset 0 2px 3px #fff6,0 2px 3px #2b15086e;transition:transform .25s cubic-bezier(.25,1.8,.45,1)}
+.xuong-dieu .dieu-cham button:hover::before{transform:scale(1.18)}
+.xuong-dieu .dieu-cham button:active::before{transform:scale(.85)}
+.xuong-dieu .dieu-cham button[aria-pressed=true]::before{transform:scale(1.22);box-shadow:inset 0 2px 3px #fff6,0 0 0 2px var(--giay),0 0 0 4px var(--go)}
+.still :is(#kite-preview-art,#kite-preview-art.doi-mau,.dieu-import-result svg,#kite-preview [data-tail-anchor],#kite-import-preview [data-tail-anchor]),.still .dieu-cham button::before{animation:none;transition:none}

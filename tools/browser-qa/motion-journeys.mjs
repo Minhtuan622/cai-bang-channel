@@ -91,6 +91,73 @@ try{
    await shot('sau-luot')
   })
 
+  await step('nem-con',async()=>{
+   await open('nem-con')
+   await page.waitForTimeout(600)
+   assert.equal(await page.locator('.cham-luot i').count(),5)
+   await shot('nem-con-ngam')
+   await page.locator('#choi').click()
+   await page.waitForTimeout(450)
+   assert.equal(await page.locator('.tua-con path').count(),3)
+   await shot('nem-con-bay')
+   await page.waitForTimeout(900)
+   await shot('nem-con-roi')
+   await page.waitForFunction(()=>!document.querySelector('#choi').disabled)
+   assert.equal(await page.locator('.cham-luot i.trung, .cham-luot i.truot').count(),1)
+  })
+
+  await step('danh-dao',async()=>{
+   await open('danh-dao')
+   // Ngắm qua cặp xu đầu tiên và đánh hết lực.
+   const aim=await page.evaluate(()=>{
+    const c=document.querySelector('#tien image'),x=+c.getAttribute('x')+32,y=+c.getAttribute('y')+32
+    const k=(420-40)/(510-y)
+    return {huong:Math.round((x-450)*k/4),luc:100}
+   })
+   await page.locator('#huong').fill(String(aim.huong))
+   await page.locator('#luc').fill(String(aim.luc))
+   await page.locator('#choi').click()
+   await page.waitForTimeout(420)
+   await shot('danh-dao-truot')
+   await page.waitForTimeout(450)
+   await shot('danh-dao-va')
+   await page.waitForFunction(()=>!document.querySelector('#choi').disabled)
+   await page.waitForTimeout(1200)
+   assert.equal(await page.locator('.cham-luot i.trung, .cham-luot i.truot').count(),1)
+  })
+
+  await step('xuong-dieu',async()=>{
+   await open('xuong-dieu')
+   await page.locator('.dieu-cham button[data-v="indigo"]').first().click()
+   assert.equal(await page.locator('#kite-primary').inputValue(),'indigo')
+   assert.equal(await page.locator('.dieu-cham button[aria-pressed="true"]').count(),2)
+   await shot('xuong-dieu')
+   await page.locator('#kite-launch').click()
+   await page.waitForTimeout(2500)
+   assert.ok(await page.locator('#flight-scene .duoi-that path').count()>0)
+   await page.locator('#flight-scene').screenshot({path:resolve(out,'motion-dieu-bay-'+width+'.png')})
+   await page.locator('#flight-pause').click()
+   const ve=()=>page.locator('#flight-scene .duoi-that').innerHTML()
+   const dau=await ve()
+   await page.waitForTimeout(300)
+   assert.equal(await ve(),dau,'Tạm dừng mà đuôi diều vẫn chạy')
+  })
+
+  await step('ganh-to-he',async()=>{
+   await open('ganh-to-he')
+   if(width>560)await page.locator('[data-bowl="son"]').click()
+   else await page.locator('.tohe-nhanh button[data-mau="son"]').click()
+   await page.waitForTimeout(120)
+   await page.locator('.tohe-scene').screenshot({path:resolve(out,'motion-to-he-roi-'+width+'.png')})
+   await page.waitForTimeout(1200)
+   assert.match(await page.locator('#tohe-pieces').textContent(),/^1 /)
+   await page.locator('#tohe-save').click()
+   await page.waitForTimeout(450)
+   await page.locator('.tohe-scene').screenshot({path:resolve(out,'motion-to-he-luu-'+width+'.png')})
+   await page.keyboard.press('Control+z')
+   assert.match(await page.locator('#tohe-pieces').textContent(),/^0 /)
+  })
+
   await step('co-tuong',async()=>{
    await open('co-tuong')
    await shot('co-tuong')

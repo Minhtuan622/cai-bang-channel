@@ -2,6 +2,7 @@ import {finish,sound,clearResult} from './so-hoi.js'
 import './ban-hoi.js'
 import {save,read,installInvalidSaveNotice} from './giu-van.js'
 import {momentPanel,shotMoment,chooseMoment} from './khoanh-khac.js'
+import {taoHieuUng,tocDoXu,vanTocCon} from './san-hoi-song.js'
 // Mô phỏng theo tọa độ SVG, không phụ thuộc tốc độ vẽ hay độ rộng màn hình.
 const handX=740,handY=340
 export function throwBall(x,y,wind,t){
@@ -155,6 +156,8 @@ if(typeof document!=='undefined'){
     impact.append(ring)
     if(!instant&&hit)ring.animate([{opacity:.55},{opacity:1}],{duration:170,easing:'ease-out'})
   }
+  const still=()=>reduced.matches||document.documentElement.classList.contains('still')
+  const hieuUng=taoHieuUng(field,{con,limit,still})
   let round,score,busy=false,over=false,wind,tx,ty,coins,x,y
   function guide(keepContact=false){
     x=450+aim.value*4
@@ -173,6 +176,7 @@ if(typeof document!=='undefined'){
   let bestMoment=null
   function begin(saved){
     impact.replaceChildren()
+    hieuUng.datLai()
     recap.clear()
     bestMoment=null
     clearResult()
@@ -218,6 +222,8 @@ if(typeof document!=='undefined'){
       button.textContent='Chơi lại'
       get('phong').textContent=''
       get('vi-tri-vat').textContent='Ván đã kết thúc.'
+      hieuUng.veLuot(round,true)
+      hieuUng.ketVan(score===(con?5:8))
       finish(id,'score',con?'Lọt vòng '+score+'/5 lần':'Thu được '+score+'/8 xu',score)
       recap.show(bestMoment,con?'Kết ván · '+score+'/5 lần lọt vòng':'Kết ván · '+score+'/8 xu')
       return
@@ -235,6 +241,8 @@ if(typeof document!=='undefined'){
       }
     }else get('phong').textContent='Còn '+coins.length+' xu'
     get('vi-tri-vat').textContent=targetText(con,{tx,ty,wind,coins})
+    hieuUng.veLuot(round,false)
+    hieuUng.canh(tx,ty,wind)
     if(round&&!saved)save(id,{round,score,wind,tx,ty,message,aim:aim.value,power:power.value,
       coins:coins?.map(c=>[c.x,c.y])},'Lượt '+(round+1)+'/'+limit+' · '+score+' điểm')
     guide(!con&&round>0&&!saved)
@@ -258,7 +266,8 @@ if(typeof document!=='undefined'){
     round++
     for(const c of controls)c.disabled=true
     get('net').style.display=get('tam').style.display='none'
-    const instant=reduced.matches||document.documentElement.classList.contains('still')
+    const instant=still()
+    hieuUng.batDau()
     const start=performance.now(),duration=con?920:700
     field.classList.add('tha')
     const shot=con?null:strike(x,y,coins)
@@ -269,20 +278,23 @@ if(typeof document!=='undefined'){
       const t=instant?1:clamp((now-start)/duration,0,1)
       if(con){
         const [a,b]=throwBall(x,y,wind,t)
-        shift('vat',a,b,'scale('+(1.46-1.02*t)+') rotate('+(-23*Math.sin(t*6)*(1-.4*t))+')')
+        const size=1.46-1.02*t
+        const turn=instant?0:hieuUng.conBay(a,b,size,...vanTocCon(x,y,wind,t),now)
+        shift('vat',a,b,'scale('+size+') rotate('+turn+')')
       }else{
         const index=Math.round((shot.frames.length-1)*(2*t-t*t))
         const [a,b,n]=shot.frames[index]
-        shift('vat',a,b,'skewX(-20) rotate('+Math.round(t*360)+')')
+        shift('vat',a,b,'skewX(-20) rotate('+Math.round(instant?0:hieuUng.lan(a,b))+')')
         while(shown<n){
           const coin=shot.hits[shown]
           const [dx,dy]=contactMotion(shot,shown++)
           showContact(coin.x,coin.y,true,instant)
           if(!instant)sound('coin')
           if(instant)coin.el.remove()
-          else coin.el.animate([
-            {translate:'0 0',opacity:1},{translate:dx+'px '+dy+'px',opacity:0}
-          ],{duration:240,easing:'ease-out'}).onfinish=()=>coin.el.remove()
+          else{
+            const normal=[dx/30,dy/30]
+            hieuUng.xuBat(coin,normal,tocDoXu(shot,shown-1,normal,t),coins.filter(c=>!shot.hits.includes(c)))
+          }
         }
       }
       if(t<1){requestAnimationFrame(frame);return}
@@ -292,18 +304,23 @@ if(typeof document!=='undefined'){
         showContact(...point,hit,instant)
         if(hit){score++;sound('drum')}else sound('cloth')
         message=outcome.message
+        hieuUng.ghi(round-1,hit)
       }else{
         if(instant||!shown)sound(shown?'coins':'wood')
         score+=shown
         coins=coins.filter(c=>!shot.hits.includes(c))
         message=shown?'Thu được '+shown+' xu.':'Trượt rồi!'
+        hieuUng.ghi(round-1,shown>0)
+        if(!instant)hieuUng.dungLai()
       }
       get('tin').textContent=message
       const gain=score-pointsBefore
       const trace=con?Array.from({length:61},(_,n)=>[...throwBall(x,y,wind,n/60),n===60?gain:0]):[[450,510,0],...shot.frames]
       bestMoment=chooseMoment(bestMoment,shotMoment(id,{round,limit,frames:trace,gain,target:con?[tx,ty]:null,
         coins:con?[]:[...coins,...shot.hits].map(c=>[c.x,c.y]),hits:con?[]:shot.hits.map(c=>[c.x,c.y])}))
-      setTimeout(()=>next(message),instant?0:480)
+      // Chờ vật rơi, lăn hay lắc xong theo vật lý rồi mới sang lượt.
+      const settle=con&&!instant?hieuUng.sauNem({x,y,wind,hit:outcome.hit}):Promise.resolve()
+      settle.then(()=>setTimeout(()=>next(message),instant?0:con?320:620))
     }
     requestAnimationFrame(frame)
   })
