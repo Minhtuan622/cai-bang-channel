@@ -110,7 +110,7 @@ export function installKiteSong(doc=document,win=window){
         buocDay(d.diem,diem[0]+(i?1.5:0),diem[1],dt/phan,{dai,g:260,can:3,
           gioX:chieu*toc*55+(i?chieu*Math.sin(t*3.1)*16:0),gioY:Math.sin(t*9.5+i*2.4)*toc*17})
         // Đuôi chạm đất thì nằm trên cỏ.
-        for(const p of d.diem)if(p.y>362){p.y=362;p.px=p.x}
+        for(const p of d.diem)if(p.y>362){p.y=362;p.vx=p.vy=0}
       }
       d.net.setAttribute('d',duongDay(d.diem))
       for(const {tai,hinh} of d.no){
@@ -128,7 +128,7 @@ export function installKiteSong(doc=document,win=window){
     vetGio.setAttribute('opacity',Math.min(.6,toc/9).toFixed(2))
   }
   function chay(now){
-    const dt=Math.min(.034,truoc?(now-truoc)/1000:1/60)
+    const dt=Math.max(0,Math.min(.05,truoc?(now-truoc)/1000:1/60))
     truoc=now
     const yen=dungYen()
     kite.classList.toggle('bay-that',!yen)

@@ -145,7 +145,7 @@ export function taoHieuUng(field,{con,limit,still}){
     co=taoDay(9,tx,ty-VONG-8,9)
     // Khung đầu (và khi tắt chuyển động): dải lụa nghiêng đúng góc cân bằng giữa gió và trọng lực.
     const goc=Math.atan2(wind*4*3.2,TRONG_LUC_SAN)
-    co.forEach((p,i)=>{p.px=p.x=tx+Math.sin(goc)*9*i;p.py=p.y=ty-VONG-8+Math.cos(goc)*9*i})
+    co.forEach((p,i)=>{p.x=tx+Math.sin(goc)*9*i;p.y=ty-VONG-8+Math.cos(goc)*9*i})
     coNen.setAttribute('d',duongDay(co))
     vetGio.replaceChildren()
     if(still())return
