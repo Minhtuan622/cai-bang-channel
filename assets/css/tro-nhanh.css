@@ -47,7 +47,7 @@
 @keyframes bay-len{from{opacity:0;translate:0 10px;scale:.6}30%{opacity:1;scale:1.15}to{opacity:0;translate:0 -70px}}
 @keyframes roi-phao{to{translate:0 640px;rotate:var(--quay);opacity:.3}}
 @media(prefers-reduced-motion:no-preference){
- html:not(.still) .huy-chuong{animation:dong-huy .45s .25s cubic-bezier(.2,1.5,.4,1) backwards}
+ html:not(.still) .man-tro>.huy-chuong:not([hidden]){animation:dong-huy .45s .25s cubic-bezier(.2,1.5,.4,1) backwards}
  html:not(.still) .man-tro:not([hidden])>*{animation:man-len .28s ease-out backwards}
 }
 @keyframes dong-huy{from{opacity:0;scale:2.4;rotate:-40deg}}

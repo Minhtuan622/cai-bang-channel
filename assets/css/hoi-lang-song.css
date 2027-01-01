@@ -10,9 +10,10 @@
 .the-hoi a:hover,.the-hoi #am-hoi:hover{background:color-mix(in srgb,var(--go) 16%,var(--giay));color:var(--text)}
 .the-hoi #boc-tham{background:#842f1d;color:#fff2ce;border:3px double #f1cc91;padding-inline:24px}
 .the-hoi #boc-tham:hover{background:#572113;color:#fff2ce}
-.the-hoi #boc-tham::before{content:"";width:6px;height:18px;margin-right:9px;border-radius:3px;background:#f1cc91;box-shadow:8px 2px 0 -1px #f1cc91,-8px 2px 0 -1px #f1cc91;margin-inline:8px 17px}
+.the-hoi #boc-tham::before{content:"";width:6px;height:18px;border-radius:3px;background:#f1cc91;box-shadow:8px 2px 0 -1px #f1cc91,-8px 2px 0 -1px #f1cc91;margin-inline:8px 17px}
 .the-hoi #choi-tiep:not([hidden]){background:color-mix(in srgb,#a83517 16%,var(--giay));border-color:#a83517}
 .the-hoi [hidden]{display:none}
+.zoom-hoi{margin-bottom:8px}
 .lang>.tro-moi{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 4px;margin-top:-10px}
 @media(max-width:620px){
  .the-hoi:not([hidden]){gap:8px;margin-top:0}
@@ -103,7 +104,7 @@
  html:not(.still) .d4 .co-hoi{animation-delay:.48s}
  html:not(.still) .soi-hoi{transition:opacity .25s}
  html:not(.still) .the-diem.bat{animation:the-len .2s ease-out}
- html:not(.still) .trung-tham .co-hoi{animation:trung-tham .5s ease-in-out 3}
+ html:not(.still) .diem-hoi.trung-tham .co-hoi{animation:ten-hien .45s ease-out backwards,trung-tham .5s ease-in-out 3}
  html:not(.still) .dang-xoc::before{animation:xoc-the .12s linear infinite alternate}
  html:not(.still) #la-tham:not([hidden]){animation:mo-tham .4s cubic-bezier(.2,1.6,.4,1)}
  html:not(.still) .loi-ghe-lang li{transition:opacity .4s var(--tre,0ms),translate .4s var(--tre,0ms)}

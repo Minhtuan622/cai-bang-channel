@@ -63,8 +63,9 @@ if(typeof document!=='undefined'){
   function mung(roll,dat){
     if(tinh())return
     tiles.forEach((tile,i)=>{
-      const an=payout(dat.filter(v=>v===i),roll)
-      if(!an)return
+      const cuoc=dat.filter(v=>v===i)
+      const an=payout(cuoc,roll)-cuoc.length
+      if(an<=0)return
       const box=tile.getBoundingClientRect(),b=document.createElement('b')
       b.className='diem-an';b.textContent='+'+an;b.setAttribute('aria-hidden','true')
       b.style.left=box.left+box.width/2+'px'
