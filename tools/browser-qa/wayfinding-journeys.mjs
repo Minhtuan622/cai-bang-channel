@@ -14,7 +14,8 @@ const sizes=[[320,740],[390,844],[768,1024],[1280,900]]
 const groups=[
  ['Dừng chân',['goc-hoi-rieng']],
  ['Tự tay làm',['xuong-dieu','ganh-to-he','phuong-in-dong-ho']],
- ['Chơi một ván',['co-tuong','co-ganh','o-an-quan','bau-cua','danh-dao','nem-con']]
+ ['Chơi một ván',['co-tuong','co-ganh','o-an-quan','bau-cua','danh-dao','nem-con']],
+ ['Đua kỷ lục',['nhay-sap','danh-du','rong-ran']]
 ]
 const destinations=groups.flatMap(g=>g[1])
 const rows=[]
@@ -40,12 +41,12 @@ try{
   const guide=page.getByRole('navigation',{name:'Lối ghé làng'})
   await guide.waitFor({state:'visible'})
   const links=guide.getByRole('link')
-  assert.equal(await links.count(),10)
+  assert.equal(await links.count(),13)
   assert.equal(await page.locator('.ban-hoi .diem-hoi').count(),9)
   assert.equal(await page.locator('.ban-hoi .diem-hoi[data-van]').count(),6)
   assert.deepEqual(await guide.locator('h3').allTextContents(),groups.map(g=>g[0]))
   assert.deepEqual(await links.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),destinations.map(id=>id+'.html'))
-  for(let i=0;i<10;i++){
+  for(let i=0;i<13;i++){
    const loc=links.nth(i)
    const box=await loc.boundingBox()
    assert.ok(box&&box.x>=-1&&box.x+box.width<=width+1&&box.width>=44&&box.height>=44,JSON.stringify({width,i,box}))
@@ -54,13 +55,13 @@ try{
   }
   // Sequential keyboard navigation from the first to the tenth guide link.
   await links.first().focus()
-  for(let i=0;i<10;i++){
+  for(let i=0;i<13;i++){
    assert.equal(await links.nth(i).evaluate(a=>a===document.activeElement),true)
    if(i>0)assert.ok(await links.nth(i).evaluate(a=>{
     const s=getComputedStyle(a)
     return a.matches(':focus-visible')&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2
    }))
-   if(i<9)await page.keyboard.press('Tab')
+   if(i<12)await page.keyboard.press('Tab')
   }
   await guide.screenshot({path:resolve(out,'wayfinding-'+width+'-'+(javaScriptEnabled?'js':'nojs')+'.png')})
   // Independent optional exhibit, tested with native controls in both JS modes.
@@ -109,7 +110,7 @@ try{
   await summary.focus();await page.keyboard.press('Enter')
   assert.equal(await exhibit.evaluate(d=>d.open),false)
   assert.equal(await surface.isVisible(),false)
-  assert.equal(await links.count(),10)
+  assert.equal(await links.count(),13)
   for(const id of destinations){
    const target=guide.locator('a[href="'+id+'.html"]')
    const href=new URL(id+'.html',base).href
