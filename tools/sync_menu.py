@@ -19,6 +19,7 @@ groups = [
         ('thu-vien','Tàng thư các','sd'), ('cao-thi','Cáo thị','drum'),
     ]),
     ('Góc vui', [
+        ('hoi-lang','Hội làng','kite'),
         ('xin-que','Xin quẻ','knot'), ('danh-thiep','Danh thiếp','flag'),
         ('tuu-quan','Tửu quán','bottle'), ('dich-tram','Dịch trạm','letter'),
         ('thanh-tuu','Thành tựu','coin'), ('gop-chuyen','Góp chuyện','tea'),
