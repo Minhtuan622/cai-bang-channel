@@ -40,6 +40,9 @@ try{
   await page.goto(village,{waitUntil:'domcontentloaded'})
   // A reading-first visitor can find the existing exhibit without playing a game.
   const readingLink=page.getByRole('link',{name:'Vì sao màu đỏ trên tranh khác màu đỏ trong tò he?'})
+  assert.equal(await page.locator('.loi-doc-moi').innerText(),'Ghé đọc chuyện nghề hoặc tự tay làm đồ thủ công.')
+  if(javaScriptEnabled)await page.waitForFunction(()=>document.querySelector('.loi-chao').textContent!=='Chọn một trò trên tranh hoặc thử vận may với một lá thăm.')
+  else assert.equal(await page.locator('.loi-chao').innerText(),'Chọn một trò trên tranh hoặc thử vận may với một lá thăm.')
   const readingExhibit=page.locator('#sac-do'),readingSummary=readingExhibit.locator('summary')
   const readingBounds=await readingLink.boundingBox()
   assert.ok(readingBounds&&readingBounds.x>=0&&readingBounds.x+readingBounds.width<=width+1&&readingBounds.height>=44)

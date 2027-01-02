@@ -67,7 +67,7 @@ function showBook(){
   list.parentElement.hidden=false
 }
 
-const welcome=document.querySelector('.lang>p')
+const welcome=document.querySelector('.loi-chao')
 const calls=[
  'Sỏi đã chia, bàn đã kẻ. Mời khách ghé gốc đa làm một ván!',
  'Ai khéo tay, mời ra cổng làng ném còn!',
