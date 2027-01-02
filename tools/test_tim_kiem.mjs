@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url)
-const {plain,validIndex,topics,find,href,thumb,excerpt}=require('../assets/js/tim-kiem.js')
+const {plain,validIndex,topics,find,href,thumb,excerpt,villageRoute}=require('../assets/js/tim-kiem.js')
 const rows=validIndex([
  {id:'post',type:'post',title:'Đêm nguyệt thực',category:'Tâm sự',text:'Trăng trên trời',date:'2026-03-02'},
  {id:'moon',type:'photo',title:'Nguyệt thực toàn phần',category:'Bầu trời',text:'Mặt trăng và viền sáng',date:'2026-03-03'},
@@ -45,4 +45,18 @@ test('Ảnh tải lên có UUID hợp lệ, tìm theo chủ đề và mở đún
  assert.equal(thumb(fixture),src)
  assert.equal(thumb({...fixture,thumb:'assets/img/tai-len/../private.jpg'}),'assets/img/small/the-chuyen.webp')
  assert.equal(validIndex([{...fixture,id:id+'\n'},{...fixture,thumb:src+'\n'}]).length,0)
+})
+
+test('Lối Hội làng khớp tên đầy đủ, không đánh đồng dấu hỏi/ngã hoặc thêm bản ghi biên tập',()=>{
+ for(const query of ['Đông Hồ','ĐÔNG HỒ!','dong ho','in tranh Đông Hồ','phuong in dong ho','Đông Hồ'.normalize('NFD')])
+  assert.equal(villageRoute(query).href,'phuong-in-dong-ho.html',query)
+ for(const query of ['tò he','GANH TO HE','nặn tò he'])assert.equal(villageRoute(query).href,'ganh-to-he.html',query)
+ for(const query of ['một sắc đỏ','mot sac do hai chat lieu'])assert.equal(villageRoute(query).href,'hoi-lang.html#sac-do',query)
+ for(const query of ['đồng hồ','Đồng Hồ','đông','tò','he','tò heo','đồng hồ Rubik','cửa sổ',''])assert.equal(villageRoute(query),null,query)
+ for(const type of ['photo','post','video'])assert.equal(villageRoute('Đông Hồ',{type}),null)
+ assert.equal(villageRoute('Đông Hồ',{topic:'rubik'}),null)
+ const clock={id:'clock',type:'post',title:'Hai ngày ở Master Cube',text:'Đồng hồ vẫn chạy.'}
+ assert.deepEqual(find([clock],{query:'đồng hồ'}).map(r=>r.item),[clock])
+ assert.deepEqual(find([clock],{query:'dong ho'}).map(r=>r.item),[clock])
+ assert.equal(validIndex([{id:'workshop',type:'destination',title:'Đông Hồ'}]).length,0)
 })

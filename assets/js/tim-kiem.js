@@ -2,6 +2,19 @@
 (()=>{
  const types=['video','post','photo'],labels={video:'Video',post:'Ký sự',photo:'Ảnh'}
  const plain=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+ // Lối đến một địa điểm không phải một mục video, ký sự hay ảnh trong chỉ mục.
+ const exact=value=>String(value??'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+ const villageRoutes=[
+  {aliases:['đông hồ','dong ho','in tranh đông hồ','in tranh dong ho','phường in đông hồ','phuong in dong ho'],title:'Phường in Đông Hồ',href:'phuong-in-dong-ho.html',text:'Đọc chuyện nghề và tự tay in tranh bằng mộc bản.'},
+  {aliases:['tò he','to he','gánh tò he','ganh to he','nặn tò he','nan to he'],title:'Gánh tò he',href:'ganh-to-he.html',text:'Tìm hiểu bột màu và nặn hình dân gian.'},
+  {aliases:['một sắc đỏ','mot sac do','một sắc đỏ hai chất liệu','mot sac do hai chat lieu'],title:'Một sắc đỏ, hai chất liệu',href:'hoi-lang.html#sac-do',text:'So sánh màu trên tranh Đông Hồ với màu trong khối bột tò he.'}
+ ]
+ function villageRoute(query,{type='all',topic=''}={}){
+  if(type!=='all'||topic)return null
+  const term=exact(query)
+  const route=villageRoutes.find(r=>r.aliases.includes(term))
+  return route?{title:route.title,href:route.href,text:route.text}:null
+ }
  const safeId=id=>typeof id==='string'&&/^[\w-]{1,100}$/.test(id)
  const editorPhotoId=id=>typeof id==='string'&&id.length===36&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)
  const uploadPhoto=path=>typeof path==='string'&&path.length===39&&/^assets\/img\/tai-len\/[0-9a-f]{16}\.jpg$/.test(path)
@@ -73,7 +86,7 @@
   }
   return (start?'… ':'')+selected.join(' ')+(start+selected.length<words.length?' …':'')
  }
- const api={plain,validIndex,topics,match,find,href,thumb,readableDate,excerpt}
+ const api={plain,validIndex,topics,match,find,href,thumb,readableDate,excerpt,villageRoute}
  if(typeof module==='object'&&module.exports){module.exports=api;return}
  window.addEventListener('DOMContentLoaded',async()=>{
   const get=id=>document.getElementById(id),form=get('search'),input=form.elements.q,found=get('found'),results=get('results')
@@ -131,11 +144,18 @@
   function show(write){
    const active=!!plain(input.value)||format.value!=='all'||!!topic.value
    limit=active?9:6;rows=find(items,{query:input.value,type:format.value,topic:topic.value})
+   const route=villageRoute(input.value,{type:format.value,topic:topic.value})
+   const routeBox=get('village-route'),routeLink=get('village-route-link')
+   routeBox.hidden=!route
+   if(route){routeLink.href=route.href;routeLink.textContent=route.title+' →';get('village-route-description').textContent=route.text}
+   else{routeLink.removeAttribute('href');routeLink.textContent='';get('village-route-description').textContent=''}
    if(write)saveQuery()
    for(const b of chips.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.topic===topic.value))
    reset.disabled=!active
    heading.textContent=active?'Những chuyện phù hợp':'Một vài lối đọc để bắt đầu'
-   found.textContent=active?(rows.length?'Tìm thấy '+rows.length+' nội dung.':'Chưa có nội dung phù hợp. Thử bỏ bộ lọc hoặc rút ngắn từ khóa.'):'Có '+items.length+' nội dung để khám phá. Chọn chủ đề hoặc bắt đầu với những chuyện dưới đây.'
+   found.textContent=route
+    ?(rows.length?'Tìm thấy '+rows.length+' nội dung biên tập.':'Chưa có video, ký sự hoặc ảnh phù hợp.')+' Có lối đến Hội làng ở trên.'
+    :active?(rows.length?'Tìm thấy '+rows.length+' nội dung.':'Chưa có nội dung phù hợp. Thử bỏ bộ lọc hoặc rút ngắn từ khóa.'):'Có '+items.length+' nội dung để khám phá. Chọn chủ đề hoặc bắt đầu với những chuyện dưới đây.'
    render(true)
   }
   form.oninput=()=>show(true)

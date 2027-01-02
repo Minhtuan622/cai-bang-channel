@@ -11,6 +11,10 @@
 .discover-filters select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;margin-top:5px;padding:8px;font:inherit;border:1px solid var(--go);background:var(--giay);color:var(--text)}
 .discover-filters button{min-height:44px;white-space:nowrap}
 .discover-filters button:disabled{opacity:.55}
+.discover-village-route{margin:12px 0;padding:14px 16px;border:1px solid var(--go);background:var(--giay);overflow-wrap:anywhere}
+.discover-village-route h2{font-size:1.1rem;margin:0 0 4px}
+.discover-village-route p{margin:0;font-size:.94rem;line-height:1.5}
+.discover-village-route a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;font-weight:700;color:var(--go);text-decoration:underline;text-underline-offset:3px}
 .discover-topics{padding:15px 0 20px;border-bottom:1px solid var(--line)}
 .discover-topics h2{font-size:1.1rem;margin:0 0 12px}
 #search-topics{display:flex;flex-wrap:wrap;gap:8px}
