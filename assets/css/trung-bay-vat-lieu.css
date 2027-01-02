@@ -1,5 +1,5 @@
 /* Một góc trưng bày tĩnh, không động tới bản đồ hay xưởng nghề. */
-.trung-bay-vat-lieu{margin:18px auto 0;padding:0 clamp(14px,2.4vw,28px) 6px;border-block:1px solid var(--go);background:var(--giay);text-align:left;color:var(--text);overflow-wrap:anywhere}
+.trung-bay-vat-lieu{scroll-margin-block-start:90px;margin:18px auto 0;padding:0 clamp(14px,2.4vw,28px) 6px;border-block:1px solid var(--go);background:var(--giay);text-align:left;color:var(--text);overflow-wrap:anywhere}
 .trung-bay-vat-lieu>summary{display:list-item;box-sizing:border-box;min-height:56px;padding:12px 0;cursor:pointer;font:600 clamp(23px,2.5vw,31px)/1.25 var(--font-display)}
 .trung-bay-vat-lieu>summary::before{transition:none}
 .trung-bay-vat-lieu>summary small{display:block;margin:5px 0 0 1.4em;font:400 14px/1.5 var(--font-body);color:var(--text)}

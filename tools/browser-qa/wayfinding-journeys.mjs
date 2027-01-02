@@ -38,6 +38,41 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   const village=new URL('hoi-lang.html',base).href
   await page.goto(village,{waitUntil:'domcontentloaded'})
+  // A reading-first visitor can find the existing exhibit without playing a game.
+  const readingLink=page.getByRole('link',{name:'Vì sao màu đỏ trên tranh khác màu đỏ trong tò he?'})
+  assert.equal(await page.locator('.loi-doc-moi').innerText(),'Ghé đọc chuyện nghề hoặc tự tay làm đồ thủ công.')
+  if(javaScriptEnabled)await page.waitForFunction(()=>document.querySelector('.loi-chao').textContent!=='Chọn một trò trên tranh hoặc thử vận may với một lá thăm.')
+  else assert.equal(await page.locator('.loi-chao').innerText(),'Chọn một trò trên tranh hoặc thử vận may với một lá thăm.')
+  const readingExhibit=page.locator('#sac-do'),readingSummary=readingExhibit.locator('summary')
+  const readingBounds=await readingLink.boundingBox()
+  assert.ok(readingBounds&&readingBounds.x>=0&&readingBounds.x+readingBounds.width<=width+1&&readingBounds.height>=44)
+  if(width<500){
+   await readingLink.tap()
+  }else{
+   await page.locator('.dau-hoi a').focus()
+   await page.keyboard.press('Tab')
+   assert.equal(await readingLink.evaluate(a=>a===document.activeElement&&a.matches(':focus-visible')),true)
+   await page.keyboard.press('Enter')
+  }
+  await page.waitForURL(village+'#sac-do')
+  await page.waitForFunction(()=>{
+   const r=document.querySelector('#sac-do summary').getBoundingClientRect()
+   return r.top>=0&&r.bottom<=innerHeight
+  })
+  assert.equal(await readingExhibit.evaluate(d=>d.open),false)
+  if(width<500)await readingSummary.tap()
+  else{
+   if(!await readingSummary.evaluate(a=>a===document.activeElement))await page.keyboard.press('Tab')
+   assert.equal(await readingSummary.evaluate(a=>a===document.activeElement),true)
+   await page.keyboard.press('Enter')
+  }
+  assert.equal(await readingExhibit.evaluate(d=>d.open),true)
+  assert.match(await readingExhibit.locator('.vat-lieu-cap').innerText(),/Tranh Đông Hồ/)
+  assert.match(await readingExhibit.locator('.vat-lieu-cap').innerText(),/Nặn tò he/)
+  await page.goBack()
+  assert.equal(page.url(),village)
+  // Reset the independent guide and exhibit checks below.
+  await page.goto(village,{waitUntil:'domcontentloaded'})
   const guide=page.getByRole('navigation',{name:'Lối ghé làng'})
   await guide.waitFor({state:'visible'})
   const links=guide.getByRole('link')
@@ -122,7 +157,7 @@ try{
    await guide.waitFor({state:'visible'})
   }
   assert.deepEqual(errors,[])
-  rows.push({width,height,javaScriptEnabled,destinations:destinations.length})
+  rows.push({width,height,javaScriptEnabled,destinations:destinations.length,readingActions:2})
   await context.close()
  }
  // Three direct, native menu journeys from an informational page.

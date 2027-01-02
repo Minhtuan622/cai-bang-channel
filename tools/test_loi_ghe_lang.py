@@ -88,6 +88,13 @@ class WayfindingTest(unittest.TestCase):
         self.assertTrue(all(name and description for _, name, description in village.links))
         self.assertEqual(len({link[2] for link in village.links}), 13)
         self.assertIn('<h2 id="ten-loi-ghe">Lối ghé làng</h2>', html)
+        reading = '<a class="loi-doc-lang" href="#sac-do">Vì sao màu đỏ trên tranh khác màu đỏ trong tò he?</a>'
+        self.assertEqual(html.count(reading), 1)
+        self.assertLess(html.index(reading), html.index('<div class="ban-hoi">'))
+        self.assertEqual(html.count('id="sac-do"'), 1)
+        self.assertIn('<details class="trung-bay-vat-lieu" id="sac-do" tabindex="-1">', html)
+        for attribute in ('name="description"', 'property="og:description"'):
+            self.assertIn(f'<meta {attribute} content="Ghé Hội làng Cái Bang: đọc chuyện nghề, in tranh Đông Hồ,', html)
         self.assertIn('<a href="phuong-in-dong-ho.html">Phường in Đông Hồ →</a>', html)
         for target in targets:
             self.assertTrue((destination_dir / target).is_file(), target)
@@ -100,6 +107,8 @@ class WayfindingTest(unittest.TestCase):
             self.assertIn(f'href="{prefix}hoi-lang.html" aria-current="page"', menu)
         landing = (ROOT / 'pages/goc-vui/goc-vui.html').read_text()
         self.assertIn('Phường in Đông Hồ', landing)
+        self.assertIn('Chín trò dân gian, chuyện nghề, Xưởng diều', landing)
+        self.assertNotIn('Sáu trò dân gian', landing)
 
     def test_source_routes_and_map(self):
         folder = ROOT / 'pages/goc-vui'
