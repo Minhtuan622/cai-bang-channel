@@ -22,6 +22,8 @@
 .dau-hoi h1::before,.dau-hoi h1::after{content:"";width:9%;height:5px;background:var(--go);mask:url(../img/net-muc.svg) center/100% 100% no-repeat}
 .dau-hoi h1::before{rotate:180deg}
 .lang>p{font-size:15px;line-height:1.5;margin:0 auto 24px}
+.loi-doc-lang{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.loi-doc-lang:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .ban-hoi{position:relative;container-type:inline-size}
 .tranh-hoi{grid-column:1/-1;aspect-ratio:3/2;background:var(--canh-hoi) center/100% 100%;box-shadow:0 6px 14px #3c23121c;outline:1px solid var(--go);outline-offset:3px}
 @media(min-width:700px){
