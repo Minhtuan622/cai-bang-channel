@@ -224,6 +224,60 @@ try{
    assert.equal(await cards.count(),0)
    await activate(page.locator('#search-reset'))
    assert.equal(await cards.count(),6)
+   const route=page.locator('#village-route'),routeLink=route.getByRole('link')
+   const query=page.locator('#discover-q')
+   assert.equal(await route.isVisible(),false)
+   const corpus=require('../../assets/js/tim-kiem.js')
+   const editorial=corpus.validIndex(publicIndex)
+   for(const term of ['Đông Hồ','dong ho','đồng hồ','tò he','một sắc đỏ','cửa sổ']){
+    await query.fill(term)
+    const expected=corpus.find(editorial,{query:term})
+    assert.equal(await cards.count(),Math.min(9,expected.length),term)
+    assert.deepEqual(await cards.evaluateAll(rows=>rows.map(r=>r.dataset.kind+':'+r.dataset.id)),expected.slice(0,9).map(r=>r.item.type+':'+r.item.id),term)
+    const direct=corpus.villageRoute(term)
+    assert.equal(await route.isVisible(),Boolean(direct),term)
+    if(direct){
+     assert.equal(await routeLink.getAttribute('href'),direct.href)
+     assert.match(await route.textContent(),/ngoài danh sách video, ký sự và ảnh/)
+     await fit('#village-route')
+     const box=await routeLink.boundingBox();assert.ok(box&&box.height>=44)
+     if(expected.length)assert.match(await page.locator('#found').textContent(),new RegExp('Tìm thấy '+expected.length+' nội dung biên tập'))
+    }
+    if(term==='đồng hồ'||term==='dong ho')assert.equal(await page.locator('[data-id="master-cube-2026"]').count(),1)
+    if(term==='cửa sổ'){
+     assert.equal(await page.locator('[data-id="window"] h3 a').getAttribute('href'),'nhat-ky-anh.html?anh=window')
+     assert.equal(await page.locator('[data-id="hai-cua-so"] h3 a').getAttribute('href'),'chuyen/hai-cua-so.html')
+    }
+   }
+   await query.fill('Đông Hồ')
+   await page.locator('#search-format').selectOption('photo')
+   assert.equal(await route.isVisible(),false)
+   await page.locator('#search-format').selectOption('all')
+   assert.equal(await route.isVisible(),true)
+   await page.locator('#search-topic').selectOption('rubik')
+   assert.equal(await route.isVisible(),false)
+   await page.locator('#search-topic').selectOption('')
+   for(const [term,target,title] of [['Đông Hồ','phuong-in-dong-ho.html','Phường in Đông Hồ'],['tò he','ganh-to-he.html','Gánh tò he'],['một sắc đỏ','hoi-lang.html#sac-do','Hội làng']]){
+    await open('tim-kiem.html?'+new URLSearchParams({q:term}))
+    await routeLink.waitFor({state:'visible'})
+    if(width<500)await routeLink.tap()
+    else{await page.locator('#search-reset').focus();await page.keyboard.press('Tab');assert.equal(await routeLink.evaluate(a=>a===document.activeElement&&a.matches(':focus-visible')),true);await page.keyboard.press('Enter')}
+    await archive(target)
+    assert.equal(await page.locator('main h1').textContent(),title)
+    if(term==='một sắc đỏ'){
+     const exhibit=page.locator('#sac-do'),summary=exhibit.locator('summary')
+     assert.equal(await exhibit.evaluate(d=>d.open),false)
+     await activate(summary)
+     assert.equal(await exhibit.evaluate(d=>d.open),true)
+    }
+   }
+   await open('tim-kiem.html')
+   await page.locator('#results .discover-card').first().waitFor({state:'visible'})
+   assert.equal(await route.isVisible(),false)
+   assert.equal(await page.locator('.discover-other a[href="hoi-lang.html"]').count(),1)
+   await activate(page.locator('.discover-other a[href="hoi-lang.html"]'))
+   await archive('hoi-lang.html')
+   row.villageSearch=true
    assert.equal(await page.locator('#screen').count(),0)
    assert.deepEqual(errors,[],'Discovery journey page errors')
    row.discover=true
@@ -231,6 +285,17 @@ try{
   }catch(e){row.error=e.stack||String(e);process.exitCode=1}
   finally{results.push(row);await context.close()}
  }
+ const noJS=await browser.newContext({viewport:{width:320,height:740},javaScriptEnabled:false,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'})
+ await noJS.route('**/*',route=>new URL(route.request().url()).origin===base.origin?route.continue():route.abort())
+ const noJSPage=await noJS.newPage()
+ try{
+  await noJSPage.goto(url('tim-kiem.html'))
+  const staticLink=noJSPage.locator('.discover-other a[href="hoi-lang.html"]')
+  assert.equal(await staticLink.isVisible(),true)
+  await staticLink.tap();await noJSPage.waitForURL(url('hoi-lang.html'))
+  assert.equal(await noJSPage.locator('main h1').textContent(),'Hội làng')
+  results.push({width:320,javaScriptEnabled:false,staticVillageLink:true})
+ }finally{await noJS.close()}
 }finally{
  await browser.close()
  writeFileSync(resolve(out,'editorial-results.json'),JSON.stringify(results,null,2)+'\n')
